@@ -1360,6 +1360,20 @@ _steerMesh.position.copy(steerAgent.position);
 _steerMesh.visible = false;
 scene.add(_steerMesh);
 
+// Flock: 5 extra agents that flock around the main steer agent
+const _flockAgents = Array.from({ length: 5 }, (_, i) => {
+  const a = createSteeringAgent({ maxSpeed: 2.5, maxForce: 5 });
+  a.position.set(6 + Math.cos(i * 1.26) * 2, 0.5, Math.sin(i * 1.26) * 2);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 0.4, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0xffaa00 }),
+  );
+  mesh.visible = false;
+  mesh.position.copy(a.position);
+  scene.add(mesh);
+  return { agent: a, mesh };
+});
+
 const _steerParams = { mode: 'wander', seekX: 0, seekZ: 0, visible: false };
 const _seekTarget  = new THREE.Vector3();
 const steerModes: Record<string, () => void> = {
@@ -1367,11 +1381,21 @@ const steerModes: Record<string, () => void> = {
   seek:    () => steerAgent.seek(_seekTarget),
   flee:    () => steerAgent.flee(_seekTarget, 6),
   arrive:  () => steerAgent.arrive(_seekTarget, 2.5),
+  flock:   () => {
+    const all = [steerAgent, ..._flockAgents.map(f => f.agent)];
+    for (const a of all) a.flock(all);
+  },
 };
 
 const steerFolder = gui.addFolder('Steering');
-steerFolder.add(_steerParams, 'visible').name('Show agent').onChange((v: boolean) => { _steerMesh.visible = v; });
-steerFolder.add(_steerParams, 'mode', ['wander', 'seek', 'flee', 'arrive']).name('Behavior');
+steerFolder.add(_steerParams, 'visible').name('Show agent').onChange((v: boolean) => {
+  _steerMesh.visible = v;
+  _flockAgents.forEach(f => { f.mesh.visible = v && _steerParams.mode === 'flock'; });
+});
+steerFolder.add(_steerParams, 'mode', ['wander', 'seek', 'flee', 'arrive', 'flock']).name('Behavior').onChange((v: string) => {
+  const showFlock = v === 'flock' && _steerParams.visible;
+  _flockAgents.forEach(f => { f.mesh.visible = showFlock; });
+});
 steerFolder.add(_steerParams, 'seekX', -8, 8, 0.5).name('Target X');
 steerFolder.add(_steerParams, 'seekZ', -8, 8, 0.5).name('Target Z');
 steerFolder.add({ reset() { steerAgent.reset(); steerAgent.position.set(6, 0.5, 0); } }, 'reset').name('Reset agent');
