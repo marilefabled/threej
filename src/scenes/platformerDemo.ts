@@ -7,8 +7,10 @@ const GROUND_Y = 0.25
 // Rapier capsule dims for the player (must fit inside the 0.55×0.65×0.55 box)
 const CAP_RADIUS = 0.22
 const CAP_HALF   = 0.10
-// Capsule center Y when feet rest on a surface (surface + half + radius)
-const CAP_CY0    = GROUND_Y + CAP_HALF + CAP_RADIUS   // ≈ 0.57
+// Capsule center Y when resting on a y=0 surface (half + radius)
+const CAP_CY0    = CAP_HALF + CAP_RADIUS               // = 0.32
+// Visual mesh offset: box half-height (0.325) - capsule contact reach (0.32) = 0.005
+const MESH_DY    = 0.325 - CAP_CY0                     // = 0.005
 
 export function createPlatformerScene(ctx: DemoCtx) {
   const group = new THREE.Group()
