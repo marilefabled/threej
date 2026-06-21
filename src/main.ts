@@ -1101,6 +1101,25 @@ loop.onFrame((_, dt) => turns.update(dt));
 loop.onFrame((_, dt) => { playerStats.update(dt); playerAbilities.update(dt); });
 loop.onFrame((_, dt) => { if (patrol.update(dt)) _patrolMesh.position.copy(patrol.position); });
 
+// Platformer: ground-check → controller update → integrate position.
+loop.onFrame((_, dt) => {
+  if (!platMesh.visible) return;
+  const grounded = platMesh.position.y <= PLAT_GROUND_Y + 0.01;
+  platCtrl.update(dt, grounded);
+  platMesh.position.addScaledVector(platCtrl.velocity, dt);
+  if (platMesh.position.y < PLAT_GROUND_Y) { platMesh.position.y = PLAT_GROUND_Y; platCtrl.land(); }
+});
+
+// Projectiles: tick + sync instanced mesh.
+const _bMatrix = new THREE.Matrix4();
+loop.onFrame((_, dt) => {
+  bulletSystem.update(dt);
+  const active = bulletSystem.active();
+  _bulletMesh.count = active.length;
+  active.forEach((b, i) => { _bMatrix.setPosition(b.position.x, b.position.y, b.position.z); _bulletMesh.setMatrixAt(i, _bMatrix); });
+  if (active.length) _bulletMesh.instanceMatrix.needsUpdate = true;
+});
+
 // Robot pose — its own time base, reset when the animation changes (onAnim sets
 // animTime = 0). Kept separate from the loop's continuous world time `t`.
 loop.onFrame((t, dt) => {
