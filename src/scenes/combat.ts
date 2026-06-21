@@ -100,7 +100,7 @@ export function createCombatScene(ctx: DemoCtx) {
   group.add(centerLine)
 
   // 6. Overhead ambient glow
-  const overheadLight = new THREE.PointLight(0xffddaa, 0.6, 20)
+  const overheadLight = new THREE.PointLight(0xffddaa, 2.5, 20)
   overheadLight.position.set(0, 8, 0)
   group.add(overheadLight)
 
