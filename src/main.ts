@@ -74,6 +74,16 @@ import { GHOST_FORMS } from './jail/ghostMesh.js';
 
 import { setupUI } from './ui.js';
 
+// ── Demo scenes ──
+import type { DemoCtx } from './scenes/types.js';
+import { createSteeringScene } from './scenes/steering.js';
+import { createCombatScene } from './scenes/combat.js';
+import { createDialogueScene } from './scenes/dialogueDemo.js';
+import { createNavigationScene } from './scenes/navigation.js';
+import { createInventoryScene } from './scenes/inventoryDemo.js';
+import { createPlatformerScene } from './scenes/platformerDemo.js';
+import { createWorldScene } from './scenes/world.js';
+
 // ── Stage ──
 const { renderer, scene, camera, controls, BASE_CAM } = createScene();
 // The robot is now in a lit room (not the dark void), and bloom adds brightness,
