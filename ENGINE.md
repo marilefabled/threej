@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-20 (Tier 3: postfx / minimap / settings)
+**Last updated:** 2026-06-20 (Tier 4: menu system)
 
 ---
 
@@ -99,6 +99,7 @@ src/
     postfx.ts           one-pass post-FX: vignette · color grade · chromatic abbr · grain
     minimap.ts          top-down minimap via scissor/viewport (zero CPU readback) + dot markers
     settings.ts         typed persistent game settings (localStorage) + graphics quality presets
+    menu.ts             stack-based in-game menus: main menu · pause overlay · options submenus
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
@@ -118,8 +119,9 @@ tools/                node-side utilities (run with `node`, not in the browser)
 `addEnvironment()` → `buildRobot()` → mood light → `createBloom()` →
 `createPostFX(bloom.composer)` → `await createPhysics()` + `createAudio()` +
 `createECS()` → `createJail()` → `createMinimap()` → `createSettings()` →
-`createSceneManager()` + scene registration → theme/UI wiring → `createLoop()`
-registers frame callbacks + render → `loop.start()` → `scenes.go('title')`.
+`createSceneManager()` + `createMenuSystem()` → menu definitions + scene
+registration → theme/UI wiring → `createLoop()` registers frame callbacks +
+render → `loop.start()` → `scenes.go('title')` (which pushes the main menu).
 The render loop runs (in order): robot pose · ghosts · `physics.step` · `ecs.update`
 · lights · camera zoom · `sceneManager.update` · `postfx.update(t)` ·
 `bloom.render()` + `minimap.render()`.
@@ -165,6 +167,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `postfx.ts` | `createPostFX(composer)` | `{ pass, uniforms, update(t), vignette:{strength,softness}, colorGrade:{brightness,contrast,saturation}, chromatic:{strength}, grain:{strength} }` |
 | `minimap.ts` | `createMinimap(scene, renderer, opts)` | `{ render(), addMarker(obj,opts)→off, setFollow(obj), setRange(r), dispose(), cam, enabled }` |
 | `settings.ts` | `createSettings<T>({ defaults, key?, storage? })` · `applyGraphicsQuality(quality, modules)` | `{ get(k), set(k,v), watch(k,fn)→off, reset(k?), all(), defaults }` |
+| `menu.ts` | `createMenuSystem({ container?, sounds?, onOpen?, onClose? })` | `{ push(def), pop(), close(), replace(def), refresh(), active, current, depth, layer }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
@@ -410,6 +413,35 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   `applyGraphicsQuality(quality, { bloom, renderer, postfx })` applies one of four
   presets (low/medium/high/ultra): bloom strength/radius/threshold, renderer pixel
   ratio, and postfx vignette/saturation. Pass only the modules you have.
+- `menu.ts`: a stack-based menu system — `push(MenuDef)` displays a card;
+  `pop()` returns to the previous menu; `close()` clears the stack. A `MenuDef`
+  is a plain object with `title`, `items`, `backdrop` (`'none'|'dim'|'blur'`),
+  `closeable` (false = Escape disabled, good for title-screen roots), and
+  `onEnter`/`onExit` lifecycle hooks. Item types: `button` (label + action +
+  optional `disabled()`), `slider` (get/set + min/max/step + optional `format`),
+  `toggle` (get/set), `select` (get/set + options array or `{Label: value}` map),
+  `header` (decorative section label), `separator` (ruled line), `back`
+  (shorthand for `pop()`). CSS is injected once into `<head>` (matches the engine's
+  dark blue-purple palette). Keyboard: ↑↓ navigate, ←→ adjust sliders/selects,
+  Enter/Space confirm, Escape pop (if `closeable !== false`). Mouse: hover
+  highlights, click activates, native range input for sliders. `refresh()` re-reads
+  all get() values into the current card (call if settings changed externally while
+  open). `menus.active` is the frame-check for blocking game input.
+  ```ts
+  // Typical wiring:
+  const menus = createMenuSystem({ sounds: { navigate: () => audio.play('blip') } })
+  const pauseMenu: MenuDef = {
+    title: 'Paused', backdrop: 'blur',
+    items: [
+      { type: 'button', label: 'Resume', action: () => menus.close() },
+      { type: 'button', label: 'Options', action: () => menus.push(optionsMenu) },
+    ],
+  }
+  // In game loop:
+  loop.onFrame(() => { if (!menus.active && input.consume('Escape')) menus.push(pauseMenu) })
+  // Block game input while menu is open:
+  loop.onFrame((t, dt) => { if (menus.active) return; /* game logic */ })
+  ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
@@ -600,7 +632,8 @@ one meaningful commit per step).
 | `aea05e0` | **Scene manager** — `engine/sceneManager.ts` (`createSceneManager`): named scenes `{ enter, update, exit }` + cross-fade transitions (DOM overlay, configurable color/duration). Overlay starts opaque for a "boot reveal"; first `go()` enters and fades out; subsequent calls fade dark → swap → reveal. Demo: `title` scene (full-screen THREEJ card, Enter/click → game) + `game` scene (existing content). GUI "↩ Main menu" + `window.threej.scenes`. |
 | `c58d6a5` | **Events / Timer / Camera shake** — three universal boilerplate modules. `engine/events.ts` (`createEvents<Schema>`): typed pub/sub bus; `on/once/off/emit/clear/count`; handler errors isolated per listener; `on()` returns an unsubscribe fn. `engine/timer.ts` (`createTimers`): loop-dt-based `after/every/tween` timers (pause with the loop; `every` handles large-dt missed intervals; `tween` drives a 0→1 progress with optional easing). `engine/shake.ts` (`createShake`): trauma-model camera shake (`addTrauma`, decays per frame at `trauma²` magnitude, camera-local right/up/roll offset, call LAST in camera callback). Demo: jump/land emit `player:jump`/`player:land` + add trauma; VFX folder has Shake light/medium/heavy + a "Timer: escalating shakes" button; `loadLevel` emits `level:change`; save toast uses `timer.after` instead of `setTimeout`. All three on `window.threej`. |
 | `d0466f6` | **Object pool / Raycaster / Spatial audio** — `engine/pool.ts` (`createPool<T>`): generic pre-warmed pool, zero allocations on hot path, `acquire/release/releaseAll/forEach`, grows with warning if exhausted. `engine/raycast.ts` (`createRaycaster`): drag-safe click-on-3D; `pick/pickAll/pickNDC`; `onClick/onHover` attach persistent listeners and return cleanup fns. `audio.ts` extended: `play3D(name, pos, opts)` positions sound via Howler's PannerNode; `setListener(pos, fwd, up)` syncs the Web Audio listener to the camera each frame. Demo: clicking the static robot (raycaster + recursive pick) fires blip + shake + sparkle at hit point; physics prop `thud` is now `play3D`; "Pool: orb burst" VFX button fires 5 pre-allocated orbs in a ring, released after 1.5 s; `orbPool` and `raycast` on `window.threej`. |
-| *(next)* | **Post FX / Minimap / Settings** — `engine/postfx.ts` (`createPostFX(composer)`): one combined `ShaderPass` appended after `OutputPass`; vignette (smoothstep radial), color grade (brightness/contrast/saturation), chromatic aberration (RGB channel offset), and animated film grain — all at the cost of one draw call. `engine/minimap.ts` (`createMinimap`): top-down `OrthographicCamera` rendered into the canvas corner via scissor test (zero CPU readback, zero extra WebGL context); CSS div for the circular border; Canvas2D dot-markers with label text; `setFollow/setRange/addMarker`. `engine/settings.ts` (`createSettings<T>`): typed persistent settings in localStorage; `get/set/watch/reset`; watchers fire synchronously on `set()`; type-guarded load (ignores type-changed keys). `applyGraphicsQuality(quality, { bloom, renderer, postfx })`: low/medium/high/ultra presets wire bloom strength, pixel ratio, and postfx vignette+saturation. Demo: PostFX GUI folder (7 sliders), Settings GUI folder (quality dropdown + minimap toggle + reset), minimap follows the static robot then switches to the vendor character when loaded; boot applies persisted settings. |
+| `470df46` | **Post FX / Minimap / Settings** — `engine/postfx.ts` (`createPostFX(composer)`): one combined `ShaderPass` appended after `OutputPass`; vignette (smoothstep radial), color grade (brightness/contrast/saturation), chromatic aberration (RGB channel offset), and animated film grain — all at the cost of one draw call. `engine/minimap.ts` (`createMinimap`): top-down `OrthographicCamera` rendered into the canvas corner via scissor test (zero CPU readback, zero extra WebGL context); CSS div for the circular border; Canvas2D dot-markers with label text; `setFollow/setRange/addMarker`. `engine/settings.ts` (`createSettings<T>`): typed persistent settings in localStorage; `get/set/watch/reset`; watchers fire synchronously on `set()`; type-guarded load (ignores type-changed keys). `applyGraphicsQuality(quality, { bloom, renderer, postfx })`: low/medium/high/ultra presets wire bloom strength, pixel ratio, and postfx vignette+saturation. Demo: PostFX GUI folder (7 sliders), Settings GUI folder (quality dropdown + minimap toggle + reset), minimap follows the static robot then switches to the vendor character when loaded; boot applies persisted settings. |
+| *(next)* | **Menu system** — `engine/menu.ts` (`createMenuSystem`): stack-based in-game menus (push/pop/close/replace). `MenuDef` is a plain data object: `title`, `items[]`, `backdrop` (none/dim/blur), `closeable` flag, lifecycle hooks. Item types: `button · slider · toggle · select · header · separator · back`. CSS injected once (dark blue-purple palette, matches engine design language). Keyboard (↑↓←→ Enter Escape) + mouse (hover highlight, click, native range drag). `refresh()` syncs displayed values from `get()` if settings changed externally. `menus.active` is the per-frame game-input gate. Demo: title scene now shows real menu buttons (New Game / Continue / Options); Escape during gameplay opens a blurred pause overlay (Resume / Options / Main Menu); Options submenu has Volume slider, Quality select (wired to `settings`), and Minimap toggle — all persisted via `createSettings`. |
 
 ---
 
@@ -613,6 +646,7 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/pool.ts`** ✓ done — generic pre-warmed pool, `acquire/release/forEach`.
 - **`engine/raycast.ts`** ✓ done — drag-safe `pick/onClick/onHover`.
 - **Dist pipeline** ✓ done — `npm run build` (chunk-split app: Three/Rapier/GSAP/vendor separate); `npm run build:lib` (tree-shakable `dist/engine/*.js`, all deps external). `src/engine/index.ts` barrel for single-import convenience. See §6.
+- **`engine/menu.ts`** ✓ done — stack-based menus: main menu · pause overlay · options; keyboard + mouse; self-contained CSS; `closeable` flag; wired to `settings`.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.

@@ -40,6 +40,8 @@ import { createPostFX } from './engine/postfx.js';
 import { createMinimap } from './engine/minimap.js';
 import { createSettings, applyGraphicsQuality } from './engine/settings.js';
 import type { GraphicsQuality } from './engine/settings.js';
+import { createMenuSystem } from './engine/menu.js';
+import type { MenuDef } from './engine/menu.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
@@ -448,22 +450,17 @@ function playIntro() {
 // ── Scene manager ──
 const titleScreen = document.getElementById('title-screen') as HTMLElement;
 const scenes = createSceneManager({ transition: { duration: 0.4, color: '#07070f' } });
-let titleCleanup: (() => void) | null = null;
 let prevControlsEnabled = true;
 
-scenes.register('title', {
-  enter() {
-    titleScreen.hidden = false;
-    prevControlsEnabled = controls.enabled;
-    controls.enabled = false;     // prevent orbit while the title screen is up
-    let gone = false;
-    const start = () => { if (gone || scenes.busy) return; gone = true; scenes.go('game'); };
-    const onKey = (e: KeyboardEvent) => { if (e.code === 'Enter' || e.code === 'Space') start(); };
-    titleScreen.addEventListener('click', start);
-    document.addEventListener('keydown', onKey);
-    titleCleanup = () => { titleScreen.removeEventListener('click', start); document.removeEventListener('keydown', onKey); };
+// ── Menu system ── stack-based menus wired to scenes + settings.
+// optionsMenu / pauseMenu / mainMenu are defined after `saves` (below) so their
+// disabled/action closures safely reference saves + toast without TS TDZ issues.
+const menus = createMenuSystem({
+  sounds: {
+    navigate: () => audio.play('blip'),
+    confirm:  () => audio.play('blip'),
+    back:     () => audio.play('swish'),
   },
-  exit() { titleCleanup?.(); titleCleanup = null; titleScreen.hidden = true; controls.enabled = prevControlsEnabled; },
 });
 
 scenes.register('game', {});
@@ -590,6 +587,63 @@ saveFolder.add({ save: () => { saves.save('slot1'); toast('● SAVED'); } }, 'sa
 saveFolder.add({ load: () => { toast(saves.load('slot1') ? '● LOADED' : 'NO SAVE'); } }, 'load').name('Load');
 saveFolder.add({ clear: () => { saves.remove('slot1'); toast('SAVE CLEARED'); } }, 'clear').name('Clear save');
 
+// ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
+const optionsMenu: MenuDef = {
+  title: 'Options',
+  items: [
+    { type: 'header', label: 'Audio' },
+    { type: 'slider', label: 'Volume',
+        min: 0, max: 1, step: 0.05,
+        get: () => settings.get('masterVolume') as number,
+        set: v => settings.set('masterVolume', v as any) },
+    { type: 'header', label: 'Graphics' },
+    { type: 'select', label: 'Quality',
+        options: { Low: 'low', Medium: 'medium', High: 'high', Ultra: 'ultra' },
+        get: () => settings.get('graphicsQuality') as string,
+        set: v => settings.set('graphicsQuality', v as GraphicsQuality) },
+    { type: 'toggle', label: 'Minimap',
+        get: () => settings.get('showMinimap') as boolean,
+        set: v => settings.set('showMinimap', v as any) },
+    { type: 'separator' },
+    { type: 'back' },
+  ],
+};
+
+const pauseMenu: MenuDef = {
+  title: 'Paused',
+  backdrop: 'blur',
+  items: [
+    { type: 'button', label: 'Resume',    action: () => menus.close() },
+    { type: 'button', label: 'Options',   action: () => menus.push(optionsMenu) },
+    { type: 'separator' },
+    { type: 'button', label: 'Main Menu', action: () => { menus.close(); scenes.go('title'); } },
+  ],
+};
+
+const mainMenu: MenuDef = {
+  title: 'ThreeJ Engine',
+  backdrop: 'none',
+  closeable: false,     // title-screen root: Escape is blocked — no parent to return to
+  items: [
+    { type: 'button', label: 'New Game',
+        action: () => { menus.close(); scenes.go('game'); } },
+    { type: 'button', label: 'Continue',
+        action: () => { toast(saves.load('slot1') ? '● Loaded' : 'No save found'); menus.close(); },
+        disabled: () => !saves.has('slot1') },
+    { type: 'button', label: 'Options',   action: () => menus.push(optionsMenu) },
+  ],
+};
+
+scenes.register('title', {
+  enter() {
+    titleScreen.hidden = false;
+    prevControlsEnabled = controls.enabled;
+    controls.enabled = false;
+    menus.push(mainMenu);
+  },
+  exit() { menus.close(); titleScreen.hidden = true; controls.enabled = prevControlsEnabled; },
+});
+
 // ── Render loop ──
 const loop = createLoop(renderer);
 
@@ -672,7 +726,7 @@ window.addEventListener('resize', () => {
 });
 
 // Devtools handles
-window.threej = { THREE, scene, camera, robot, jail, bloom, postfx, minimap, settings, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine };
+window.threej = { THREE, scene, camera, robot, jail, bloom, postfx, minimap, settings, menus, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine };
 
 // ── Vendor robot gallery: browse an extracted Unity pack (git-ignored) via
 // public/vendor/manifest.json (see tools/build-vendor-manifest.mjs). The packs
@@ -699,6 +753,9 @@ let vendorJumpW = 0;               // jump overlay weight (smoothed)
 let vendorWasGrounded = true;      // for landing-puff edge detection
 let vendorStamina = 1;             // sprint fuel (0..1), HUD-tracked
 const input = createInput();
+
+// Escape during gameplay → pause menu. Checked each frame; ignored while a menu is already open.
+loop.onFrame(() => { if (!menus.active && input.consume('Escape')) menus.push(pauseMenu); });
 
 // Load a robot mesh: textured material, normalized scale, animator + the loop
 // hooks (animator update + locomotion). Reused on robot change.
