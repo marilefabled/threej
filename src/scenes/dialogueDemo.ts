@@ -142,8 +142,8 @@ export function createDialogueScene(ctx: DemoCtx) {
       _active = true
 
       ctx.camera.position.set(OFFSET_X, 4, 8)
-      ctx.controls.target.set(OFFSET_X, 1, 2)
-      ctx.controls.update()
+      ctx.zoom.freeze()
+      ctx.camera.lookAt(OFFSET_X, 1, 2)
 
       folder = ctx.gui.addFolder('Dialogue Demo')
       folder.add({ talk() { runner.start(conv, {}); ctx.toast('Conversation started') } }, 'talk').name('Talk to Warden Hayes')
