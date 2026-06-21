@@ -283,7 +283,6 @@ export function createPlatformerScene(ctx: DemoCtx) {
         else           _charController.enableSnapToGround(0.3)
 
         const bt = _charBody.translation()
-        if (Math.random() < 0.02) console.log('[plat] vel.y=', vel.y.toFixed(2), 'bt.y=', bt.y.toFixed(3), 'gnd=', _rapierGrounded)
         // When not jumping, probe at least -0.05 downward so Rapier's movement-resolution
         // pass detects floor contact. Zero desired-y → no contact → computedGrounded() = false.
         const desiredY = vel.y > 0 ? vel.y * dt : Math.min(vel.y * dt, -0.05)
