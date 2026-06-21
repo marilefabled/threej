@@ -1055,17 +1055,24 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/platformer.ts`** ✓ done — coyote time, jump buffer, variable height, land/jump/falloff events.
 - **`engine/projectile.ts`** ✓ done — pooled spawn, TTL, gravity, sphere hit detection.
 - **`engine/deck.ts`** ✓ done — draw/hand/discard + Fisher-Yates shuffle + weighted loot table.
-- **`engine/branchDialogue.ts`** ✓ done — data-driven conversation trees: flags, conditions, once-choices, dynamic text, non-linear goto, per-conv `once`-tracking.
-- **`engine/dialogueBox.ts`** ✓ done — typewriter HTML/CSS overlay, speaker label, choice buttons (1-9), Space/Enter/Escape keyboard flow; accepts `PortraitStore` for auto-portrait resolution.
+- **`engine/branchDialogue.ts`** ✓ done — data-driven conversation trees; `snapshot/restore` for save; `reset()`; `journal` history. 
+- **`engine/dialogueBox.ts`** ✓ done — typewriter overlay; portrait auto-resolution via PortraitStore.
 - **`engine/noise.ts`** ✓ done — seeded Perlin + fBm + heightmap sampler.
-- **`engine/statusEffect.ts`** ✓ done — timed/stackable effects on StatBlock; symmetric buff/debuff, tick-interval, maxStacks, events.
-- **`engine/steering.ts`** ✓ done — seek/flee/arrive/wander/pursue/evade/separate; accumulated-force, flat-plane, velocity+position integration.
-- **`engine/mapMarkers.ts`** ✓ done — typed category layer over minimap.addMarker; quest/npc/enemy/waypoint/item; questLog integration; pulse animation.
-- **`engine/tweens.ts`** ✓ done — GSAP preset tweens: popIn/Out, flyIn/Out, fadeIn/Out, shake, stagger, runSequence/runParallel, createTimeline.
-- **`engine/portraitStore.ts`** ✓ done — speaker-id → portrait URL; `autoCanvas` generates canvas avatar data URIs; wired into dialogueBox.
-- **Dialogue localisation** — swap text strings at runtime via a locale map.
-- **Flocking demo** — group of steering agents with wander + separate + cohesion.
-- **Combat system** — `engine/combat.ts`: attack resolution using stats + status effects.
+- **`engine/statusEffect.ts`** ✓ done — timed/stackable effects; `extend()`; `snapshot/restore`.
+- **`engine/steering.ts`** ✓ done — seek/flee/arrive/wander/pursue/evade/separate + `cohesion`/`alignment`/`flock` with weights.
+- **`engine/mapMarkers.ts`** ✓ done — typed category layer; live-color pulse via `MinimapMarkerHandle`.
+- **`engine/tweens.ts`** ✓ done — preset tweens + `pulse()`/`orbit()` loop handles + `countUp()`.
+- **`engine/portraitStore.ts`** ✓ done — speaker portraits; `has/remove/list/clear`.
+- **`engine/platformer.ts`** ✓ done — coyote time, jump buffer, `airJumps`, `dash()` with cooldown.
+- **`engine/projectile.ts`** ✓ done — pooled spawn; homing `tracking`; `bounce` ricochet.
+- **`engine/ability.ts`** ✓ done — cooldown + `charges` (multi-use) + `cost` (stat spend) + `passive`.
+- **`engine/quest.ts`** ✓ done — multi-task objectives; `requires` prerequisites; `canStart`/`available`.
+- **`engine/grid.ts`** ✓ done — A* + weighted cells (`setWeight`) + `flowField` Dijkstra pre-computation.
+- **`engine/minimap.ts`** ✓ done — `MinimapMarkerHandle` returns `setColor/setLabel/remove` for live mutation.
+- **Combat system** — `engine/combat.ts`: attack resolution pipeline using stats + status effects + abilities (damage formula, hit/miss, crits, resistances).
+- **Serialisation layer** — `engine/saveSys.ts`: world-state snapshot (stats, inventory, quests, dialogue) → JSON; versioned migration.
+- **Dialogue localisation** — locale map swapped at runtime; branchDialogue text resolver checks locale before falling back to raw string.
+- **Pathfinding agent** — `engine/navAgent.ts`: wraps grid.flowField + SteeringAgent.seek; auto-recomputes flow field on `setBlocked` changes.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
