@@ -109,7 +109,7 @@ export function createProjectileSystem(capacity = 64): ProjectileSystem {
     velocity: new THREE.Vector3(),
     age: 0, active: false,
     def: { speed: 0, lifetime: 0 },
-    data: null,
+    data: null, bouncesLeft: 0,
   }))
 
   const handlers = new Map<ProjectileEvent, Set<(p: Projectile, t?: any) => void>>()
