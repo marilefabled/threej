@@ -36,6 +36,10 @@ import { createTimers } from './engine/timer.js';
 import { createShake } from './engine/shake.js';
 import { createPool } from './engine/pool.js';
 import { createRaycaster } from './engine/raycast.js';
+import { createPostFX } from './engine/postfx.js';
+import { createMinimap } from './engine/minimap.js';
+import { createSettings, applyGraphicsQuality } from './engine/settings.js';
+import type { GraphicsQuality } from './engine/settings.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
@@ -72,6 +76,12 @@ scene.add(moodLight);
 
 // Bloom — makes emissive surfaces (robot core/eyes, ghost eyes/glow) bloom
 const bloom = createBloom(renderer, scene, camera, { strength: 0.5, radius: 0.4, threshold: 1.5 });
+
+// Post FX — vignette + color grade + chromatic aberration + film grain, one draw call.
+// Appended to the composer AFTER OutputPass so effects run in sRGB space.
+const postfx = createPostFX(bloom.composer);
+postfx.vignette.strength = 0.6;       // on by default — looks cinematic
+postfx.colorGrade.saturation = -0.05; // slight desaturation matches the jail mood
 
 // Asset loader — ready for GLB/GLTF (Blender/Mixamo) + textures. No models are
 // loaded by default; this is the doorway. e.g. from the console:
@@ -174,6 +184,11 @@ raycast.onClick([robot.rig.fig], (hit) => {
   vfx.burst(hit.point, 10, { speed: 1.8, spread: 0.4, up: 0.5, life: 0.5, size: 0.16, color: 0xaaccff });
 }, { recursive: true });
 
+// ── Minimap ── top-down orthographic view composited into the canvas corner.
+// Static robot is always a blue marker; when a vendor model loads it becomes the follow target.
+const minimap = createMinimap(scene, renderer, { follow: robot.rig.fig, range: 15 });
+minimap.addMarker(robot.rig.fig, { color: '#4488ff', label: 'Bot' });
+
 // HUD: a stamina meter (drive) + a world-anchored nameplate over the driven robot.
 const hud = createHUD(camera);
 const staminaBar = hud.bar({ anchor: 'bottom-left', x: 20, y: 120, width: 190, label: 'Stamina', color: '#7fe0a0' });
@@ -230,6 +245,23 @@ GHOST_FORMS.forEach(form => {
 });
 ghostSelect.value = 'classic';
 ghostSelect.addEventListener('change', () => { jail.setGhostForm(0, ghostSelect.value); syncUrl(); });
+
+// ── Settings (persistent, localStorage-backed) ──
+const settings = createSettings({
+  defaults: {
+    graphicsQuality: 'high' as GraphicsQuality,
+    masterVolume: 0.5 as number,
+    showMinimap: true as boolean,
+  },
+});
+// Apply any persisted values immediately on boot
+applyGraphicsQuality(settings.get('graphicsQuality') as GraphicsQuality, { bloom, renderer, postfx });
+audio.setVolume(settings.get('masterVolume') as number);
+minimap.enabled = settings.get('showMinimap') as boolean;
+// Wire future changes
+settings.watch('graphicsQuality', (q) => applyGraphicsQuality(q as GraphicsQuality, { bloom, renderer, postfx }));
+settings.watch('masterVolume', (v) => audio.setVolume(v as number));
+settings.watch('showMinimap', (v) => { minimap.enabled = v as boolean; });
 
 // ── Debug panel (lil-gui) — live bloom + lighting tuning + robot parts ──
 const gui = createDebugPanel({ title: 'Engine' });
@@ -466,6 +498,31 @@ vfxFolder.add({ orbBurst: () => {
   }
 }}, 'orbBurst').name('Pool: orb burst (12 pre-alloc)');
 
+// ── Post FX controls ──
+const postfxFolder = gui.addFolder('Post FX');
+postfxFolder.add(postfx.uniforms.uVigStr,     'value', 0, 1,    0.01).name('Vignette');
+postfxFolder.add(postfx.uniforms.uVigSoft,    'value', 0, 1,    0.01).name('Vignette softness');
+postfxFolder.add(postfx.uniforms.uBrightness, 'value', -0.5, 0.5, 0.01).name('Brightness');
+postfxFolder.add(postfx.uniforms.uContrast,   'value', -1, 1,   0.01).name('Contrast');
+postfxFolder.add(postfx.uniforms.uSaturation, 'value', -1, 1,   0.01).name('Saturation');
+postfxFolder.add(postfx.uniforms.uChroma,     'value', 0, 3,    0.1 ).name('Chromatic');
+postfxFolder.add(postfx.uniforms.uGrain,      'value', 0, 0.2,  0.005).name('Grain');
+postfxFolder.close();
+
+// ── Settings controls ──
+const settingsState = {
+  quality: settings.get('graphicsQuality') as string,
+  minimap: settings.get('showMinimap') as boolean,
+};
+const settingsFolder = gui.addFolder('Settings');
+settingsFolder.add(settingsState, 'quality', { Low: 'low', Medium: 'medium', High: 'high', Ultra: 'ultra' })
+  .name('Graphics quality')
+  .onChange((q: string) => settings.set('graphicsQuality', q as GraphicsQuality));
+settingsFolder.add(settingsState, 'minimap').name('Show minimap')
+  .onChange((v: boolean) => settings.set('showMinimap', v));
+settingsFolder.add({ reset: () => { settings.reset(); settingsState.quality = settings.get('graphicsQuality') as string; settingsState.minimap = settings.get('showMinimap') as boolean; settingsFolder.controllers.forEach(c => c.updateDisplay()); } }, 'reset').name('Reset to defaults');
+settingsFolder.close();
+
 // ── Data-driven levels (engine/level.ts spawns from LEVELS data) ──
 const levelLoader = createLevelLoader(scene, {
   factories: {
@@ -594,11 +651,15 @@ loop.onFrame(() => {
   audio.setListener(camera.position, _audioFwd, _audioUp);
 });
 
+// Post FX: animated film grain needs the continuous time value each frame.
+loop.onFrame((t) => postfx.update(t));
+
 // Scene manager: route update to the active scene each frame
 loop.onFrame((t, dt) => scenes.update(dt, t));
 
-// Draw through the bloom composer — once, after every update above
-loop.setRender(() => bloom.render());
+// Bloom + minimap composite — bloom renders the scene with glow, then minimap
+// paints the top-down view into the canvas corner via scissor test.
+loop.setRender(() => { bloom.render(); minimap.render(); });
 
 loop.start();
 
@@ -611,7 +672,7 @@ window.addEventListener('resize', () => {
 });
 
 // Devtools handles
-window.threej = { THREE, scene, camera, robot, jail, bloom, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine };
+window.threej = { THREE, scene, camera, robot, jail, bloom, postfx, minimap, settings, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine };
 
 // ── Vendor robot gallery: browse an extracted Unity pack (git-ignored) via
 // public/vendor/manifest.json (see tools/build-vendor-manifest.mjs). The packs
@@ -674,6 +735,7 @@ async function loadVendorRobot(entry: any) {
   vendorHome.set(vendorCenter.x, vendorGroundY, vendorCenter.y + WALK_R);
   followCam = createFollowCamera(camera, { target: model, offset: new THREE.Vector3(0, 2.4, -4.6), lookHeight: 1.1, stiffness: 5 });
   if (vendorOpts.follow) { followCam.enabled = true; followCam.snap(); }   // re-target after a robot swap
+  minimap.setFollow(vendorModel);   // minimap centers on the driven character
   window.threej.vendorRobot = model;
 
   vendorDispose = loop.onFrame((_t, dt) => {

@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-20 (after pool / raycast / spatial audio)
+**Last updated:** 2026-06-20 (Tier 3: postfx / minimap / settings)
 
 ---
 
@@ -96,6 +96,9 @@ src/
     shake.ts            trauma-model camera shake: addTrauma(0..1), decays each frame
     pool.ts             generic object pool: acquire/release; zero GC on the hot path
     raycast.ts          click-on-3D: pick/pickAll/pickNDC/onClick/onHover + drag guard
+    postfx.ts           one-pass post-FX: vignette · color grade · chromatic abbr · grain
+    minimap.ts          top-down minimap via scissor/viewport (zero CPU readback) + dot markers
+    settings.ts         typed persistent game settings (localStorage) + graphics quality presets
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
@@ -113,11 +116,13 @@ tools/                node-side utilities (run with `node`, not in the browser)
 
 **Composition flow (`main.ts`):** `createScene()` → `addLighting()` /
 `addEnvironment()` → `buildRobot()` → mood light → `createBloom()` →
-`await createPhysics()` + `createAudio()` + `createECS()` → `createJail()` →
+`createPostFX(bloom.composer)` → `await createPhysics()` + `createAudio()` +
+`createECS()` → `createJail()` → `createMinimap()` → `createSettings()` →
 `createSceneManager()` + scene registration → theme/UI wiring → `createLoop()`
 registers frame callbacks + render → `loop.start()` → `scenes.go('title')`.
 The render loop runs (in order): robot pose · ghosts · `physics.step` · `ecs.update`
-· lights · camera zoom · `sceneManager.update` · `bloom.render()`.
+· lights · camera zoom · `sceneManager.update` · `postfx.update(t)` ·
+`bloom.render()` + `minimap.render()`.
 
 ---
 
@@ -157,6 +162,9 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `shake.ts` | `createShake(camera, { maxOffset, maxRoll, traumaDecay })` | `{ addTrauma(amount), update(dt), reset(), trauma, enabled }` |
 | `pool.ts` | `createPool<T>(factory, { size, reset, warn })` | `{ acquire()→T, release(obj), releaseAll(), forEach(fn), active, available, size }` |
 | `raycast.ts` | `createRaycaster(camera, renderer)` | `{ pick(e, objects, opts?)→hit\|null, pickAll, pickNDC, onClick(objects, fn, opts?)→off, onHover(objects, fn, opts?)→off, raycaster }` |
+| `postfx.ts` | `createPostFX(composer)` | `{ pass, uniforms, update(t), vignette:{strength,softness}, colorGrade:{brightness,contrast,saturation}, chromatic:{strength}, grain:{strength} }` |
+| `minimap.ts` | `createMinimap(scene, renderer, opts)` | `{ render(), addMarker(obj,opts)→off, setFollow(obj), setRange(r), dispose(), cam, enabled }` |
+| `settings.ts` | `createSettings<T>({ defaults, key?, storage? })` · `applyGraphicsQuality(quality, modules)` | `{ get(k), set(k,v), watch(k,fn)→off, reset(k?), all(), defaults }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
@@ -378,6 +386,30 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   Raise `refDistance` (default 1) for room-scale scenes where the default drop-off
   is too aggressive. Demo: physics prop `thud` is now `play3D` (panned from where
   it lands); the listener syncs to the camera each frame.
+- `postfx.ts`: one `ShaderPass` appended AFTER `OutputPass` so effects run in sRGB
+  space. All four effects share one extra draw call. GLSL uniforms default to
+  "no effect" (0): `uVigStr=0` → no vignette; `uChroma=0` → no aberration; `uGrain=0`
+  → no noise; color grade at (0,0,0) → identity. Wire to lil-gui by passing the
+  uniform object directly: `gui.add(postfx.uniforms.uVigStr, 'value', 0, 1)`. Call
+  `postfx.update(t)` each frame to animate film grain. `applyGraphicsQuality` in
+  `settings.ts` sets vignette + saturation to match the quality preset.
+- `minimap.ts`: uses `renderer.setScissor` + `renderer.setViewport` to paint an
+  `OrthographicCamera` (top-down, `up=(0,0,-1)`) into a corner of the existing canvas
+  — zero CPU readback, zero extra WebGL contexts. A `position:fixed` CSS div sits on
+  top for the circular border/glow ring. A Canvas2D overlay draws coloured dot markers.
+  `render()` must be called AFTER `bloom.render()` (or the main render), since it
+  composites on top of the already-drawn frame. `setFollow(obj)` recenters the view on
+  a moving character. `addMarker(obj, { color, label })` returns a cleanup fn.
+  Coordinate math: `mx = (rel.x/range)*size/2 + size/2`, `my = (rel.z/range)*size/2 + size/2`
+  (GL's `up=(0,0,-1)` maps -Z to canvas top → positive z increases downward on the dot canvas).
+- `settings.ts`: generic typed settings via `createSettings<T>({ defaults })`. On
+  construction, loads from `localStorage` (type-guarded: stored key ignored if its
+  `typeof` changed). `set(k, v)` saves + fires watchers synchronously; `reset(k?)`
+  restores one key or all. Wire startup state by calling `get()` + `applyGraphicsQuality`
+  immediately after creation, then register `watch()` for future changes.
+  `applyGraphicsQuality(quality, { bloom, renderer, postfx })` applies one of four
+  presets (low/medium/high/ultra): bloom strength/radius/threshold, renderer pixel
+  ratio, and postfx vignette/saturation. Pass only the modules you have.
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
@@ -568,6 +600,7 @@ one meaningful commit per step).
 | `aea05e0` | **Scene manager** — `engine/sceneManager.ts` (`createSceneManager`): named scenes `{ enter, update, exit }` + cross-fade transitions (DOM overlay, configurable color/duration). Overlay starts opaque for a "boot reveal"; first `go()` enters and fades out; subsequent calls fade dark → swap → reveal. Demo: `title` scene (full-screen THREEJ card, Enter/click → game) + `game` scene (existing content). GUI "↩ Main menu" + `window.threej.scenes`. |
 | `c58d6a5` | **Events / Timer / Camera shake** — three universal boilerplate modules. `engine/events.ts` (`createEvents<Schema>`): typed pub/sub bus; `on/once/off/emit/clear/count`; handler errors isolated per listener; `on()` returns an unsubscribe fn. `engine/timer.ts` (`createTimers`): loop-dt-based `after/every/tween` timers (pause with the loop; `every` handles large-dt missed intervals; `tween` drives a 0→1 progress with optional easing). `engine/shake.ts` (`createShake`): trauma-model camera shake (`addTrauma`, decays per frame at `trauma²` magnitude, camera-local right/up/roll offset, call LAST in camera callback). Demo: jump/land emit `player:jump`/`player:land` + add trauma; VFX folder has Shake light/medium/heavy + a "Timer: escalating shakes" button; `loadLevel` emits `level:change`; save toast uses `timer.after` instead of `setTimeout`. All three on `window.threej`. |
 | `d0466f6` | **Object pool / Raycaster / Spatial audio** — `engine/pool.ts` (`createPool<T>`): generic pre-warmed pool, zero allocations on hot path, `acquire/release/releaseAll/forEach`, grows with warning if exhausted. `engine/raycast.ts` (`createRaycaster`): drag-safe click-on-3D; `pick/pickAll/pickNDC`; `onClick/onHover` attach persistent listeners and return cleanup fns. `audio.ts` extended: `play3D(name, pos, opts)` positions sound via Howler's PannerNode; `setListener(pos, fwd, up)` syncs the Web Audio listener to the camera each frame. Demo: clicking the static robot (raycaster + recursive pick) fires blip + shake + sparkle at hit point; physics prop `thud` is now `play3D`; "Pool: orb burst" VFX button fires 5 pre-allocated orbs in a ring, released after 1.5 s; `orbPool` and `raycast` on `window.threej`. |
+| *(next)* | **Post FX / Minimap / Settings** — `engine/postfx.ts` (`createPostFX(composer)`): one combined `ShaderPass` appended after `OutputPass`; vignette (smoothstep radial), color grade (brightness/contrast/saturation), chromatic aberration (RGB channel offset), and animated film grain — all at the cost of one draw call. `engine/minimap.ts` (`createMinimap`): top-down `OrthographicCamera` rendered into the canvas corner via scissor test (zero CPU readback, zero extra WebGL context); CSS div for the circular border; Canvas2D dot-markers with label text; `setFollow/setRange/addMarker`. `engine/settings.ts` (`createSettings<T>`): typed persistent settings in localStorage; `get/set/watch/reset`; watchers fire synchronously on `set()`; type-guarded load (ignores type-changed keys). `applyGraphicsQuality(quality, { bloom, renderer, postfx })`: low/medium/high/ultra presets wire bloom strength, pixel ratio, and postfx vignette+saturation. Demo: PostFX GUI folder (7 sliders), Settings GUI folder (quality dropdown + minimap toggle + reset), minimap follows the static robot then switches to the vendor character when loaded; boot applies persisted settings. |
 
 ---
 
@@ -575,8 +608,7 @@ one meaningful commit per step).
 
 Loosely ordered; pick by what unblocks the most.
 
-- **`engine/postfx.ts` growth** — vignette + color-grade passes. The pmndrs
-  `postprocessing` lib is the upgrade path beyond `three/addons`.
+- **`engine/postfx.ts`** ✓ done — vignette · color grade · chromatic aberration · film grain.
 - **Spatial/3D audio** ✓ done — `play3D` + `setListener` wired, listener syncs to camera each frame.
 - **`engine/pool.ts`** ✓ done — generic pre-warmed pool, `acquire/release/forEach`.
 - **`engine/raycast.ts`** ✓ done — drag-safe `pick/onClick/onHover`.
