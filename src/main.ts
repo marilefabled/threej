@@ -54,6 +54,9 @@ import { createQuestLog } from './engine/quest.js';
 import { createPlatformerController } from './engine/platformer.js';
 import { createProjectileSystem } from './engine/projectile.js';
 import { createDeck, createLootTable } from './engine/deck.js';
+import { createDialogueRunner, type DialogueConversation } from './engine/branchDialogue.js';
+import { createDialogueBox } from './engine/dialogueBox.js';
+import { createNoise } from './engine/noise.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
