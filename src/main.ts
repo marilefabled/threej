@@ -60,7 +60,7 @@ import { createNoise } from './engine/noise.js';
 import { createStatusEffectSet, type StatusEffectDef } from './engine/statusEffect.js';
 import { createSteeringAgent } from './engine/steering.js';
 import { createMapMarkerLayer } from './engine/mapMarkers.js';
-import { popIn, popOut, shake as shakeTween, flyIn, flyOut, fadeIn, fadeOut, runSequence as tweenSeq, createTimeline } from './engine/tweens.js';
+import { popIn, popOut, shake as shakeTween, flyIn, flyOut, fadeIn, fadeOut, runSequence as tweenSeq, createTimeline, pulse as tweenPulse, orbit as tweenOrbit, countUp as tweenCountUp } from './engine/tweens.js';
 import { createPortraitStore } from './engine/portraitStore.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
