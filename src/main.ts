@@ -51,6 +51,9 @@ import { createFogOfWar } from './engine/fogOfWar.js';
 import { createAbilitySet } from './engine/ability.js';
 import { createWaypointFollower } from './engine/waypoint.js';
 import { createQuestLog } from './engine/quest.js';
+import { createPlatformerController } from './engine/platformer.js';
+import { createProjectileSystem } from './engine/projectile.js';
+import { createDeck, createLootTable } from './engine/deck.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
