@@ -41,14 +41,14 @@ export function createCameraZoom(camera, controls, {
    * can orbit/zoom freely around the demo content.
    */
   function setDemo(px: number, py: number, pz: number, tx: number, ty: number, tz: number) {
-    console.log('[zoom.setDemo] called', px, py, pz, '->', tx, ty, tz);
+    t = 1;                  // cancel any in-progress zoom animation
+    controls.enabled = true; // re-enable if trigger() disabled it
     _frozen = false;
     camera.position.set(px, py, pz);
     controls.target.set(tx, ty, tz);
     controls.minDistance = 2;
     controls.maxDistance = 60;
     controls.update();
-    console.log('[zoom.setDemo] after update, cam:', camera.position.x.toFixed(1), camera.position.y.toFixed(1), camera.position.z.toFixed(1));
   }
 
   /** Resume the orbit loop, restoring the camera and controls to home. */
