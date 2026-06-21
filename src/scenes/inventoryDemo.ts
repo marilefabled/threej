@@ -122,6 +122,31 @@ export function createInventoryScene(ctx: DemoCtx) {
     get DrawPile() { return deck.drawPile.length },
   }
 
+  // ── Chest open / item pickup animations ────────────────────────────────
+  let _chestOpen = false
+  function openChest() {
+    if (_chestOpen) return
+    _chestOpen = true
+    const ly0 = chestLid.position.y, ry0 = chestLid.rotation.x
+    const ty0 = chestTrim2.position.y
+    ctx.timer.tween(0.35, p => {
+      chestLid.position.y  = ly0 + p * 0.55
+      chestLid.rotation.x  = ry0 - p * 1.15
+      chestTrim2.position.y = ty0 + p * 0.55
+      chestTrim2.rotation.x = ry0 - p * 1.15
+    })
+  }
+  function closeChest() {
+    _chestOpen = false
+    chestLid.position.y  = 0.79; chestLid.rotation.x  = 0
+    chestTrim2.position.y = 0.67; chestTrim2.rotation.x = 0
+  }
+
+  function popItemBlock(i: number) {
+    const block = itemBlocks[i]
+    ctx.timer.tween(0.22, p => { block.scale.setScalar(1 + Math.sin(p * Math.PI) * 0.38) })
+  }
+
   // ── Environment geometry ─────────────────────────────────────────────────
 
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e1a10, roughness: 0.9 })
