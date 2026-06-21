@@ -93,9 +93,11 @@ export function createNavigationScene(ctx: DemoCtx) {
   function setGoal(col: number, row: number) {
     const path = grid.findPath(startCell, { col, row }, { diagonal: false })
     if (!path || path.length < 2) { ctx.toast('No path found'); return }
+    _exitGoal = col === EXIT_COL && row === EXIT_ROW
+    _won = false
     grid.clearHighlights()
     grid.highlight([startCell], 0xffcc00, 0.8)
-    grid.highlight([{ col, row }], 0xff6644, 0.8)
+    grid.highlight([{ col, row }], _exitGoal ? 0x00ff88 : 0xff6644, 0.8)
     grid.highlight(path.slice(1, -1), 0x44aaff, 0.4)
 
     const waypoints = path.map(c => ({ x: c.col * CELL, y: 0.4, z: c.row * CELL }))
@@ -104,7 +106,7 @@ export function createNavigationScene(ctx: DemoCtx) {
     goalMarker?.remove()
     goalMarker = markers.addAt('quest', OFFSET_X - (COLS * CELL) / 2 + col * CELL, row * CELL, 'Goal')
 
-    ctx.toast(`Path: ${path.length - 1} cells`)
+    ctx.toast(_exitGoal ? 'Heading for the exit! Watch for guards…' : `Path: ${path.length - 1} cells`)
   }
 
   // Click to pick grid cell
