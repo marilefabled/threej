@@ -73,6 +73,13 @@ export function createWaypointFollower(
     handlers.get(event)?.forEach(fn => { try { fn(i) } catch(e) { console.error('[Waypoint]', e) } })
   }
 
+  function _goto(index: number) {
+    cur  = Math.max(0, Math.min(pts.length - 1, index))
+    next = Math.min(pts.length - 1, cur + 1)
+    prog = 0; _done = false
+    pos.copy(pts[cur])
+  }
+
   function advanceSegment() {
     fire('reach', next)
     cur = next
