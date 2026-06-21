@@ -100,7 +100,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       _active = true
       _lives = 3
       playerMesh.position.set(-8, GROUND_Y + 0.325, 0)
-      platCtrl['_vel']?.set(0, 0, 0)
+      platCtrl.velocity.set(0, 0, 0)
 
       // Side-on camera
       ctx.camera.position.set(OFFSET_X, 4, 14)
