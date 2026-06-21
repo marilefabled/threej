@@ -283,7 +283,10 @@ export function createPlatformerScene(ctx: DemoCtx) {
         else           _charController.enableSnapToGround(0.3)
 
         const bt = _charBody.translation()
-        _charController.computeColliderMovement(_charCollider, { x: vel.x * dt, y: vel.y * dt, z: 0 })
+        // When not jumping, probe at least -0.05 downward so Rapier's movement-resolution
+        // pass detects floor contact. Zero desired-y → no contact → computedGrounded() = false.
+        const desiredY = vel.y > 0 ? vel.y * dt : Math.min(vel.y * dt, -0.05)
+        _charController.computeColliderMovement(_charCollider, { x: vel.x * dt, y: desiredY, z: 0 })
         _rapierGrounded = _charController.computedGrounded()
         const mv = _charController.computedMovement()
 
