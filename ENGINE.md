@@ -117,12 +117,13 @@ tools/                node-side utilities (run with `node`, not in the browser)
 ```
 
 **Composition flow (`main.ts`):** `createScene()` → `addLighting()` /
-`addEnvironment()` → `buildRobot()` → mood light → `createBloom()` →
-`createPostFX(bloom.composer)` → `await createPhysics()` + `createAudio()` +
-`createECS()` → `createJail()` → `createMinimap()` → `createSettings()` →
-`createSceneManager()` + `createMenuSystem()` → menu definitions + scene
-registration → theme/UI wiring → `createLoop()` registers frame callbacks +
-render → `loop.start()` → `scenes.go('title')` (which pushes the main menu).
+`addEnvironment()` → `createGrid(scene, opts)` (hidden by default) → `buildRobot()` →
+mood light → `createBloom()` → `createPostFX(bloom.composer)` →
+`await createPhysics()` + `createAudio()` + `createECS()` → `createJail()` →
+`createMinimap()` → `createSettings()` → `createSceneManager()` +
+`createMenuSystem()` → menu definitions + scene registration → theme/UI wiring →
+`createLoop()` registers frame callbacks + render → `loop.start()` →
+`scenes.go('title')` (which pushes the main menu).
 The render loop runs (in order): robot pose · ghosts · `physics.step` · `ecs.update`
 · lights · camera zoom · `sceneManager.update` · `postfx.update(t)` ·
 `bloom.render()` + `minimap.render()`.
