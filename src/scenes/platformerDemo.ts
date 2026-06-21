@@ -35,7 +35,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
   // Player (yellow cube)
   const playerMesh = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.65, 0.55),
-    new THREE.MeshStandardMaterial({ color: 0xffe055, emissive: 0xffe055, emissiveIntensity: 0.15, roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ color: 0xffe055, emissive: 0xffe055, emissiveIntensity: 0.35, roughness: 0.4 })
   )
   playerMesh.position.set(-8, GROUND_Y + 0.325, 0); playerMesh.castShadow = true; group.add(playerMesh)
 
