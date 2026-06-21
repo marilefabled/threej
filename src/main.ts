@@ -483,7 +483,7 @@ function playIntro() {
   }).then(() => { controls.enabled = true; });
 }
 // ── Scene manager ──
-const titleScreen = document.getElementById('title-screen') as HTMLElement;
+const titleScreen = document.getElementById('demo-menu') as HTMLElement;
 const scenes = createSceneManager({ transition: { duration: 0.4, color: '#07070f' } });
 let prevControlsEnabled = true;
 
