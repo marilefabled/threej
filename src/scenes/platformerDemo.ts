@@ -89,7 +89,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
 
   function updateHUD() {
     livesLabel.set(`Lives: ${'♥'.repeat(_lives)}`)
-    infoLabel.set(`WASD/Arrows: move | W/Up: jump | Shift: dash | Space: shoot | Jump in air: double-jump`)
+    infoLabel.set(`WASD/Arrows: move | W/Up/Space: jump | Shift: dash | F: shoot | Air jump: double-jump`)
   }
 
   // ── VISUAL ENVIRONMENT ─────────────────────────────────────────────────────
