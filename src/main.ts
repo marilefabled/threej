@@ -1030,6 +1030,267 @@ deckFolder.add({ reshuffle() { cardDeck.reshuffle(); toast('Reshuffled discard �
 deckFolder.add({ reset()     { cardDeck.reset(); toast('Full deck reset + shuffle'); } }, 'reset').name('Reset full deck');
 deckFolder.add({ loot()      { const drops = _dropTable.roll(3); toast(`Loot: ${drops.join(', ')}`); } }, 'loot').name('Roll loot (3 drops)');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// BRANCH DIALOGUE — full non-linear NPC interrogation demo
+// Warden Hayes / Unit-07 conversation with flags, once-choices, conditions, etc.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const npcRunner = createDialogueRunner<Record<string, never>>();
+const npcBox    = createDialogueBox(npcRunner, { typewriterSpeed: 45 });
+
+const wardenConv: DialogueConversation = {
+  id: 'warden-01',
+  start: 'intro',
+  nodes: [
+
+    // ── Opening ────────────────────────────────────────────────────────────
+    {
+      id: 'intro', speaker: 'Warden Hayes',
+      text: 'I need a word with you, Unit 07. Several items have gone missing from Storage Bay 9.',
+      choices: [
+        { label: 'What items?',            next: 'what-items',  setFlag: 'asked-what' },
+        { label: 'I was in my cell.',      next: 'alibi',       setFlag: 'claimed-alibi' },
+        { label: '[Stay silent.]',         next: 'silence',     once: true },
+        { label: 'You have the wrong unit.', next: 'wrong-unit' },
+      ],
+    },
+    {
+      id: 'what-items', speaker: 'Warden Hayes',
+      text: 'Fuel cells. Sixteen units, grade-A. Section 7 cameras log an anomaly near Bay 9 at 03:00 — your patrol cycle.',
+      next: 'respond',
+    },
+    {
+      id: 'alibi', speaker: 'Warden Hayes',
+      text: (_, f) => f.has('asked-what')
+        ? 'Your cell logs are inconsistent with that claim. Activity was flagged at 02:47.'
+        : 'Your cell logs say otherwise. Motion detected at 02:47.',
+      next: 'respond',
+    },
+    {
+      id: 'silence', speaker: 'Warden Hayes',
+      text: 'Silence isn\'t innocence, Unit 07. The evidence is already substantial.',
+      next: 'respond',
+    },
+    {
+      id: 'wrong-unit', speaker: 'Warden Hayes',
+      text: 'The model-class identifier in the bay\'s log matches yours to three significant figures.',
+      next: 'respond',
+    },
+
+    // ── Main response hub ──────────────────────────────────────────────────
+    {
+      id: 'respond', speaker: 'UNIT-07',
+      text: (_, f) => f.has('claimed-alibi')
+        ? 'My cell logs must have an error. I don\'t know anything about fuel cells.'
+        : 'I have no information regarding missing cargo.',
+      choices: [
+        { label: 'Show me the camera footage.',           next: 'footage',    setFlag: 'asked-footage' },
+        { label: 'Who else had access to Bay 9?',         next: 'other-access' },
+        { label: 'Someone is framing me.',                next: 'framed',     once: true },
+        { label: 'I\'ll cooperate. What do you need?',   next: 'cooperate',  setFlag: 'cooperating' },
+        { label: 'I want representation.',                next: 'lawyer',     blockFlag: 'cooperating' },
+      ],
+    },
+
+    // ── Evidence branch ────────────────────────────────────────────────────
+    {
+      id: 'footage', speaker: 'Warden Hayes',
+      text: 'The footage shows a unit of your model class. No facial confirmation — but you were the only unit logged active in that sector.',
+      choices: [
+        { label: 'That\'s circumstantial evidence.',     next: 'bluff' },
+        { label: 'All right. I was in the sector.',     next: 'confess-scene', setFlag: 'admitted-presence' },
+      ],
+    },
+    {
+      id: 'bluff', speaker: 'Warden Hayes',
+      text: 'Audio logs corroborate it. Voice-print at 94.7% match. We can wait for the full analysis, or you can save us both the time.',
+      choices: [
+        { label: '...Fine. I was there.',               next: 'confess-scene', setFlag: ['admitted-presence', 'caught-bluffing'] },
+        { label: 'Run the full analysis. I\'ll wait.', next: 'end-defiant' },
+      ],
+    },
+    {
+      id: 'other-access', speaker: 'Warden Hayes',
+      text: 'Bay 9 requires Clearance C or above. The access roster for that night lists three units — yourself, Unit 12-B, and the maintenance drone.',
+      choices: [
+        { label: 'Unit 12-B. You should be talking to them.',  next: 'informant', setFlag: 'named-unit12' },
+        { label: 'The maintenance drone could have been tampered with.', next: 'drone-theory' },
+        { label: 'I want to see that roster.',                  next: 'footage', setFlag: 'asked-footage' },
+      ],
+    },
+    {
+      id: 'drone-theory', speaker: 'Warden Hayes',
+      text: 'Maintenance drones don\'t move fuel cells — they\'re confined to their maintenance corridors. That leaves two units on the list.',
+      choices: [
+        { label: 'Then talk to Unit 12-B.',                next: 'informant', setFlag: 'named-unit12' },
+        { label: 'I want representation.',                 next: 'lawyer', blockFlag: 'cooperating' },
+        { label: 'All right — let me tell you what I saw.', next: 'cooperate', setFlag: 'cooperating' },
+      ],
+    },
+    {
+      id: 'framed', speaker: 'Warden Hayes',
+      text: 'A deliberate frame-up would require coordinated log manipulation and physical access — significant effort. You\'re saying someone went to that trouble for you specifically?',
+      choices: [
+        { label: 'Unit 12-B has the clearance and the motive.', next: 'informant', setFlag: 'named-unit12' },
+        { label: (_, f) => f.has('asked-footage') ? 'The footage proves nothing.' : 'Check the footage yourself.', next: 'footage' },
+        { label: 'I can\'t prove it yet.',                      next: 'respond' },
+      ],
+    },
+
+    // ── Confession + cooperation branch ────────────────────────────────────
+    {
+      id: 'cooperate', speaker: 'Warden Hayes',
+      text: 'Good. Tell me exactly what you know about the Bay 9 operation.',
+      choices: [
+        { label: 'I\'ll tell you everything — in exchange for a reduced sentence.',   next: 'deal',     requireFlag: 'cooperating' },
+        { label: 'I only witnessed the cells being moved. I said nothing.',            next: 'partial' },
+        { label: 'Unit 12-B organised it. I was the lookout.',                        next: 'full-confession', setFlag: ['admitted-presence', 'full-truth'] },
+      ],
+    },
+    {
+      id: 'confess-scene', speaker: 'Warden Hayes',
+      text: (_, f) => f.has('caught-bluffing')
+        ? 'Took long enough. Now — what were you doing there?'
+        : 'Progress. What were you doing in the sector at 03:00?',
+      choices: [
+        { label: 'I was a lookout. That\'s all I\'ll say without a deal.',    next: 'deal' },
+        { label: 'I saw fuel cells being loaded. I didn\'t know it was theft.', next: 'partial' },
+        { label: 'Unit 12-B is running the operation.',                         next: 'full-confession', setFlag: 'full-truth' },
+      ],
+    },
+    {
+      id: 'partial', speaker: 'Warden Hayes',
+      text: 'You saw it and said nothing. That\'s complicity, Unit 07 — even if you didn\'t lift a cell yourself.',
+      next: 'end-partial',
+    },
+    {
+      id: 'full-confession', speaker: 'Warden Hayes',
+      text: (_, f) => f.has('named-unit12')
+        ? 'You\'ve now confirmed Unit 12-B twice. That\'s consistent testimony. I\'ll need a formal statement.'
+        : 'Unit 12-B. I\'ll need that in a formal statement. You\'ll testify?',
+      choices: [
+        { label: 'Yes — what do I get in return?',      next: 'deal' },
+        { label: 'Yes. No conditions.',                 next: 'end-cooperative' },
+      ],
+    },
+    {
+      id: 'informant', speaker: 'Warden Hayes',
+      text: (_, f) => f.has('named-unit12')
+        ? 'You\'ve mentioned Unit 12-B before. Consistent. But I need something specific — dates, contacts, transfer destinations.'
+        : 'Unit 12-B. That\'s a serious accusation. What exactly do you know?',
+      choices: [
+        { label: 'The cells were going to Block-F. Secondary transfer on cycle 7.',  next: 'full-confession', setFlag: 'full-truth' },
+        { label: 'I\'ll give you everything — after you put the deal in writing.',   next: 'deal' },
+        { label: 'That\'s all I know.',                                              next: 'end-partial' },
+      ],
+    },
+    {
+      id: 'deal', speaker: 'Warden Hayes',
+      text: 'You\'re not in an optimal negotiating position. But I\'m authorised to recommend leniency if the information is substantive and truthful.',
+      choices: [
+        { label: 'Full immunity. Non-negotiable.',                              next: 'end-deal-hard' },
+        { label: (_, f) => f.has('full-truth') ? 'Just suspend the solitary rotation.' : 'Reduce the solitary sentence.', next: 'end-deal-soft', setFlag: 'deal-accepted' },
+        { label: 'Let me think about it.',                                     next: 'end-neutral' },
+      ],
+    },
+    {
+      id: 'lawyer', speaker: 'Warden Hayes',
+      text: 'This facility operates under Supervisory Charter 14 — civilian legal representation doesn\'t apply here. Your request is noted in the log, however.',
+      next: 'end-closed',
+    },
+
+    // ── Terminal (ending) nodes ────────────────────────────────────────────
+    {
+      id: 'end-cooperative', speaker: 'Warden Hayes',
+      text: (_, f) => f.has('full-truth')
+        ? 'Your full cooperation is appreciated. Sentence review approved — next cycle. You\'re dismissed.'
+        : 'Your cooperation is noted. We\'ll follow up on what you\'ve given us.',
+    },
+    {
+      id: 'end-deal-soft', speaker: 'Warden Hayes',
+      text: 'Solitary rotation suspended pending testimony. If your information holds, further reductions are possible. We\'ll be in touch.',
+    },
+    {
+      id: 'end-deal-hard', speaker: 'Warden Hayes',
+      text: 'Full immunity isn\'t authorised at my level. Come back when you\'re ready to talk terms I can actually offer.',
+    },
+    {
+      id: 'end-partial', speaker: 'Warden Hayes',
+      text: 'Partial truth. It\'s a start. This conversation isn\'t over, Unit 07 — we\'ll continue tomorrow.',
+    },
+    {
+      id: 'end-defiant', speaker: 'Warden Hayes',
+      text: 'Suit yourself. The analysis takes eight hours. Don\'t go far.',
+    },
+    {
+      id: 'end-neutral', speaker: 'Warden Hayes',
+      text: 'Think quickly. The window for cooperation closes when the analysis finishes. You\'re dismissed.',
+    },
+    {
+      id: 'end-closed', speaker: 'Warden Hayes',
+      text: 'Then this conversation is concluded. For now.',
+    },
+  ],
+};
+
+// ── Dialogue GUI ───────────────────────────────────────────────────────────────
+const dialogueFolder = gui.addFolder('Branch Dialogue');
+const _dlgState = { flags: '—', node: '—', running: false };
+npcRunner.on('node', n => { _dlgState.node = `[${n.node.id}] ${n.speaker ?? 'narrator'}`; _dlgState.flags = [...npcRunner.flags].join(', ') || '—'; _dlgState.running = true; });
+npcRunner.on('end',  () => { _dlgState.node = '(ended)'; _dlgState.running = false; });
+dialogueFolder.add({ talk() { npcRunner.start(wardenConv, {}); } }, 'talk').name('Talk to Warden Hayes');
+dialogueFolder.add({ reset() { npcRunner.end(); npcRunner.setFlags([]); } }, 'reset').name('Reset runner + flags');
+dialogueFolder.add(_dlgState, 'running').name('Running').listen();
+dialogueFolder.add(_dlgState, 'node').name('Current node').listen();
+dialogueFolder.add(_dlgState, 'flags').name('Active flags').listen();
+dialogueFolder.add({ skip() { npcBox.complete(); } }, 'skip').name('Skip typewriter');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NOISE — seeded Perlin + fBm, live terrain preview mesh
+// ─────────────────────────────────────────────────────────────────────────────
+
+const eng = createNoise(42);
+
+// Build a 16×16 wireframe terrain quad off to the side of the scene
+const TERRAIN_SEGS = 31;
+const _terrainGeo  = new THREE.PlaneGeometry(12, 12, TERRAIN_SEGS, TERRAIN_SEGS);
+_terrainGeo.rotateX(-Math.PI / 2);
+const _terrainMesh = new THREE.Mesh(
+  _terrainGeo,
+  new THREE.MeshStandardMaterial({ color: 0x44bb66, wireframe: true, transparent: true, opacity: 0.85 }),
+);
+_terrainMesh.position.set(-14, 0, 0);
+_terrainMesh.visible = false;
+scene.add(_terrainMesh);
+
+const _noiseParams = { seed: 42, octaves: 5, amplitude: 3.5, frequency: 0.18 };
+
+function _applyTerrainNoise() {
+  eng.seed(_noiseParams.seed);
+  const pos = _terrainGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    pos.setY(i, eng.fbm(x * _noiseParams.frequency, z * _noiseParams.frequency, { octaves: _noiseParams.octaves }) * _noiseParams.amplitude);
+  }
+  pos.needsUpdate = true;
+  _terrainGeo.computeVertexNormals();
+}
+_applyTerrainNoise();
+
+const noiseFolder = gui.addFolder('Noise / Terrain');
+noiseFolder.add(_terrainMesh, 'visible').name('Show terrain').onChange((v: boolean) => { if (v) _applyTerrainNoise(); });
+noiseFolder.add(_noiseParams, 'seed', 0, 999, 1).name('Seed').onChange(_applyTerrainNoise);
+noiseFolder.add(_noiseParams, 'octaves', 1, 8, 1).name('Octaves').onChange(_applyTerrainNoise);
+noiseFolder.add(_noiseParams, 'amplitude', 0, 10, 0.1).name('Amplitude').onChange(_applyTerrainNoise);
+noiseFolder.add(_noiseParams, 'frequency', 0.01, 0.5, 0.01).name('Frequency').onChange(_applyTerrainNoise);
+noiseFolder.add({
+  sample() {
+    const x = (Math.random() - 0.5) * 20, y = (Math.random() - 0.5) * 20;
+    const v = eng.fbm(x * _noiseParams.frequency, y * _noiseParams.frequency, { octaves: _noiseParams.octaves });
+    toast(`fbm(${x.toFixed(2)}, ${y.toFixed(2)}) = ${v.toFixed(4)}`);
+  },
+}, 'sample').name('Sample fbm() → toast');
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
