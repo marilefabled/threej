@@ -250,7 +250,6 @@ export function createPlatformerScene(ctx: DemoCtx) {
         platCtrl.update(dt, grounded)
         playerMesh.position.y += platCtrl.velocity.y * dt
         if (playerMesh.position.y < gY) { playerMesh.position.y = gY; platCtrl.land() }
-        if (Math.abs(playerMesh.position.x) > 11) playerMesh.position.x = Math.sign(playerMesh.position.x) * 11
 
         // Enemy patrol + shoot
         enemyMesh.position.x += enemyDir * 2.5 * dt
