@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-20 (after pool / raycast / spatial audio)
+**Last updated:** 2026-06-20 (after settings / graphics quality)
 
 ---
 
