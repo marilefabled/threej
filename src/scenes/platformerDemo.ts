@@ -213,7 +213,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       folder.add({ fire() {
         const dir = { x: 1, y: 0, z: 0 }
         playerBullets.spawn(playerMesh.position, dir, { speed: 15, lifetime: 2, radius: 0.15 })
-      } }, 'fire').name('Fire (or Space)')
+      } }, 'fire').name('Fire (or F)')
       const _state = {
         get Grounded()  { return platCtrl.grounded ? 'yes' : 'no' },
         get AirJumps()  { return platCtrl.airJumpsLeft },
