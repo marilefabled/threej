@@ -124,7 +124,7 @@ export function createInventoryScene(ctx: DemoCtx) {
 
   // ── Environment geometry ─────────────────────────────────────────────────
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x12100a, roughness: 0.9 })
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e1a10, roughness: 0.9 })
 
   // 1. Back wall
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(18, 6, 0.4), wallMat)
