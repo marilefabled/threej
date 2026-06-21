@@ -146,6 +146,15 @@ export function createProjectileSystem(capacity = 64): ProjectileSystem {
           continue
         }
         if (p.def.gravity) p.velocity.y -= p.def.gravity * dt
+
+        // Homing: lerp velocity toward target each frame
+        if (p.def.tracking) {
+          const { target, force } = p.def.tracking
+          const tpos = target.position
+          _tmp.set(tpos.x, tpos.y, tpos.z).sub(p.position).normalize().multiplyScalar(p.def.speed)
+          p.velocity.lerp(_tmp, Math.min(1, force * dt))
+        }
+
         p.position.addScaledVector(p.velocity, dt)
       }
     },
