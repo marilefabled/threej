@@ -13,6 +13,14 @@ export interface PortraitStore {
   register(speakerId: string, src: string): void
   /** Resolve a speaker id to its portrait URL, or undefined if unknown. */
   get(speakerId: string): string | undefined
+  /** True if a portrait is registered for this speaker. */
+  has(speakerId: string): boolean
+  /** Remove a registration. Returns true if something was removed. */
+  remove(speakerId: string): boolean
+  /** All registered entries. */
+  list(): Array<{ id: string; src: string }>
+  /** Clear all registrations. */
+  clear(): void
   /**
    * Generate a simple canvas avatar (colored circle + initials) as a data URL
    * and register it. No external assets required — great for prototyping.
