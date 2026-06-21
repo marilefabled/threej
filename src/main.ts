@@ -1040,8 +1040,12 @@ deckFolder.add({ loot()      { const drops = _dropTable.roll(3); toast(`Loot: ${
 // Warden Hayes / Unit-07 conversation with flags, once-choices, conditions, etc.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const npcRunner = createDialogueRunner<Record<string, never>>();
-const npcBox    = createDialogueBox(npcRunner, { typewriterSpeed: 45 });
+const npcRunner   = createDialogueRunner<Record<string, never>>();
+const npcPortraits = createPortraitStore();
+// Auto-generate canvas avatars — no image assets needed
+npcPortraits.autoCanvas('Warden Hayes', '#2a5f8f', 'WH');
+npcPortraits.autoCanvas('UNIT-07',      '#1a7a4a', 'U7');
+const npcBox    = createDialogueBox(npcRunner, { typewriterSpeed: 45, portraits: npcPortraits });
 
 const wardenConv: DialogueConversation = {
   id: 'warden-01',
