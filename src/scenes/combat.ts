@@ -110,6 +110,7 @@ export function createCombatScene(ctx: DemoCtx) {
     enter() {
       ctx.scene.add(group)
       _active = true
+      ctx.shake.reset()
 
       // Reset state
       playerStats.restore('hp'); playerStats.restore('mp')
