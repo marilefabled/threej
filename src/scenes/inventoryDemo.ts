@@ -326,6 +326,7 @@ export function createInventoryScene(ctx: DemoCtx) {
         const drops = loot.roll(3)
         ctx.toast(`Loot: ${drops.join(', ')}`)
         quests.advance('collect', 'roll-loot')
+        openChest()
       } }, 'rollLoot').name('Roll loot (×3)')
       folder.add(_state, 'Quest').name('Quest progress').listen()
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
