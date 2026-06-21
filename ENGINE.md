@@ -1054,11 +1054,16 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/projectile.ts`** ✓ done — pooled spawn, TTL, gravity, sphere hit detection.
 - **`engine/deck.ts`** ✓ done — draw/hand/discard + Fisher-Yates shuffle + weighted loot table.
 - **`engine/branchDialogue.ts`** ✓ done — data-driven conversation trees: flags, conditions, once-choices, dynamic text, non-linear goto, per-conv `once`-tracking.
-- **`engine/dialogueBox.ts`** ✓ done — typewriter HTML/CSS overlay, speaker label, choice buttons (1-9), Space/Enter/Escape keyboard flow.
+- **`engine/dialogueBox.ts`** ✓ done — typewriter HTML/CSS overlay, speaker label, choice buttons (1-9), Space/Enter/Escape keyboard flow; accepts `PortraitStore` for auto-portrait resolution.
 - **`engine/noise.ts`** ✓ done — seeded Perlin + fBm + heightmap sampler.
-- **Map/minimap markers** — expand minimap with dynamic quest markers, fog reveal integration.
-- **Dialogue portraits** — add a portrait-sprite system that loads images per speaker id.
+- **`engine/statusEffect.ts`** ✓ done — timed/stackable effects on StatBlock; symmetric buff/debuff, tick-interval, maxStacks, events.
+- **`engine/steering.ts`** ✓ done — seek/flee/arrive/wander/pursue/evade/separate; accumulated-force, flat-plane, velocity+position integration.
+- **`engine/mapMarkers.ts`** ✓ done — typed category layer over minimap.addMarker; quest/npc/enemy/waypoint/item; questLog integration; pulse animation.
+- **`engine/tweens.ts`** ✓ done — GSAP preset tweens: popIn/Out, flyIn/Out, fadeIn/Out, shake, stagger, runSequence/runParallel, createTimeline.
+- **`engine/portraitStore.ts`** ✓ done — speaker-id → portrait URL; `autoCanvas` generates canvas avatar data URIs; wired into dialogueBox.
 - **Dialogue localisation** — swap text strings at runtime via a locale map.
+- **Flocking demo** — group of steering agents with wander + separate + cohesion.
+- **Combat system** — `engine/combat.ts`: attack resolution using stats + status effects.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
