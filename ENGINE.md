@@ -1105,6 +1105,7 @@ Loosely ordered; pick by what unblocks the most.
   to the floor when grounded. (Fixed in `physics.addCharacter`.)
 - **OrbitControls snaps camera back when target is wrong.** `controls.update()` is called every frame by the `cameraZoom` module. It measures `camera.position - controls.target` and clamps to `maxDistance=20`. If you set a new camera position without also updating `controls.target` to be near it, the computed distance will be huge and the camera gets snapped back. Fix: call `zoom.freeze()` in demo scene `enter()` to stop the orbit loop, then freely position `camera.position` + call `camera.lookAt()`. Call `zoom.unfreeze()` in `exit()` to restore orbit around `BASE_CAM`.
 - **Camera `far=100` clips demo content at large offsets.** Default `createScene()` sets `far=100`. Demo scenes at X=300–2100 were invisible. Raised to `far=500`. The fog (`[22,55]`) is distance-from-camera, so distant *origin* content is still fogged even with a large far plane.
+- **`renderer.setViewport/setScissor` expect CSS (logical) pixels, not device pixels.** Three.js multiplies by `pixelRatio` internally. If you pass physical-pixel values (e.g. `el.width`, `el.height`, or `size * dpr`), the resulting GL viewport will be `dpr×` too large. Always pass logical pixels: `el.clientWidth`, `el.clientHeight`, or divide physical values by `renderer.getPixelRatio()` before passing. This bit us in `minimap.ts` where the post-render viewport restore set the GL viewport to 5120×2880 on a 2560×1440 canvas, corrupting all scene rendering that followed it each frame.
 
 ---
 
