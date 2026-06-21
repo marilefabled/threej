@@ -69,6 +69,18 @@ export interface QuestLog {
   /** Force-complete a specific task, or the entire quest if taskId is omitted. */
   complete(questId: string, taskId?: string): void
 
+  /**
+   * True if all quests listed in `def.requires` are already complete.
+   * Always true when the quest has no prerequisites.
+   */
+  canStart(questId: string): boolean
+
+  /**
+   * Quests that are in the log, not yet complete, and whose prerequisites are all met.
+   * Useful for showing the player which quests they can currently pursue.
+   */
+  available(): Quest[]
+
   on(event: QuestEvent, fn: (quest: Quest, taskId?: string) => void): () => void
 }
 
