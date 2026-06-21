@@ -102,6 +102,8 @@ src/
     menu.ts             stack-based in-game menus: main menu · pause overlay · options submenus
     grid.ts             square-cell grid: world↔cell coords, A*, LoS, range, highlights, plane picking
     behaviorTree.ts     composable AI decision trees: sequence/selector/parallel + decorators + A* ticks
+    turnManager.ts      turn-based game skeleton: actor queue, phases, round loop, events, reorder
+    inventory.ts        slot-based item storage: stacking, equipment slots, events, item registry
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
