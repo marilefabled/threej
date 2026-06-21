@@ -4,6 +4,11 @@ import type { DemoCtx } from './types.js'
 
 const OFFSET_X = 1800
 const GROUND_Y = 0.25
+// Rapier capsule dims for the player (must fit inside the 0.55×0.65×0.55 box)
+const CAP_RADIUS = 0.22
+const CAP_HALF   = 0.10
+// Capsule center Y when feet rest on a surface (surface + half + radius)
+const CAP_CY0    = GROUND_Y + CAP_HALF + CAP_RADIUS   // ≈ 0.57
 
 export function createPlatformerScene(ctx: DemoCtx) {
   const group = new THREE.Group()
@@ -11,6 +16,13 @@ export function createPlatformerScene(ctx: DemoCtx) {
   let folder: any = null
   let frameOff: (() => void) | null = null
   let _active = false
+
+  // Rapier state — created/destroyed per enter/exit
+  let _charBody:       any = null
+  let _charCollider:   any = null
+  let _charController: any = null
+  let _physBodies:     any[] = []
+  let _rapierGrounded  = true
 
   // Floor
   const floor = new THREE.Mesh(
