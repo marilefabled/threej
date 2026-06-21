@@ -988,6 +988,10 @@ loop.onFrame((_, dt) => {
 // Turn manager: advance elapsed timer each frame.
 loop.onFrame((_, dt) => turns.update(dt));
 
+// Stat regen, ability cooldowns, waypoint patrol.
+loop.onFrame((_, dt) => { playerStats.update(dt); playerAbilities.update(dt); });
+loop.onFrame((_, dt) => { if (patrol.update(dt)) _patrolMesh.position.copy(patrol.position); });
+
 // Robot pose — its own time base, reset when the animation changes (onAnim sets
 // animTime = 0). Kept separate from the loop's continuous world time `t`.
 loop.onFrame((t, dt) => {
