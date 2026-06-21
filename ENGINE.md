@@ -789,6 +789,11 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/menu.ts`** ✓ done — stack-based menus: main menu · pause overlay · options; keyboard + mouse; self-contained CSS; `closeable` flag; wired to `settings`.
 - **`engine/grid.ts`** ✓ done — square-cell grid: world↔cell coords, A* pathfinding, line of sight, range queries, highlight overlays, plane picking.
 - **`engine/behaviorTree.ts`** ✓ done — stateful composable BTs: sequence/selector/parallel composites, condition/action/wait leaves, invert/repeat/cooldown/timeout/alwaysSucceed/log decorators.
+- **`engine/turnManager.ts`** ✓ done — actor queue, phase list, round loop, advance/skip/reorder, typed events.
+- **`engine/inventory.ts`** ✓ done — slot-based bags, stackable items, equipment tags, add/remove/equip/clear, item registry, events.
+- **Stat/attribute system** — HP, MP, attack, defense per actor; pairs with turnManager + inventory for full tactics/RPG stack.
+- **Fog of war** — grid-integrated visibility mask; pairs with grid.ts LoS.
+- **Ability/skill system** — cooldowns, resource costs, effect application.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
