@@ -34,13 +34,12 @@ export function createPortraitStore(): PortraitStore {
   const _map = new Map<string, string>()
 
   const store: PortraitStore = {
-    register(id, src) {
-      _map.set(id, src)
-    },
-
-    get(id) {
-      return _map.get(id)
-    },
+    register(id, src) { _map.set(id, src) },
+    get(id)           { return _map.get(id) },
+    has(id)           { return _map.has(id) },
+    remove(id)        { return _map.delete(id) },
+    list()            { return [..._map.entries()].map(([id, src]) => ({ id, src })) },
+    clear()           { _map.clear() },
 
     autoCanvas(speakerId, color, initials = '', size = 80) {
       const canvas = document.createElement('canvas')
