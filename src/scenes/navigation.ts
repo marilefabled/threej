@@ -316,6 +316,7 @@ export function createNavigationScene(ctx: DemoCtx) {
       _active = false
       grid.visible = false
       fog.visible = false
+      enemyMeshA.visible = true; enemyMeshB.visible = true
       goalMarker?.remove()
       markers.removeAll()
       ctx.scene.remove(group)
