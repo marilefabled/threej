@@ -1460,6 +1460,25 @@ tweensFolder.add({ timeline() {
     .play().promise().then(() => toast('timeline ✓'));
 } }, 'timeline').name('Timeline: scale bounce');
 
+let _pulseHandle: ReturnType<typeof tweenPulse> | null = null;
+tweensFolder.add({ pulse() {
+  const m = robot.rig.fig; if (!m) return;
+  if (_pulseHandle) { _pulseHandle.stop(); _pulseHandle = null; toast('pulse stopped'); }
+  else { _pulseHandle = tweenPulse(m, { scale: 1.2, duration: 0.6 }); toast('pulse looping — click again to stop'); }
+} }, 'pulse').name('Pulse loop (toggle)');
+
+let _orbitHandle: ReturnType<typeof tweenOrbit> | null = null;
+tweensFolder.add({ orbit() {
+  const m = robot.rig.fig; if (!m) return;
+  if (_orbitHandle) { _orbitHandle.stop(); _orbitHandle = null; m.position.set(0, 0, 0); toast('orbit stopped'); }
+  else { _orbitHandle = tweenOrbit(m, { x: 0, y: 0, z: 0 }, 2.5, 1.2); toast('orbit looping — click again to stop'); }
+} }, 'orbit').name('Orbit loop (toggle)');
+
+const _countState = { score: 0 };
+tweensFolder.add({ countUp() {
+  tweenCountUp(_countState, 'score', 0, 9999, 1.5).then(() => toast(`countUp ✓  score=${_countState.score}`));
+} }, 'countUp').name('Count up 0→9999');
+
 // Helper used above — opacity tween that preserves transparency flag
 function fadeTo(obj: THREE.Object3D, opacity: number, duration: number): Promise<void> {
   return import('gsap').then(({ default: gsap }) => {
