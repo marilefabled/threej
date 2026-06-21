@@ -52,6 +52,14 @@ export function createDialogueScene(ctx: DemoCtx) {
   )
   playerHead.position.set(0, 1.55, 3.5); playerHead.castShadow = true; group.add(playerHead)
 
+  // Camera cut helpers — each "shot" is defined by eye pos + look target (world-space)
+  function cut(shot: 'wide' | 'npc' | 'player' | 'over') {
+    if      (shot === 'wide')   ctx.zoom.setDemo(OFFSET_X,     4.0,  8.0, OFFSET_X,      0.5, 0)
+    else if (shot === 'npc')    ctx.zoom.setDemo(OFFSET_X + 2, 2.2,  5.5, OFFSET_X - 0.4, 1.5, 0)
+    else if (shot === 'player') ctx.zoom.setDemo(OFFSET_X - 2, 2.0, -0.5, OFFSET_X + 0.3, 1.2, 3.5)
+    else if (shot === 'over')   ctx.zoom.setDemo(OFFSET_X + 4, 3.5,  2.5, OFFSET_X,      0.8, 1.5)
+  }
+
   // Dialogue system
   const runner   = createDialogueRunner<Record<string, never>>()
   const portraits = createPortraitStore()
