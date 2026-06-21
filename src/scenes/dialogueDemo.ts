@@ -136,6 +136,93 @@ export function createDialogueScene(ctx: DemoCtx) {
 
   let _ringPulse = 0
 
+  // ── Environment geometry ─────────────────────────────────────────────────
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0c0d14, roughness: 0.95 })
+
+  // 1. Back wall
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 0.4), wallMat)
+  backWall.position.set(0, 2.5, -5.5)
+  backWall.receiveShadow = true; backWall.castShadow = true
+  group.add(backWall)
+
+  // 2. Side walls
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 14), wallMat)
+  leftWall.position.set(-7, 2.5, 1)
+  leftWall.receiveShadow = true; leftWall.castShadow = true
+  group.add(leftWall)
+
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 14), wallMat)
+  rightWall.position.set(7, 2.5, 1)
+  rightWall.receiveShadow = true; rightWall.castShadow = true
+  group.add(rightWall)
+
+  // 3. Ceiling strip
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 14), wallMat)
+  ceiling.position.set(0, 5, -2)
+  group.add(ceiling)
+
+  // 4. Prison window
+  const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0x060810 })
+  const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 0.5), windowFrameMat)
+  windowFrame.position.set(0, 3.4, -5.4)
+  group.add(windowFrame)
+
+  const barMat = new THREE.MeshStandardMaterial({ color: 0x2a3040, metalness: 0.7, roughness: 0.4 })
+  const barXPositions = [-0.9, -0.3, 0.3, 0.9]
+  for (const bx of barXPositions) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.8, 0.35), barMat)
+    bar.position.set(bx, 3.4, -5.2)
+    bar.castShadow = true
+    group.add(bar)
+  }
+
+  const windowGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 2, 0.05),
+    new THREE.MeshStandardMaterial({ color: 0x1a2a3a, emissive: 0x1a3355, emissiveIntensity: 0.5 })
+  )
+  windowGlow.position.set(0, 3.4, -5.65)
+  group.add(windowGlow)
+
+  // 5. Interrogation table
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0x1c1410, roughness: 0.7, metalness: 0.2 })
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.09, 1.0), tableMat)
+  tableTop.position.set(0, 0.85, 1.6)
+  tableTop.castShadow = true; tableTop.receiveShadow = true
+  group.add(tableTop)
+
+  const legOffsets = [-0.85, 0.85]
+  for (const lx of legOffsets) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.1), tableMat)
+    leg.position.set(lx, 0.425, 1.6)
+    leg.castShadow = true
+    group.add(leg)
+  }
+
+  // 6. Overhead lamp
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, side: THREE.DoubleSide })
+  const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 0.3, 8, 1, true), shadeMat)
+  lampShade.position.set(0, 4.6, 0.8)
+  group.add(lampShade)
+
+  const wireMat = new THREE.MeshStandardMaterial({ color: 0x111111 })
+  const lampWire = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.8, 0.04), wireMat)
+  lampWire.position.set(0, 4.95, 0.8)
+  group.add(lampWire)
+
+  const lampLight = new THREE.PointLight(0xffdd99, 3.5, 10, 2)
+  lampLight.position.set(0, 4.2, 0.8)
+  lampLight.castShadow = true
+  group.add(lampLight)
+
+  // 7. Floor drain grate
+  const grateMat = new THREE.MeshStandardMaterial({ color: 0x1a1a22, metalness: 0.6 })
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.02, 12), grateMat)
+  drain.position.set(3, 0.01, 3)
+  group.add(drain)
+
+  // ── End environment geometry ─────────────────────────────────────────────
+
   return {
     enter() {
       ctx.scene.add(group)
