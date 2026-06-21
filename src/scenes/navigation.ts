@@ -135,6 +135,7 @@ export function createNavigationScene(ctx: DemoCtx) {
       })
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       grid.visible = false
       fog.visible = false
