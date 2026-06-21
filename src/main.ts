@@ -57,6 +57,11 @@ import { createDeck, createLootTable } from './engine/deck.js';
 import { createDialogueRunner, type DialogueConversation } from './engine/branchDialogue.js';
 import { createDialogueBox } from './engine/dialogueBox.js';
 import { createNoise } from './engine/noise.js';
+import { createStatusEffectSet, type StatusEffectDef } from './engine/statusEffect.js';
+import { createSteeringAgent } from './engine/steering.js';
+import { createMapMarkerLayer } from './engine/mapMarkers.js';
+import { popIn, popOut, shake as shakeTween, flyIn, flyOut, fadeIn, fadeOut, sequence as tweenSeq, createTimeline } from './engine/tweens.js';
+import { createPortraitStore } from './engine/portraitStore.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
