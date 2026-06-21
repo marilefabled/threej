@@ -112,6 +112,9 @@ src/
     platformer.ts       kinematic jump controller: coyote time, jump buffer, variable height, events
     projectile.ts       pooled projectile system: spawn/TTL/gravity, sphere hit detection, events
     deck.ts             card deck (draw/hand/discard/reshuffle) + weighted loot table
+    branchDialogue.ts   branching dialogue runner: flags, conditions, once-choices, dynamic text
+    dialogueBox.ts      HTML/CSS dialogue box: typewriter, choice buttons (1-9), speaker + portrait
+    noise.ts            seeded Perlin noise: noise2/3, fbm, fbm3, heightmap
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
