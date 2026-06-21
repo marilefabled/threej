@@ -485,6 +485,47 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
     if (cell) console.log(cell.col, cell.row)
   })
   ```
+- `behaviorTree.ts`: stateful behavior trees for NPC/unit AI. Nodes are plain
+  objects `{ tick(ctx, dt): BtStatus, reset() }` — compose with factory functions
+  or implement your own. **Stateful resume**: composites track which child was
+  Running and resume from it on the next tick (don't restart from scratch).
+  `createBehaviorTree<T>(root)` wraps the root with a named `tick(ctx, dt)` and
+  `reset()`. Pass your game-state as `ctx` — it flows to every node; define its
+  shape with a TypeScript generic for type-safe leaf functions.
+  Node guide:
+  - `sequence`: AND — advances child-by-child; fails fast on first failure;
+    succeeds when all children succeed.
+  - `selector`: OR — tries children in order; succeeds on the first success;
+    fails only when all children fail. Use selector-of-sequences to build
+    priority-ordered AI branches (attack → flee → patrol).
+  - `parallel`: runs ALL children every tick; configurable success/fail thresholds
+    (`succeed: N` / `fail: N`). Good for concurrent behaviours (aim AND move).
+  - `condition`: instant predicate — success or failure, never running. Pair with
+    `sequence` to gate a branch: `sequence(condition(ctx => ctx.hp > 0), ...)`.
+  - `action`: the workhorse leaf — return 'success'/'failure'/'running'. Long-
+    running actions hold 'running' across multiple frames.
+  - `wait(s)`: holds 'running' for s seconds then returns 'success'. Use inside
+    sequences for delays (`action → wait(1) → action → ...`).
+  - `repeat(child, n?)`: loops child N times then 'success' (0 = forever, always
+    'running'). Returns 'failure' immediately if child fails.
+  - `cooldown(child, s)`: rate-limits an action; returns 'failure' for s seconds
+    after the action completes. Timer persists across tree resets.
+  - `timeout(child, s)`: forces 'failure' if child takes longer than s seconds.
+  - `log(label, child)`: logs status transitions — development/debugging tool.
+  ```ts
+  type GuardCtx = { canSeePlayer: boolean; attack(): void; patrol(dt: number): BtStatus }
+  const tree = createBehaviorTree<GuardCtx>(
+    selector(
+      sequence(
+        condition(ctx => ctx.canSeePlayer),
+        action(ctx => { ctx.attack(); return 'success' }),
+        wait(0.5),          // brief pause between attacks
+      ),
+      action((ctx, dt) => ctx.patrol(dt)),
+    )
+  )
+  loop.onFrame((_, dt) => tree.tick(guardCtx, dt))
+  ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
