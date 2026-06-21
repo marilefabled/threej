@@ -10,6 +10,7 @@
 //   // 1-9 / click   → select choice
 
 import type { DialogueRunner, ActiveNode } from './branchDialogue.js';
+import type { PortraitStore } from './portraitStore.js';
 
 export interface DialogueBoxOpts {
   /** Characters per second; 0 = instant. Default 40. */
@@ -20,6 +21,11 @@ export interface DialogueBoxOpts {
   position?: 'top' | 'center' | 'bottom'
   /** CSS max-width of the dialogue panel. Default '680px'. */
   width?: string
+  /**
+   * Optional portrait store. When provided the box auto-resolves speaker names
+   * to portrait images — no need to set `node.portrait` on every node.
+   */
+  portraits?: PortraitStore
 }
 
 export interface DialogueBox {
