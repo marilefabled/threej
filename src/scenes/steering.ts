@@ -77,12 +77,11 @@ export function createSteeringScene(ctx: DemoCtx) {
     targetPos.y = 0
     targetRing.position.copy(targetPos).setY(0.04)
   }
-  ctx.renderer.domElement.addEventListener('pointerup', _onPointerUp)
-
   return {
     enter() {
       ctx.scene.add(group)
       _active = true
+      ctx.renderer.domElement.addEventListener('pointerup', _onPointerUp)
 
       // Camera top-down
       ctx.camera.position.set(OFFSET_X, 12, 14)
