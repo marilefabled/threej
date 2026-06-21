@@ -1,0 +1,144 @@
+// Platformer controller — manages jump physics, coyote time, and jump buffer
+// for a kinematic character. Owns velocity; the caller owns position and ground detection.
+//
+// Usage pattern:
+//   const ctrl = createPlatformerController({ gravity: 25, jumpForce: 12 })
+//
+//   loop.onFrame((_, dt) => {
+//     const grounded = mesh.position.y <= FLOOR_Y + 0.01
+//     ctrl.update(dt, grounded)
+//     mesh.position.addScaledVector(ctrl.velocity, dt)
+//     if (mesh.position.y < FLOOR_Y) mesh.position.y = FLOOR_Y
+//   })
+//
+//   inputSystem.on('jump', () => ctrl.jump())
+//   inputSystem.on('jumpRelease', () => ctrl.releaseJump())   // variable height
+
+import * as THREE from 'three';
+
+export interface PlatformerOpts {
+  gravity?:      number   // downward acceleration, units/s²; default 25
+  jumpForce?:    number   // initial upward velocity on jump; default 12
+  maxFallSpeed?: number   // terminal velocity (positive number); default 40
+  coyoteTime?:   number   // seconds after leaving ground where jump still fires; default 0.12
+  jumpBuffer?:   number   // seconds before landing where a queued jump fires; default 0.15
+  cutoffFactor?: number   // y-vel multiplier on early jump release (0=instant cut); default 0.35
+}
+
+export type PlatformerEvent = 'jump' | 'land' | 'falloff'
+
+export interface PlatformerController {
+  /** Call once per frame. Pass whether the character is currently touching ground. */
+  update(dt: number, isGrounded: boolean): void
+  /** Request a jump — starts coyote-time grace or queues a buffer jump if airborne. */
+  jump(): void
+  /** Release jump early for variable-height arcs. */
+  releaseJump(): void
+  /** Override horizontal velocity directly (e.g. from an input axis). */
+  setVelocityX(vx: number): void
+  setVelocityZ(vz: number): void
+  /** Force the character to a grounded state (use after teleport). */
+  land(): void
+
+  readonly grounded: boolean
+  readonly jumping:  boolean
+  /** Current velocity. Integrate into position each frame: pos.addScaledVector(ctrl.velocity, dt). */
+  readonly velocity: THREE.Vector3
+
+  on(event: PlatformerEvent, fn: () => void): () => void
+}
+
+// ── Implementation ─────────────────────────────────────────────────────────
+
+export function createPlatformerController(opts: PlatformerOpts = {}): PlatformerController {
+  const gravity    = opts.gravity      ?? 25
+  const jumpForce  = opts.jumpForce    ?? 12
+  const maxFall    = opts.maxFallSpeed ?? 40
+  const coyoteMax  = opts.coyoteTime   ?? 0.12
+  const bufferMax  = opts.jumpBuffer   ?? 0.15
+  const cutoff     = opts.cutoffFactor ?? 0.35
+
+  const vel      = new THREE.Vector3()
+  let _grounded  = false
+  let _jumping   = false
+  let _coyote    = 0   // time remaining in coyote window
+  let _buffer    = 0   // time remaining in jump-buffer window
+
+  const handlers = new Map<PlatformerEvent, Set<() => void>>()
+
+  function fire(event: PlatformerEvent) {
+    handlers.get(event)?.forEach(fn => { try { fn() } catch(e) { console.error('[Platformer]', e) } })
+  }
+
+  function _doJump() {
+    vel.y    = jumpForce
+    _jumping = true
+    _coyote  = 0
+    _buffer  = 0
+    fire('jump')
+  }
+
+  const ctrl: PlatformerController = {
+    update(dt, isGrounded) {
+      const wasGrounded = _grounded
+      _grounded = isGrounded
+
+      // Coyote timer: start on leaving ground, count down while airborne
+      if (!_grounded) {
+        if (wasGrounded) _coyote = coyoteMax     // just walked off an edge
+        else _coyote = Math.max(0, _coyote - dt)
+      }
+
+      // Jump buffer: count down each frame
+      if (_buffer > 0) _buffer = Math.max(0, _buffer - dt)
+
+      // Landing: snap vel.y, fire event, consume any buffered jump
+      if (_grounded && !wasGrounded) {
+        _jumping = false
+        vel.y    = 0
+        fire('land')
+        if (_buffer > 0) _doJump()      // buffered jump fires immediately on landing
+      }
+
+      // Gravity: applied when airborne
+      if (!_grounded) {
+        vel.y = Math.max(-maxFall, vel.y - gravity * dt)
+      } else if (!_jumping) {
+        vel.y = 0
+      }
+    },
+
+    jump() {
+      if (_grounded || _coyote > 0) _doJump()
+      else _buffer = bufferMax    // store for when we land
+    },
+
+    releaseJump() {
+      if (_jumping && vel.y > 0) {
+        vel.y   *= cutoff
+        _jumping = false
+      }
+    },
+
+    setVelocityX(vx) { vel.x = vx },
+    setVelocityZ(vz) { vel.z = vz },
+
+    land() {
+      _grounded = true
+      _jumping  = false
+      vel.y     = 0
+    },
+
+    get grounded() { return _grounded },
+    get jumping()  { return _jumping  },
+    get velocity() { return vel },
+
+    on(event, fn) {
+      if (!handlers.has(event)) handlers.set(event, new Set())
+      handlers.get(event)!.add(fn)
+      return () => handlers.get(event)?.delete(fn)
+    },
+  }
+
+  return ctrl
+}
