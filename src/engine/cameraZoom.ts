@@ -61,16 +61,10 @@ export function createCameraZoom(camera, controls, {
     controls.update()
   }
 
-  let _logCount = 0;
   function update(dt, applyLookAt = true) {
     if (_frozen) return;
-    const prevX = camera.position.x;
     if (t >= 1) {
       controls.update();
-      if (_logCount < 20 && Math.abs(camera.position.x - prevX) > 0.1) {
-        console.log('[zoom.update idle] cam moved from', prevX.toFixed(1), 'to', camera.position.x.toFixed(1), 'target:', controls.target.x.toFixed(1), 'maxDist:', controls.maxDistance);
-        _logCount++;
-      }
       return;
     }
 
@@ -81,10 +75,6 @@ export function createCameraZoom(camera, controls, {
 
     camera.position.lerpVectors(from, to, blend);
     if (applyLookAt) camera.lookAt(lookAt);
-    if (_logCount < 20) {
-      console.log('[zoom.update anim] t=', t.toFixed(2), 'cam.x=', camera.position.x.toFixed(1), 'lerp to=', to.x.toFixed(1));
-      _logCount++;
-    }
 
     if (t >= 1) {
       controls.enabled = true;
