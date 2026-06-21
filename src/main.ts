@@ -1528,7 +1528,7 @@ const pauseMenu: MenuDef = {
     { type: 'button', label: 'Resume',    action: () => menus.close() },
     { type: 'button', label: 'Options',   action: () => menus.push(optionsMenu) },
     { type: 'separator' },
-    { type: 'button', label: 'Main Menu', action: () => { menus.close(); scenes.go('title'); } },
+    { type: 'button', label: 'Main Menu', action: () => { menus.close(); scenes.go('menu'); } },
   ],
 };
 
