@@ -172,6 +172,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `settings.ts` | `createSettings<T>({ defaults, key?, storage? })` · `applyGraphicsQuality(quality, modules)` | `{ get(k), set(k,v), watch(k,fn)→off, reset(k?), all(), defaults }` |
 | `menu.ts` | `createMenuSystem({ container?, sounds?, onOpen?, onClose? })` | `{ push(def), pop(), close(), replace(def), refresh(), active, current, depth, layer }` |
 | `grid.ts` | `createGrid(scene, { cols, rows, cellSize?, origin?, y?, lineColor?, lineOpacity? })` | `{ worldToCell, cellToWorld, inBounds, setBlocked, getBlocked, setData, getData, neighbors, inRange, distance, lineOfSight, findPath, highlight, clearHighlights, pick, pickNDC, mesh, visible, cols, rows, cellSize, origin, dispose }` |
+| `behaviorTree.ts` | `createBehaviorTree<T>(root)` · leaves: `action(fn)` `condition(fn)` `wait(s)` · composites: `sequence(...nodes)` `selector(...nodes)` `parallel(nodes[], opts?)` · decorators: `invert` `repeat(n?)` `repeatUntilFail` `cooldown(s)` `timeout(s)` `alwaysSucceed` `log(label)` | `{ tick(ctx, dt): BtStatus, reset(), root }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
