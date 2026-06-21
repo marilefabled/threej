@@ -115,6 +115,11 @@ src/
     branchDialogue.ts   branching dialogue runner: flags, conditions, once-choices, dynamic text
     dialogueBox.ts      HTML/CSS dialogue box: typewriter, choice buttons (1-9), speaker + portrait
     noise.ts            seeded Perlin noise: noise2/3, fbm, fbm3, heightmap
+    statusEffect.ts     timed/stackable status effects (buff/debuff/tick) on a StatBlock
+    steering.ts         autonomous AI movement: seek/flee/arrive/wander/pursue/evade/separate
+    mapMarkers.ts       typed minimap marker layer: quest/npc/enemy/waypoint/item + pulse
+    tweens.ts           GSAP preset tweens: popIn/Out, flyIn/Out, fadeIn/Out, shake, stagger, timeline
+    portraitStore.ts    speaker-id → image URL map; canvas avatar generator for prototyping
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
