@@ -184,40 +184,59 @@ canvas { display: block; }
   backdrop-filter: blur(4px);
 }
 
-/* ── Title screen (scene: title) ── */
-#title-screen {
+/* ── Demo menu (scene: menu) ── */
+#demo-menu {
   position: fixed; inset: 0; z-index: 90;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(4,5,12,0.94);
-  backdrop-filter: blur(3px);
-  cursor: pointer; pointer-events: all;
+  background: rgba(4,5,12,0.96);
+  backdrop-filter: blur(4px);
+  overflow-y: auto; pointer-events: all;
 }
-#title-screen[hidden] { display: none; }
-.title-content {
-  text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
+#demo-menu[hidden] { display: none; }
+
+.dm-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 36px;
+  padding: 48px 24px 56px; max-width: 920px; width: 100%;
 }
-.title-eyebrow {
-  font-size: 0.62rem; letter-spacing: 0.55em; text-transform: uppercase;
-  color: rgba(170,190,255,0.38);
+.dm-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dm-eyebrow {
+  font-size: 0.6rem; letter-spacing: 0.55em; text-transform: uppercase;
+  color: rgba(170,190,255,0.35);
 }
-.title-name {
-  font-size: clamp(3rem, 10vw, 6rem); letter-spacing: 0.4em; text-transform: uppercase;
-  color: #aabbff;
+.dm-title {
+  font-size: clamp(2.4rem, 7vw, 4.5rem); letter-spacing: 0.4em; text-transform: uppercase;
+  color: #aabbff; font-family: 'Courier New', monospace; margin: 4px 0;
   text-shadow: 0 0 80px #aabbff, 0 0 30px #6688ff, 0 0 8px #fff;
-  font-family: 'Courier New', monospace; margin: 6px 0 2px;
 }
-.title-prompt {
-  font-size: 0.74rem; letter-spacing: 0.35em; text-transform: uppercase;
-  color: rgba(200,220,255,0.48); margin-top: 28px;
-  animation: title-blink 2s ease-in-out infinite;
+.dm-sub {
+  font-size: 0.76rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(200,220,255,0.4);
 }
-@keyframes title-blink { 0%,100% { opacity: 0.5 } 50% { opacity: 0.15 } }
-.title-prompt kbd {
-  font-family: inherit; color: rgba(200,220,255,0.8);
-  background: rgba(140,170,255,0.18);
-  border: 1px solid rgba(160,190,255,0.4); border-radius: 4px;
-  padding: 1px 6px;
+.dm-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%;
+}
+@media (max-width: 720px) { .dm-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .dm-grid { grid-template-columns: 1fr; } }
+
+.dm-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 20px 10px 16px; text-align: center;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(140,170,255,0.18); border-radius: 10px;
+  cursor: pointer; font-family: inherit; color: inherit;
+  transition: background 0.14s, border-color 0.14s, transform 0.12s, box-shadow 0.15s;
+}
+.dm-card:hover {
+  background: rgba(100,130,255,0.1); border-color: rgba(160,190,255,0.55);
+  transform: translateY(-3px); box-shadow: 0 8px 28px rgba(40,70,160,0.28);
+}
+.dm-card:active { transform: translateY(-1px); }
+.dm-icon  { font-size: 1.9rem; line-height: 1; }
+.dm-name  { font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; color: #cdd8ff; font-weight: 600; }
+.dm-desc  { font-size: 0.68rem; color: rgba(200,220,255,0.58); line-height: 1.45; }
+.dm-tags  {
+  font-size: 0.56rem; letter-spacing: 0.08em; color: rgba(140,170,255,0.4);
+  border-top: 1px solid rgba(140,170,255,0.12); padding-top: 7px; width: 100%;
 }
 
 /* ── Talk prompt (NPC zone) ── */
