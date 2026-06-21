@@ -154,9 +154,7 @@ export function createSteeringScene(ctx: DemoCtx) {
       ctx.renderer.domElement.addEventListener('pointerup', _onPointerUp)
 
       // Camera top-down
-      ctx.camera.position.set(OFFSET_X, 12, 14)
-      ctx.zoom.freeze()
-      ctx.camera.lookAt(OFFSET_X, 0, 0)
+      ctx.zoom.setDemo(OFFSET_X, 12, 14, OFFSET_X, 0, 0)
 
       folder = ctx.gui.addFolder('Steering Demo')
       folder.add(state, 'mode', {
