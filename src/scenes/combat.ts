@@ -145,7 +145,7 @@ export function createCombatScene(ctx: DemoCtx) {
       frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
         if (!_active) return
         abilities.update(dt)
-        fx.update(dt, playerStats)
+        fx.update(dt)
       })
     },
     exit() {
