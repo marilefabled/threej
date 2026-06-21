@@ -82,5 +82,5 @@ export function createCameraZoom(camera, controls, {
     }
   }
 
-  return { trigger, update, freeze, unfreeze };
+  return { trigger, update, freeze, unfreeze, setDemo };
 }
