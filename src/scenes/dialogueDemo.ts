@@ -210,10 +210,13 @@ export function createDialogueScene(ctx: DemoCtx) {
   lampWire.position.set(0, 4.95, 0.8)
   group.add(lampWire)
 
-  const lampLight = new THREE.PointLight(0xffdd99, 3.5, 10, 2)
+  const lampLight = new THREE.PointLight(0xffdd99, 6, 14, 1.5)
   lampLight.position.set(0, 4.2, 0.8)
-  lampLight.castShadow = true
   group.add(lampLight)
+
+  const fillLight = new THREE.PointLight(0x445566, 2.5, 20)
+  fillLight.position.set(0, 3, 5)
+  group.add(fillLight)
 
   // 7. Floor drain grate
   const grateMat = new THREE.MeshStandardMaterial({ color: 0x1a1a22, metalness: 0.6 })
