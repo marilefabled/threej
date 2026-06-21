@@ -117,7 +117,12 @@ export function createFogOfWar(
       for (let i = 0; i < total; i++) {
         if (visArr[i]) { visArr[i] = 0; setCellAlpha(i, explArr[i] ? exploredAlpha : unseenAlpha) }
       }
-      // Recompute LoS from viewer
+      // The viewer always sees their own cell
+      if (grid.inBounds(viewer.col, viewer.row)) {
+        const si = viewer.row * cols + viewer.col
+        visArr[si] = 1; explArr[si] = 1; setCellAlpha(si, 0)
+      }
+      // Recompute LoS for all cells in range (inRange excludes the origin cell)
       for (const cell of grid.inRange(viewer.col, viewer.row, range)) {
         if (grid.lineOfSight(viewer, cell)) {
           const i = cell.row * cols + cell.col
