@@ -61,8 +61,6 @@ export function createPlatformerScene(ctx: DemoCtx) {
   )
   pBulletMesh.count = 0; group.add(pBulletMesh)
 
-  bullets.on('hit', (_p, _t) => ctx.toast('Hit!'))
-
   // Platformer controller
   const platCtrl = createPlatformerController({
     gravity: 28, jumpForce: 13, coyoteTime: 0.1,
