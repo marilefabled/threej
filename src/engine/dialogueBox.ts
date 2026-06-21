@@ -124,6 +124,7 @@ export function createDialogueBox(
   const container = opts.container ?? document.body
   const position  = opts.position  ?? 'bottom'
   const width     = opts.width     ?? '680px'
+  const portraits = opts.portraits
 
   // ── DOM ────────────────────────────────────────────────────────────────
   const overlay = document.createElement('div')
