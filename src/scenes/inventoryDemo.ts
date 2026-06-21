@@ -122,6 +122,142 @@ export function createInventoryScene(ctx: DemoCtx) {
     get DrawPile() { return deck.drawPile.length },
   }
 
+  // ── Environment geometry ─────────────────────────────────────────────────
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x12100a, roughness: 0.9 })
+
+  // 1. Back wall
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(18, 6, 0.4), wallMat)
+  backWall.position.set(0, 3, -5.5)
+  backWall.castShadow = true; backWall.receiveShadow = true
+  group.add(backWall)
+
+  // 2. Side walls
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 14), wallMat)
+  leftWall.position.set(-9, 3, -0.5)
+  leftWall.castShadow = true; leftWall.receiveShadow = true
+  group.add(leftWall)
+
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 14), wallMat)
+  rightWall.position.set(9, 3, -0.5)
+  rightWall.castShadow = true; rightWall.receiveShadow = true
+  group.add(rightWall)
+
+  // 3. Upper back shelves (decorative)
+  const upperShelfMat = new THREE.MeshStandardMaterial({ color: 0x3a2510, roughness: 0.8 })
+
+  const upperShelf1 = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 0.8), upperShelfMat)
+  upperShelf1.position.set(0, 5.2, -5.3)
+  upperShelf1.castShadow = true
+  group.add(upperShelf1)
+
+  const upperShelf2 = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 0.8), upperShelfMat)
+  upperShelf2.position.set(0, 3.8, -5.3)
+  upperShelf2.castShadow = true
+  group.add(upperShelf2)
+
+  // 4. Barrel
+  const barrelMat = new THREE.MeshStandardMaterial({ color: 0x3a2510, roughness: 0.85 })
+  const hoopMat   = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.7 })
+
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.34, 0.95, 12), barrelMat)
+  barrel.position.set(-6, 0.475, -3)
+  barrel.castShadow = true
+  group.add(barrel)
+
+  const hoopHeights = [0.2, 0.5, 0.8]
+  hoopHeights.forEach(y => {
+    const hoop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 12), hoopMat)
+    hoop.position.set(-6, y, -3)
+    hoop.castShadow = true
+    group.add(hoop)
+  })
+
+  // 5. Treasure chest
+  const chestWoodMat  = new THREE.MeshStandardMaterial({ color: 0x3a2510, roughness: 0.8 })
+  const chestTrimMat  = new THREE.MeshStandardMaterial({ color: 0x8a7020, metalness: 0.8, roughness: 0.3 })
+  const chestLockMat  = new THREE.MeshStandardMaterial({ color: 0xb09030, metalness: 0.9 })
+
+  const chestBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.85), chestWoodMat)
+  chestBody.position.set(-4, 0.325, -3.8)
+  chestBody.castShadow = true
+  group.add(chestBody)
+
+  const chestLid = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, 0.85), chestWoodMat)
+  chestLid.position.set(-4, 0.79, -3.8)
+  chestLid.castShadow = true
+  group.add(chestLid)
+
+  const chestTrim1 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.07, 0.9), chestTrimMat)
+  chestTrim1.position.set(-4, 0.33, -3.8)
+  group.add(chestTrim1)
+
+  const chestTrim2 = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.07, 0.9), chestTrimMat)
+  chestTrim2.position.set(-4, 0.67, -3.8)
+  group.add(chestTrim2)
+
+  const chestLock = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.12), chestLockMat)
+  chestLock.position.set(-4, 0.68, -3.38)
+  group.add(chestLock)
+
+  // 6. Weapon rack
+  const rackMat   = new THREE.MeshStandardMaterial({ color: 0x2a2a35, metalness: 0.6 })
+  const swordMat  = new THREE.MeshStandardMaterial({ color: 0x7788aa, metalness: 0.85, roughness: 0.2 })
+
+  const rackBar = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.1, 0.1), rackMat)
+  rackBar.position.set(3.5, 2.5, -5.2)
+  group.add(rackBar)
+
+  const rackPost1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 0.1), rackMat)
+  rackPost1.position.set(2, 1.5, -5.2)
+  group.add(rackPost1)
+
+  const rackPost2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 0.1), rackMat)
+  rackPost2.position.set(5, 1.5, -5.2)
+  group.add(rackPost2)
+
+  const swordPositions = [
+    { x: 2.8, y: 2.0 },
+    { x: 3.5, y: 2.1 },
+    { x: 4.2, y: 1.9 },
+  ]
+  swordPositions.forEach(({ x, y }) => {
+    const sword = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.6, 0.04), swordMat)
+    sword.position.set(x, y, -5.1)
+    sword.castShadow = true
+    group.add(sword)
+  })
+
+  // 7. Counter / display case
+  const counterMat = new THREE.MeshStandardMaterial({ color: 0x2a1c0c, roughness: 0.8 })
+  const glassMat   = new THREE.MeshStandardMaterial({
+    color: 0x334455, transparent: true, opacity: 0.3, roughness: 0.1,
+  })
+
+  const counterFront = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.9, 0.25), counterMat)
+  counterFront.position.set(0, 0.45, -0.3)
+  counterFront.castShadow = true; counterFront.receiveShadow = true
+  group.add(counterFront)
+
+  const glassTop = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.04, 0.9), glassMat)
+  glassTop.position.set(0, 0.92, -0.5)
+  group.add(glassTop)
+
+  // 8. Lighting
+  const lightCenter = new THREE.PointLight(0xffaa55, 2.0, 16, 1.5)
+  lightCenter.position.set(0, 5.5, -2)
+  group.add(lightCenter)
+
+  const lightLeft = new THREE.PointLight(0xff8833, 1.5, 12, 2)
+  lightLeft.position.set(-6, 3.5, -1)
+  group.add(lightLeft)
+
+  const lightRight = new THREE.PointLight(0xffcc77, 1.2, 12, 2)
+  lightRight.position.set(6, 3.5, -4)
+  group.add(lightRight)
+
+  // ────────────────────────────────────────────────────────────────────────
+
   return {
     enter() {
       ctx.scene.add(group)
