@@ -96,6 +96,7 @@ src/
     shake.ts            trauma-model camera shake: addTrauma(0..1), decays each frame
     pool.ts             generic object pool: acquire/release; zero GC on the hot path
     raycast.ts          click-on-3D: pick/pickAll/pickNDC/onClick/onHover + drag guard
+    settings.ts         typed persistent settings: get/set/watch/reset + graphics quality presets
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
