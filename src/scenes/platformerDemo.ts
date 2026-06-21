@@ -303,7 +303,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
           else ctx.toast(`Fell in lava! Lives: ${_lives}`)
           // Respawn
           _charBody.setNextKinematicTranslation({ x: OFFSET_X - 8, y: CAP_CY0, z: 0 })
-          playerMesh.position.set(-8, GROUND_Y + 0.325, 0)
+          playerMesh.position.set(-8, CAP_CY0 + MESH_DY, 0)
           platCtrl.velocity.set(0, 0, 0)
           platCtrl.land()
           _rapierGrounded = true
