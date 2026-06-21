@@ -204,9 +204,7 @@ export function createCombatScene(ctx: DemoCtx) {
       playerBar.show(); enemyBar.show()
       updateBars()
 
-      ctx.camera.position.set(OFFSET_X, 4, 12)
-      ctx.zoom.freeze()
-      ctx.camera.lookAt(OFFSET_X, 1.25, 0)
+      ctx.zoom.setDemo(OFFSET_X, 4, 12, OFFSET_X, 1.25, 0)
 
       folder = ctx.gui.addFolder('Combat Demo')
       folder.add({ strike() { abilities.use('strike') } }, 'strike').name('Strike (1.5s cd)')
