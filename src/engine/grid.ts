@@ -74,6 +74,15 @@ export interface Grid {
   // ── Pathfinding ────────────────────────────────────────────────────────
   /** A* shortest path from `from` to `to`. Returns null if unreachable. */
   findPath(from: Cell, to: Cell, opts?: { diagonal?: boolean }): Cell[] | null
+  /**
+   * Dijkstra flow field — pre-computes the cheapest next cell toward `target`
+   * for every reachable cell. Cost uses cell weights and blocked state.
+   * Returns a Map keyed by `"col:row"` — look up `map.get(`${col}:${row}`)`.
+   */
+  flowField(targetCol: number, targetRow: number, opts?: { diagonal?: boolean }): Map<string, Cell>
+  /** Per-cell movement cost multiplier for pathfinding (1.0 = normal, 2.0 = slow). */
+  setWeight(col: number, row: number, weight: number): void
+  getWeight(col: number, row: number): number
 
   // ── Visual ─────────────────────────────────────────────────────────────
   /**
