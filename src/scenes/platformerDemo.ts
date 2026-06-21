@@ -104,8 +104,8 @@ export function createPlatformerScene(ctx: DemoCtx) {
 
       // Side-on camera
       ctx.camera.position.set(OFFSET_X, 4, 14)
-      ctx.controls.target.set(OFFSET_X, 2, 0)
-      ctx.controls.update()
+      ctx.zoom.freeze()
+      ctx.camera.lookAt(OFFSET_X, 2, 0)
 
       livesLabel.show(); infoLabel.show(); updateHUD()
 
