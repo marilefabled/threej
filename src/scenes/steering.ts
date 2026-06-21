@@ -85,7 +85,7 @@ export function createSteeringScene(ctx: DemoCtx) {
       _active = true
 
       // Camera top-down
-      ctx.camera.position.set(OFFSET_X, 14, 16)
+      ctx.camera.position.set(OFFSET_X, 12, 14)
       ctx.controls.target.set(OFFSET_X, 0, 0)
       ctx.controls.update()
 
