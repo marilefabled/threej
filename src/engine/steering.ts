@@ -27,6 +27,17 @@ export interface SteeringOpts {
   flatPlane?: boolean
 }
 
+export interface FlockOpts {
+  /** Neighbourhood radius for cohesion, alignment, and separation. Default 3. */
+  radius?: number
+  weights?: {
+    separate?: number  // default 1.5
+    cohesion?: number  // default 1.0
+    align?:    number  // default 1.0
+    wander?:   number  // default 0.5
+  }
+}
+
 export interface SteeringAgent {
   // ── State (caller may read; position is writable for teleport) ──────────
   position:  THREE.Vector3
@@ -45,6 +56,15 @@ export interface SteeringAgent {
   evade(threat: { position: THREE.Vector3Like; velocity: THREE.Vector3Like }): void
   /** Repulsion from a group — keeps spacing between agents. */
   separate(neighbours: ReadonlyArray<{ position: THREE.Vector3Like }>, radius?: number): void
+  /** Pull toward the average position of nearby agents. */
+  cohesion(neighbours: ReadonlyArray<{ position: THREE.Vector3Like }>, radius?: number): void
+  /** Steer to match the average velocity of nearby agents. */
+  alignment(neighbours: ReadonlyArray<{ position: THREE.Vector3Like; velocity: THREE.Vector3Like }>, radius?: number): void
+  /**
+   * Convenience: wander + separate + cohesion + alignment in one call,
+   * each weighted so they don't cancel each other out.
+   */
+  flock(neighbours: ReadonlyArray<{ position: THREE.Vector3Like; velocity: THREE.Vector3Like }>, opts?: FlockOpts): void
 
   /**
    * Integrate accumulated steering forces and advance position.
