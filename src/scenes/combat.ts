@@ -56,11 +56,11 @@ export function createCombatScene(ctx: DemoCtx) {
   }
 
   // 3. Team lighting
-  const blueLight = new THREE.PointLight(0x2244ff, 2.5, 18, 1.5)
+  const blueLight = new THREE.PointLight(0x2244ff, 5.0, 18, 1.5)
   blueLight.position.set(-8, 3, 0)
   group.add(blueLight)
 
-  const redLight = new THREE.PointLight(0xff2211, 2.5, 18, 1.5)
+  const redLight = new THREE.PointLight(0xff2211, 5.0, 18, 1.5)
   redLight.position.set(8, 3, 0)
   group.add(redLight)
 
