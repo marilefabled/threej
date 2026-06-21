@@ -57,11 +57,64 @@
   </div>
 </div>
 
-<!-- Title screen (scene: title) — sits above canvas, below the menu layer (z:90 < z:200) -->
-<div id="title-screen" hidden>
-  <div class="title-content">
-    <div class="title-eyebrow">a reusable 3d engine</div>
-    <div class="title-name">THREEJ</div>
+<!-- Demo menu (scene: menu) — sits above canvas, below the menu layer (z:90 < z:200) -->
+<div id="demo-menu" hidden>
+  <div class="dm-inner">
+    <header class="dm-header">
+      <p class="dm-eyebrow">a reusable 3d engine</p>
+      <h1 class="dm-title">THREEJ</h1>
+      <p class="dm-sub">Select a module demo</p>
+    </header>
+    <div class="dm-grid">
+      <button class="dm-card" data-scene="game">
+        <span class="dm-icon">🤖</span>
+        <span class="dm-name">Robot &amp; Jail</span>
+        <span class="dm-desc">Animation, physics, cutscene, audio</span>
+        <span class="dm-tags">Animator · BehaviorTree · Physics · ECS · Dialogue</span>
+      </button>
+      <button class="dm-card" data-scene="demo-steering">
+        <span class="dm-icon">🔄</span>
+        <span class="dm-name">Steering</span>
+        <span class="dm-desc">Click floor to set target. 12 agents react.</span>
+        <span class="dm-tags">SteeringAgent · Seek · Flee · Arrive · Flock</span>
+      </button>
+      <button class="dm-card" data-scene="demo-combat">
+        <span class="dm-icon">⚔</span>
+        <span class="dm-name">Combat</span>
+        <span class="dm-desc">Turn-based battle with effects &amp; abilities</span>
+        <span class="dm-tags">StatBlock · StatusEffect · AbilitySet · TurnManager</span>
+      </button>
+      <button class="dm-card" data-scene="demo-dialogue">
+        <span class="dm-icon">💬</span>
+        <span class="dm-name">Dialogue</span>
+        <span class="dm-desc">Branching NPC interrogation with portraits</span>
+        <span class="dm-tags">BranchDialogue · DialogueBox · PortraitStore</span>
+      </button>
+      <button class="dm-card" data-scene="demo-navigation">
+        <span class="dm-icon">🗺</span>
+        <span class="dm-name">Navigation</span>
+        <span class="dm-desc">Click grid to pathfind; toggle fog of war</span>
+        <span class="dm-tags">Grid · A* · FlowField · FogOfWar · MapMarkers</span>
+      </button>
+      <button class="dm-card" data-scene="demo-inventory">
+        <span class="dm-icon">🎒</span>
+        <span class="dm-name">Inventory</span>
+        <span class="dm-desc">Items, card deck, loot table, quest log</span>
+        <span class="dm-tags">Inventory · ItemRegistry · Deck · LootTable · Quest</span>
+      </button>
+      <button class="dm-card" data-scene="demo-platformer">
+        <span class="dm-icon">🏃</span>
+        <span class="dm-name">Platformer</span>
+        <span class="dm-desc">Jump, double-jump, dash; dodge homing shots</span>
+        <span class="dm-tags">PlatformerController · ProjectileSystem · Input</span>
+      </button>
+      <button class="dm-card" data-scene="demo-world">
+        <span class="dm-icon">🌍</span>
+        <span class="dm-name">World &amp; FX</span>
+        <span class="dm-desc">Noise terrain, tweens, map markers, water</span>
+        <span class="dm-tags">Noise · Tweens (pulse/orbit/countUp) · MapMarkers</span>
+      </button>
+    </div>
   </div>
 </div>
 
