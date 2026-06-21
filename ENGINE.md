@@ -982,9 +982,12 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/platformer.ts`** ✓ done — coyote time, jump buffer, variable height, land/jump/falloff events.
 - **`engine/projectile.ts`** ✓ done — pooled spawn, TTL, gravity, sphere hit detection.
 - **`engine/deck.ts`** ✓ done — draw/hand/discard + Fisher-Yates shuffle + weighted loot table.
-- **Dialogue tree / branching** — non-linear branching conversations beyond the current linear Ink setup.
+- **`engine/branchDialogue.ts`** ✓ done — data-driven conversation trees: flags, conditions, once-choices, dynamic text, non-linear goto, per-conv `once`-tracking.
+- **`engine/dialogueBox.ts`** ✓ done — typewriter HTML/CSS overlay, speaker label, choice buttons (1-9), Space/Enter/Escape keyboard flow.
+- **`engine/noise.ts`** ✓ done — seeded Perlin + fBm + heightmap sampler.
 - **Map/minimap markers** — expand minimap with dynamic quest markers, fog reveal integration.
-- **Procedural noise** — Perlin/simplex noise + octave composition for terrain generation.
+- **Dialogue portraits** — add a portrait-sprite system that loads images per speaker id.
+- **Dialogue localisation** — swap text strings at runtime via a locale map.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
