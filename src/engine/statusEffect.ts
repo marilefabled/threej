@@ -38,11 +38,17 @@ export interface ActiveEffect {
 
 export type StatusEffectEvent = 'apply' | 'expire' | 'stack' | 'tick' | 'remove'
 
+export interface StatusEffectSnapshot {
+  [id: string]: { stacks: number; elapsed: number }
+}
+
 export interface StatusEffectSet {
   /** Apply an effect to a stat block. Stacks if the effect is already active and maxStacks > 1. */
   apply(def: StatusEffectDef, stats: StatBlock, stacks?: number): void
   /** Manually remove an effect (fires onRemove). No-op if not active. */
   remove(id: string, stats: StatBlock): void
+  /** Add extra seconds to a running effect's remaining duration. No-op for permanent or absent effects. */
+  extend(id: string, seconds: number): void
   has(id: string): boolean
   get(id: string): ActiveEffect | undefined
   all(): readonly ActiveEffect[]
@@ -50,6 +56,13 @@ export interface StatusEffectSet {
   clear(stats: StatBlock): void
   update(dt: number): void
   on(event: StatusEffectEvent, fn: (effect: ActiveEffect) => void): () => void
+  /** Serialise active state (stacks + elapsed time per effect id). */
+  snapshot(): StatusEffectSnapshot
+  /**
+   * Restore from a snapshot. Re-applies each def found in `defs`; defs not in
+   * the array are skipped (graceful degradation across save versions).
+   */
+  restore(snap: StatusEffectSnapshot, stats: StatBlock, defs: StatusEffectDef[]): void
 }
 
 // ── Implementation ─────────────────────────────────────────────────────────
