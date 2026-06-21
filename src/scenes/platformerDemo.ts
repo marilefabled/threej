@@ -147,6 +147,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
           playerBullets.spawn(playerMesh.position, { x: 1, y: 0, z: 0 }, { speed: 15, lifetime: 2, radius: 0.15 })
         }
 
+        if (!platCtrl.dashing) platCtrl.setVelocityX(moveX * 5)
         platCtrl.update(dt, grounded)
         playerMesh.position.x += platCtrl.velocity.x * dt
         playerMesh.position.y += platCtrl.velocity.y * dt
