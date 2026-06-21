@@ -35,11 +35,27 @@ export function createCameraZoom(camera, controls, {
   /** Stop the zoom/orbit loop so a demo scene can position the camera freely. */
   function freeze() { _frozen = true }
 
-  /** Resume the orbit loop, restoring the camera to its home position. */
+  /**
+   * Position the camera for a demo scene and set the orbit pivot to `target`.
+   * Unlike freeze(), this keeps controls.update() running each frame so the user
+   * can orbit/zoom freely around the demo content.
+   */
+  function setDemo(px: number, py: number, pz: number, tx: number, ty: number, tz: number) {
+    _frozen = false;
+    camera.position.set(px, py, pz);
+    controls.target.set(tx, ty, tz);
+    controls.minDistance = 2;
+    controls.maxDistance = 60;
+    controls.update();
+  }
+
+  /** Resume the orbit loop, restoring the camera and controls to home. */
   function unfreeze() {
     _frozen = false
     camera.position.copy(base)
     controls.target.copy(lookAt)
+    controls.minDistance = 3;
+    controls.maxDistance = 20;
     controls.update()
   }
 
