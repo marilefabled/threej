@@ -445,6 +445,44 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   // Block game input while menu is open:
   loop.onFrame((t, dt) => { if (menus.active) return; /* game logic */ })
   ```
+- `grid.ts`: a square-cell tactical grid for strategy/tactics games. Default
+  `origin` centers the grid at world origin (cell (0,0) at the bottom-left corner);
+  all cells are 1 world-unit squares by default. `mesh` (a `THREE.LineSegments`)
+  is added to the scene automatically — toggle `grid.visible`. Coordinate helpers:
+  `worldToCell(x, z)` returns `{ col, row }` or null if outside bounds;
+  `cellToWorld(col, row)` returns the world-center of a cell. Cell state:
+  `setBlocked(col, row, true)` marks a cell impassable (A* skips it); `setData`/
+  `getData` attach arbitrary game objects (units, terrain type, etc.). Queries:
+  `neighbors(col, row, diagonal?)` returns adjacent cells; `inRange(col, row, N, mode)`
+  returns cells within N steps (`'manhattan'` = diamond, `'chebyshev'` = square,
+  `'euclidean'` = circle) — geometric, ignores blocked state; `lineOfSight(a, b)`
+  walks Bresenham's line and returns false if any cell is blocked; `findPath(from, to,
+  { diagonal? })` runs A* with a binary min-heap (returns `Cell[]` path or null if
+  unreachable). Visual: `highlight(cells, color, alpha)` builds a merged-quad
+  `BufferGeometry` (one draw call per layer) and returns a cleanup function; stack
+  multiple layers freely; `clearHighlights()` removes all. Picking: `pick(event,
+  camera, renderer)` converts a `PointerEvent` to a `Cell` by intersecting the grid
+  plane (no mesh in the scene needed); `pickNDC(nx, ny, camera)` does the same from
+  NDC — use for crosshair / controller reticle.
+  ```ts
+  const grid = createGrid(scene, { cols: 12, rows: 12, cellSize: 1 })
+  grid.visible = true
+
+  // Highlight movement range (diamond) + selected cell
+  const offMove = grid.highlight(grid.inRange(col, row, 4), 0x3366ff, 0.28)
+  const offSel  = grid.highlight([{ col, row }], 0xffcc00, 0.75)
+
+  // A* path around a blocked wall
+  grid.setBlocked(6, 4, true)
+  const path = grid.findPath({ col: 2, row: 6 }, { col: 10, row: 6 })
+  if (path) grid.highlight(path, 0x44ff88, 0.50)
+
+  // Click-to-pick (add drag guard in your app)
+  canvas.addEventListener('pointerup', e => {
+    const cell = grid.pick(e, camera, renderer)
+    if (cell) console.log(cell.col, cell.row)
+  })
+  ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
