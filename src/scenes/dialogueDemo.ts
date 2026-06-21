@@ -42,13 +42,13 @@ export function createDialogueScene(ctx: DemoCtx) {
   // Player figure
   const playerBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.32, 0.32, 1.3, 14),
-    new THREE.MeshStandardMaterial({ color: 0x1a7a4a, roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ color: 0x1a7a4a, emissive: 0x0a4a2a, emissiveIntensity: 0.5, roughness: 0.5 })
   )
   playerBody.position.set(0, 0.65, 3.5); playerBody.castShadow = true; group.add(playerBody)
 
   const playerHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.26, 14, 10),
-    new THREE.MeshStandardMaterial({ color: 0x2a9a5a, roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ color: 0x2a9a5a, emissive: 0x0a5a2a, emissiveIntensity: 0.4, roughness: 0.4 })
   )
   playerHead.position.set(0, 1.55, 3.5); playerHead.castShadow = true; group.add(playerHead)
 
