@@ -147,13 +147,13 @@ export function createDialogueScene(ctx: DemoCtx) {
   group.add(backWall)
 
   // 2. Side walls
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 14), wallMat)
-  leftWall.position.set(-7, 2.5, 1)
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 11), wallMat)
+  leftWall.position.set(-7, 2.5, -1.5)
   leftWall.receiveShadow = true; leftWall.castShadow = true
   group.add(leftWall)
 
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 14), wallMat)
-  rightWall.position.set(7, 2.5, 1)
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 11), wallMat)
+  rightWall.position.set(7, 2.5, -1.5)
   rightWall.receiveShadow = true; rightWall.castShadow = true
   group.add(rightWall)
 
