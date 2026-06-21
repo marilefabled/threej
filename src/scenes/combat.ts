@@ -35,8 +35,8 @@ export function createCombatScene(ctx: DemoCtx) {
 
   // 2. Four corner pillars
   const pillarPositions: [number, number][] = [[-7, -7], [-7, 7], [7, -7], [7, 7]]
-  const pillarShaftMat = new THREE.MeshStandardMaterial({ color: 0x1c1210, roughness: 0.95 })
-  const pillarCapMat   = new THREE.MeshStandardMaterial({ color: 0x1c1210, roughness: 0.95 })
+  const pillarShaftMat = new THREE.MeshStandardMaterial({ color: 0x251614, roughness: 0.95 })
+  const pillarCapMat   = new THREE.MeshStandardMaterial({ color: 0x251614, roughness: 0.95 })
   for (const [px, pz] of pillarPositions) {
     const shaft = new THREE.Mesh(
       new THREE.CylinderGeometry(0.3, 0.38, 5.5, 8),
