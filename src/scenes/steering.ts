@@ -86,8 +86,8 @@ export function createSteeringScene(ctx: DemoCtx) {
 
       // Camera top-down
       ctx.camera.position.set(OFFSET_X, 12, 14)
-      ctx.controls.target.set(OFFSET_X, 0, 0)
-      ctx.controls.update()
+      ctx.zoom.freeze()
+      ctx.camera.lookAt(OFFSET_X, 0, 0)
 
       folder = ctx.gui.addFolder('Steering Demo')
       folder.add(state, 'mode', {
