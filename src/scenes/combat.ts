@@ -27,7 +27,7 @@ export function createCombatScene(ctx: DemoCtx) {
   // 1. Raised central platform
   const platform = new THREE.Mesh(
     new THREE.CylinderGeometry(7, 7.5, 0.35, 8),
-    new THREE.MeshStandardMaterial({ color: 0x241313, roughness: 0.85, metalness: 0.15 })
+    new THREE.MeshStandardMaterial({ color: 0x280e00, roughness: 0.85, metalness: 0.15 })
   )
   platform.position.set(0, 0.175, 0)
   platform.receiveShadow = true
