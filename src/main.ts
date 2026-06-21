@@ -593,6 +593,79 @@ saveFolder.add({ save: () => { saves.save('slot1'); toast('● SAVED'); } }, 'sa
 saveFolder.add({ load: () => { toast(saves.load('slot1') ? '● LOADED' : 'NO SAVE'); } }, 'load').name('Load');
 saveFolder.add({ clear: () => { saves.remove('slot1'); toast('SAVE CLEARED'); } }, 'clear').name('Clear save');
 
+// ── Grid GUI ──
+const gridFolder = gui.addFolder('Grid');
+const _gridState = { visible: false };
+gridFolder.add(_gridState, 'visible').name('Show grid').onChange((v: boolean) => { grid.visible = v; });
+gridFolder.add({
+  rangeDemo() {
+    grid.clearHighlights();
+    const ctr = { col: 6, row: 6 };
+    grid.highlight(grid.inRange(ctr.col, ctr.row, 4, 'manhattan'), 0x3366ff, 0.28);
+    grid.highlight(grid.inRange(ctr.col, ctr.row, 2, 'chebyshev'), 0x00ccff, 0.38);
+    grid.highlight([ctr], 0xffcc00, 0.75);
+    grid.visible = true; _gridState.visible = true; gridFolder.controllers[0].updateDisplay();
+  },
+}, 'rangeDemo').name('Demo: range shapes');
+gridFolder.add({
+  pathDemo() {
+    grid.clearHighlights();
+    // Block a wall of cells to make A* route around it
+    for (let r = 2; r < 10; r++) grid.setBlocked(6, r, r !== 5);
+    const from = { col: 2, row: 6 }, to = { col: 10, row: 6 };
+    const path = grid.findPath(from, to, { diagonal: false });
+    const wall: import('./engine/grid.js').Cell[] = [];
+    for (let r = 2; r < 10; r++) if (r !== 5) wall.push({ col: 6, row: r });
+    grid.highlight(wall,            0xff3333, 0.45);
+    if (path) grid.highlight(path,  0x44ff88, 0.50);
+    grid.highlight([from],          0xffcc00, 0.75);
+    grid.highlight([to],            0xff6644, 0.75);
+    grid.visible = true; _gridState.visible = true; gridFolder.controllers[0].updateDisplay();
+  },
+}, 'pathDemo').name('Demo: A* pathfinding');
+gridFolder.add({
+  losDemo() {
+    grid.clearHighlights();
+    const origin = { col: 2, row: 2 };
+    const visible: import('./engine/grid.js').Cell[] = [];
+    const blocked: import('./engine/grid.js').Cell[] = [];
+    for (let c = 0; c < 12; c++) for (let r = 0; r < 12; r++) {
+      if (c === origin.col && r === origin.row) continue;
+      if (c === 5 || c === 6) { grid.setBlocked(c, r, true); blocked.push({ col: c, row: r }); continue; }
+      grid.setBlocked(c, r, false);
+      (grid.lineOfSight(origin, { col: c, row: r }) ? visible : blocked).push({ col: c, row: r });
+    }
+    grid.highlight(blocked,  0xff2222, 0.40);
+    grid.highlight(visible,  0x44aaff, 0.25);
+    grid.highlight([origin], 0xffcc00, 0.80);
+    grid.visible = true; _gridState.visible = true; gridFolder.controllers[0].updateDisplay();
+  },
+}, 'losDemo').name('Demo: line of sight');
+gridFolder.add({
+  clear() { grid.clearHighlights(); for (let c = 0; c < 12; c++) for (let r = 0; r < 12; r++) grid.setBlocked(c, r, false); },
+}, 'clear').name('Clear highlights');
+
+// Click-to-pick: pointerup on canvas → highlight clicked cell + A* path from grid centre.
+// Drag guard (6 px) prevents accidental picks during orbit.
+let _gridPickDown = { x: 0, y: 0 };
+let _gridPickCleanup: (() => void)[] = [];
+renderer.domElement.addEventListener('pointerdown', (e) => { _gridPickDown.x = e.clientX; _gridPickDown.y = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!grid.visible) return;
+  const dx = e.clientX - _gridPickDown.x, dy = e.clientY - _gridPickDown.y;
+  if (dx * dx + dy * dy > 36) return;   // dragged — skip
+  const cell = grid.pick(e as PointerEvent, camera, renderer);
+  if (!cell) return;
+  _gridPickCleanup.forEach(fn => fn()); _gridPickCleanup = [];
+  _gridPickCleanup.push(
+    grid.highlight([cell], 0xffcc44, 0.80),
+    grid.highlight(grid.inRange(cell.col, cell.row, 1), 0xaabbff, 0.35),
+  );
+  const path = grid.findPath({ col: 0, row: 0 }, cell);
+  if (path && path.length > 1)
+    _gridPickCleanup.push(grid.highlight(path.slice(1, -1), 0x44aaff, 0.40));
+});
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
