@@ -267,10 +267,48 @@ export function createNavigationScene(ctx: DemoCtx) {
       folder.add({ tip: 'Click grid cells to pathfind!' }, 'tip').name('Tip: click grid →').disable()
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
 
-      frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
-        if (!_active || !follower) return
-        if (follower.update(dt)) walkerMesh.position.set(follower.position.x, 0.4, follower.position.z)
-        if (fog.visible) fog.update({ col: Math.round(walkerMesh.position.x / CELL), row: Math.round(walkerMesh.position.z / CELL) })
+      frameOff = ctx.loop.onFrame((t: number, dt: number) => {
+        if (!_active) return
+
+        // Pulse the exit tile
+        exitMat.emissiveIntensity = 1.2 + Math.sin(t * 3.5) * 0.6
+
+        // Walker
+        if (follower) {
+          const moving = follower.update(dt)
+          if (moving) {
+            walkerMesh.position.set(follower.position.x, 0.4, follower.position.z)
+          } else if (_exitGoal && !_won) {
+            _won = true
+            exitMat.emissiveIntensity = 4.0
+            grid.highlight([{ col: EXIT_COL, row: EXIT_ROW }], 0xffdd00, 1.0)
+            ctx.shake.addTrauma(0.5)
+            ctx.toast('🏆 Escaped! Click Clear to reset')
+          }
+        }
+
+        // Fog update
+        const wCol = Math.round(walkerMesh.position.x / CELL)
+        const wRow = Math.round(walkerMesh.position.z / CELL)
+        if (fog.visible) fog.update({ col: wCol, row: wRow })
+
+        // Patrol enemies — update position and hide when not visible to walker
+        enemyFollowerA.update(dt)
+        enemyMeshA.position.set(enemyFollowerA.position.x, 0.4, enemyFollowerA.position.z)
+        enemyFollowerB.update(dt)
+        enemyMeshB.position.set(enemyFollowerB.position.x, 0.4, enemyFollowerB.position.z)
+
+        if (fog.visible) {
+          const aCol = Math.round(enemyMeshA.position.x / CELL)
+          const aRow = Math.round(enemyMeshA.position.z / CELL)
+          enemyMeshA.visible = fog.isVisible(aCol, aRow)
+          const bCol = Math.round(enemyMeshB.position.x / CELL)
+          const bRow = Math.round(enemyMeshB.position.z / CELL)
+          enemyMeshB.visible = fog.isVisible(bCol, bRow)
+        } else {
+          enemyMeshA.visible = true
+          enemyMeshB.visible = true
+        }
       })
     },
     exit() {
