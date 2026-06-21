@@ -489,6 +489,55 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
     if (cell) console.log(cell.col, cell.row)
   })
   ```
+- `turnManager.ts`: turn-based game skeleton. `actors` is the queue; `phases`
+  (default `['action']`) is a list of named sub-steps each actor goes through
+  per turn. `advance()` steps to the next phase, then next actor, then next
+  round — one call does the right thing at every stage. `skipTurn()` jumps the
+  current actor past all remaining phases. `skipRound()` advances past all
+  remaining actors in the round. `reorder(fn)` re-sorts the queue without
+  interrupting the in-flight turn — call it inside `on('roundStart')` to apply
+  initiative/speed order each round. Events fire in order:
+  `roundStart → turnStart → phaseChange → … → turnEnd → roundEnd → roundStart …`
+  AI actors: in `on('turnStart')` check `s.actor.team !== 'heroes'` and
+  schedule `timer.after(delay, () => turns.advance())` for each phase. The
+  player's turn is just waiting for input that calls `turns.advance()`.
+  ```ts
+  const turns = createTurnManager({
+    actors: [{ id: 'player', team: 'pc' }, { id: 'goblin', team: 'ai' }],
+    phases: ['move', 'attack'],
+  })
+  turns.on('turnStart', s => {
+    if (s.actor.team === 'ai')
+      runAI(s.actor).then(() => turns.advance())
+  })
+  loop.onFrame((_, dt) => turns.update(dt))
+  turns.start()
+  ```
+- `inventory.ts`: slot-based item storage. `createInventory(capacity)` returns
+  an inventory of fixed size; `createItemRegistry()` is a shared item-template
+  store (define once, instance as many times as needed). Each slot holds an
+  `ItemStack | null` plus an optional `tag` string for equipment slots
+  (`'weapon'`, `'head'`, etc.). `add(item, n)` fills partial stacks first
+  (if `item.stackSize > 1`), then opens new slots; returns
+  `{ added, overflow }` — check overflow to know if items were lost. `equip(item,
+  tag)` places the item in the tagged slot and returns the displaced item so
+  the caller can re-add it to the main bag. `on('add'|'remove'|'move', fn)`
+  hooks are useful for HUD pickups and quest tracking. Slot tags are the
+  lightweight alternative to a separate "equipment screen" inventory.
+  ```ts
+  const items = createItemRegistry()
+  items.define({ id: 'sword', name: 'Iron Sword', data: { atk: 10 } })
+  items.define({ id: 'potion', name: 'Potion', stackSize: 10 })
+
+  const bag = createInventory(20)
+  bag.setSlotTag(0, 'weapon')
+  bag.on('add', ev => hud.toast(`+ ${ev.item.name}`))
+
+  bag.add(items.get('sword')!)
+  const displaced = bag.equip(items.get('sword')!, 'weapon')   // → null or old item
+  bag.add(items.get('potion')!, 5)
+  console.log(bag.count('potion'))   // 5
+  ```
 - `behaviorTree.ts`: stateful behavior trees for NPC/unit AI. Nodes are plain
   objects `{ tick(ctx, dt): BtStatus, reset() }` — compose with factory functions
   or implement your own. **Stateful resume**: composites track which child was
