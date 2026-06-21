@@ -380,6 +380,20 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   Raise `refDistance` (default 1) for room-scale scenes where the default drop-off
   is too aggressive. Demo: physics prop `thud` is now `play3D` (panned from where
   it lands); the listener syncs to the camera each frame.
+- `minimap.ts`: uses `renderer.setScissor` + `renderer.setViewport` to paint a
+  top-down orthographic view into a corner of the **existing** canvas — zero extra
+  WebGL contexts, zero CPU readback. The ortho cam sits at y=250 with `up=(0,0,-1)`
+  so -Z is "north" (up on screen). A CSS `div` (`border-radius:50%`) overlays that
+  exact pixel region as a circular frame; a `canvas2D` inside it draws coloured dot
+  markers each frame. Call `render()` at the end of your render callback (after
+  `bloom.render()` so the scissor region gets the bloom output). `addMarker()` returns
+  a disposer; markers outside `range` are clamped to the edge. Toggle visibility with
+  `minimap.enabled = false` (hides the frame div and skips rendering).
+  ```ts
+  const minimap = createMinimap(scene, renderer, { follow: character, range: 25 })
+  const removeEnemy = minimap.addMarker(enemy, { color: '#ff4444', label: 'Enemy' })
+  loop.setRender(() => { bloom.render(); minimap.render() })
+  ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
