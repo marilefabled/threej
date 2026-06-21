@@ -170,6 +170,31 @@ export function createStatusEffectSet(): StatusEffectSet {
       }
     },
 
+    extend(id, seconds) {
+      const entry = _active.get(id)
+      if (!entry || entry.def.duration == null) return
+      entry.elapsed = Math.max(0, entry.elapsed - seconds)
+    },
+
+    snapshot() {
+      const out: StatusEffectSnapshot = {}
+      for (const [id, e] of _active) out[id] = { stacks: e.stacks, elapsed: e.elapsed }
+      return out
+    },
+
+    restore(snap, stats, defs) {
+      set.clear(stats)
+      const defMap = new Map(defs.map(d => [d.id, d]))
+      for (const [id, { stacks, elapsed }] of Object.entries(snap)) {
+        const def = defMap.get(id)
+        if (!def) continue
+        const entry: _Entry = { def, stats, stacks, elapsed, tickTimer: 0 }
+        _active.set(id, entry)
+        def.onApply?.(stats, stacks)
+        fire('apply', entry)
+      }
+    },
+
     on(event, fn) {
       if (!handlers.has(event)) handlers.set(event, new Set())
       handlers.get(event)!.add(fn)
