@@ -167,9 +167,10 @@ export function createGrid(scene: THREE.Scene, opts: GridOpts): Grid {
 
   // ── Cell state ──────────────────────────────────────────────────────────
 
-  const _blocked = new Uint8Array(cols * rows)
-  const _data    = new Map<number, unknown>()
-  const _idx     = (col: number, row: number) => row * cols + col
+  const _blocked  = new Uint8Array(cols * rows)
+  const _weights  = new Float32Array(cols * rows).fill(1)
+  const _data     = new Map<number, unknown>()
+  const _idx      = (col: number, row: number) => row * cols + col
 
   // ── Grid line mesh ──────────────────────────────────────────────────────
 
