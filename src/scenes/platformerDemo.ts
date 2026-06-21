@@ -256,9 +256,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       folder.add(_state, 'CanDash').name('Can dash').listen()
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
 
-      console.log('[plat] registering frame callback, _charBody=', !!_charBody)
       frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
-        console.log('[plat-TICK] active=', _active)
         if (!_active) return
 
         // ── 1. Read input ────────────────────────────────────────────────────
