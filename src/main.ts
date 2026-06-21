@@ -42,6 +42,7 @@ import { createSettings, applyGraphicsQuality } from './engine/settings.js';
 import type { GraphicsQuality } from './engine/settings.js';
 import { createMenuSystem } from './engine/menu.js';
 import type { MenuDef } from './engine/menu.js';
+import { createGrid } from './engine/grid.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
