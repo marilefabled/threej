@@ -146,9 +146,6 @@ export function createCombatScene(ctx: DemoCtx) {
         if (!_active) return
         abilities.update(dt)
         fx.update(dt, playerStats)
-        const active = fx.all().map(e => e.def.name).join(', ') || '—'
-        playerLabel.update?.(new THREE.Vector3(OFFSET_X - 3, 2.4, 0))
-        enemyLabel.update?.(new THREE.Vector3(OFFSET_X + 3, 2.4, 0))
       })
     },
     exit() {
