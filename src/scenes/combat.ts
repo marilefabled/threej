@@ -204,7 +204,7 @@ export function createCombatScene(ctx: DemoCtx) {
       playerBar.show(); enemyBar.show()
       updateBars()
 
-      ctx.camera.position.set(OFFSET_X, 3, 8)
+      ctx.camera.position.set(OFFSET_X, 4, 12)
       ctx.zoom.freeze()
       ctx.camera.lookAt(OFFSET_X, 1.25, 0)
 
