@@ -94,7 +94,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
 
   // ── VISUAL ENVIRONMENT ─────────────────────────────────────────────────────
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x121820, roughness: 0.9 })
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c2234, roughness: 0.9 })
 
   // 1. Background wall
   const bgWall = new THREE.Mesh(new THREE.BoxGeometry(28, 18, 0.4), wallMat)
