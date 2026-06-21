@@ -210,9 +210,7 @@ export function createNavigationScene(ctx: DemoCtx) {
       ctx.renderer.domElement.addEventListener('pointerdown', _onDown)
       ctx.renderer.domElement.addEventListener('pointerup', _onUp)
 
-      ctx.camera.position.set(OFFSET_X, 18, 5)
-      ctx.zoom.freeze()
-      ctx.camera.lookAt(OFFSET_X, 0, 7)
+      ctx.zoom.setDemo(OFFSET_X, 18, 5, OFFSET_X, 0, 7)
 
       markers.add('waypoint', walkerMesh, 'Walker')
 
