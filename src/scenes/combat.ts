@@ -149,6 +149,7 @@ export function createCombatScene(ctx: DemoCtx) {
       })
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       turns.stop()
       playerLabel.hide(); enemyLabel.hide()
