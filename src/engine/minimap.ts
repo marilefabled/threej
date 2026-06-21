@@ -27,9 +27,17 @@ export interface MinimapMarkerOpts {
   label?: string;
 }
 
+export interface MinimapMarkerHandle {
+  /** Update the dot color live (read each render frame). */
+  setColor(color: string): void;
+  /** Update the label live. */
+  setLabel(label: string): void;
+  remove(): void;
+}
+
 export interface Minimap {
   render(): void;
-  addMarker(obj: THREE.Object3D, opts?: MinimapMarkerOpts): () => void;
+  addMarker(obj: THREE.Object3D, opts?: MinimapMarkerOpts): MinimapMarkerHandle;
   setFollow(obj: THREE.Object3D | null): void;
   setRange(r: number): void;
   dispose(): void;
