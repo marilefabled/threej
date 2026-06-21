@@ -263,9 +263,7 @@ export function createInventoryScene(ctx: DemoCtx) {
       ctx.scene.add(group)
       _active = true
 
-      ctx.camera.position.set(OFFSET_X, 6, 9)
-      ctx.zoom.freeze()
-      ctx.camera.lookAt(OFFSET_X, 1, -1)
+      ctx.zoom.setDemo(OFFSET_X, 6, 9, OFFSET_X, 1, -1)
 
       folder = ctx.gui.addFolder('Inventory Demo')
       IDS.forEach(id => {
