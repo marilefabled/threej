@@ -102,7 +102,7 @@ export function createWorldScene(ctx: DemoCtx) {
       ctx.scene.add(group)
       _active = true
 
-      ctx.camera.position.set(OFFSET_X + 5, 18, 20)
+      ctx.camera.position.set(OFFSET_X, 14, 14)
       ctx.controls.target.set(OFFSET_X, 2, 0)
       ctx.controls.update()
 
