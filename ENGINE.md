@@ -104,6 +104,11 @@ src/
     behaviorTree.ts     composable AI decision trees: sequence/selector/parallel + decorators + A* ticks
     turnManager.ts      turn-based game skeleton: actor queue, phases, round loop, events, reorder
     inventory.ts        slot-based item storage: stacking, equipment slots, events, item registry
+    stats.ts            stat block: named numeric attributes (HP/MP/ATK/DEF), modifiers, regen, events
+    fogOfWar.ts         grid-integrated visibility mask: LoS reveal, explored state, shader overlay
+    ability.ts          ability / skill set: cooldown tracking, use(), ready events, per-ability ctx
+    waypoint.ts         path follower: world-space waypoints, speed, loop/pingPong, reach events
+    quest.ts            quest log: multi-task objectives, advance/complete, questComplete events
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
