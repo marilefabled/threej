@@ -128,6 +128,7 @@ export function createSteeringScene(ctx: DemoCtx) {
       })
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       ctx.scene.remove(group)
       ctx.renderer.domElement.removeEventListener('pointerup', _onPointerUp)
