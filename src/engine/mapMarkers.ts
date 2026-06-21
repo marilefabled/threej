@@ -83,18 +83,18 @@ export function createMapMarkerLayer(minimap: Minimap): MapMarkerLayer {
     const defaults = CATEGORY_DEFAULTS[category]
     const color  = style.color  ?? defaults.color
     const pulse  = style.pulse  ?? defaults.pulse ?? false
-    const off = minimap.addMarker(obj as any, { color, label })
-    const tracked: _Tracked = { off, category, pulsing: pulse, color, label, _obj: obj, _colorBase: color }
+    const mmHandle = minimap.addMarker(obj as any, { color, label })
+    const tracked: _Tracked = { handle: mmHandle, category, pulsing: pulse, color, label, _colorBase: color }
     _tracked.push(tracked)
 
     const handle: MarkerHandle = {
       update(opts) {
-        if (opts.label   != null) tracked.label      = opts.label
-        if (opts.color   != null) { tracked.color = opts.color; tracked._colorBase = opts.color }
-        if (opts.pulse   != null) tracked.pulsing = opts.pulse
+        if (opts.label != null) { tracked.label = opts.label; mmHandle.setLabel(opts.label) }
+        if (opts.color != null) { tracked.color = opts.color; tracked._colorBase = opts.color; mmHandle.setColor(opts.color) }
+        if (opts.pulse != null) tracked.pulsing = opts.pulse
       },
       remove() {
-        tracked.off()
+        mmHandle.remove()
         const i = _tracked.indexOf(tracked)
         if (i !== -1) _tracked.splice(i, 1)
       },
