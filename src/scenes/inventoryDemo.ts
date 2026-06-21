@@ -294,6 +294,7 @@ export function createInventoryScene(ctx: DemoCtx) {
     enter() {
       ctx.scene.add(group)
       _active = true
+      closeChest()
 
       ctx.zoom.setDemo(OFFSET_X, 6, 9, OFFSET_X, 1, -1)
 
