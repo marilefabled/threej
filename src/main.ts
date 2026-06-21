@@ -1543,9 +1543,9 @@ loop.onFrame((_, dt) => {
 loop.onFrame((_, dt) => {
   statusFx.update(dt);
   _fxState.active = statusFx.all().map(e => `${e.def.name}${e.def.duration != null ? ` ${Math.max(0, e.def.duration - e.elapsed).toFixed(1)}s` : ''}`).join(', ') || '—';
-  _fxState.hp  = playerStats.get('HP');
-  _fxState.def = playerStats.get('DEF');
-  _fxState.atk = playerStats.get('ATK');
+  _fxState.hp  = playerStats.get('hp');
+  _fxState.def = playerStats.get('def');
+  _fxState.atk = playerStats.get('atk');
 });
 
 // Steering agent: apply behavior + sync mesh when visible.
