@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-20 (Tier 5: grid/coordinate system)
+**Last updated:** 2026-06-20 (Tier 6: behavior tree)
 
 ---
 
