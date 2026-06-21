@@ -65,7 +65,7 @@ export function createCombatScene(ctx: DemoCtx) {
   group.add(redLight)
 
   // 4. Gallery walls (perimeter audience suggestion)
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x100808, roughness: 0.9 })
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1c1010, roughness: 0.9 })
 
   // Front wall (positive Z)
   const wallFront = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 0.5), wallMat)
