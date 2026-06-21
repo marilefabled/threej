@@ -95,6 +95,79 @@ export function createWorldScene(ctx: DemoCtx) {
   )
   waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.y = _waterLevel; group.add(waterMesh)
 
+  // --- ENVIRONMENT: Distant mountain backdrop ---
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x0d1118, roughness: 1.0 })
+  const mountainA = new THREE.Mesh(new THREE.ConeGeometry(12, 22, 5), mountainMat)
+  mountainA.position.set(-18, 5, -26); mountainA.rotation.y = 0.3
+  group.add(mountainA)
+
+  const mountainB = new THREE.Mesh(new THREE.ConeGeometry(10, 18, 5), mountainMat)
+  mountainB.position.set(0, 3, -30)
+  group.add(mountainB)
+
+  const mountainC = new THREE.Mesh(new THREE.ConeGeometry(9, 16, 5), mountainMat)
+  mountainC.position.set(20, 4, -26); mountainC.rotation.y = -0.4
+  group.add(mountainC)
+
+  // --- ENVIRONMENT: Stone monoliths ---
+  const monolithMat = new THREE.MeshStandardMaterial({ color: 0x1e1e28, roughness: 0.95 })
+
+  const monolith1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.5, 0.55), monolithMat)
+  monolith1.position.set(-8, 1.75, -5); monolith1.rotation.y = 0.2
+  group.add(monolith1)
+
+  const monolith2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.8, 0.5), monolithMat)
+  monolith2.position.set(-9.2, 1.4, -4.5); monolith2.rotation.y = -0.1
+  group.add(monolith2)
+
+  const monolith3 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.2, 0.65), monolithMat)
+  monolith3.position.set(7, 2.1, -8); monolith3.rotation.y = 0.5
+  group.add(monolith3)
+
+  const monolith4 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.2, 0.45), monolithMat)
+  monolith4.position.set(6.5, 1.1, -9); monolith4.rotation.y = 0.8
+  group.add(monolith4)
+
+  // Connecting lintel on first two monoliths
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 0.6), monolithMat)
+  lintel.position.set(-8.6, 3.6, -4.7)
+  group.add(lintel)
+
+  // --- ENVIRONMENT: Starfield sky ---
+  const starPositions: number[] = []
+  for (let i = 0; i < 180; i++) {
+    const theta = Math.random() * Math.PI * 2
+    const phi = Math.acos(Math.random())  // upper hemisphere
+    const r = 35 + Math.random() * 15
+    starPositions.push(
+      r * Math.sin(phi) * Math.cos(theta),
+      Math.abs(r * Math.cos(phi)) + 8,
+      r * Math.sin(phi) * Math.sin(theta)
+    )
+  }
+  const starGeo = new THREE.BufferGeometry()
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3))
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25, sizeAttenuation: true }))
+  group.add(stars)
+
+  // --- ENVIRONMENT: Ground fog plane ---
+  const fogPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshStandardMaterial({ color: 0x1a2a3a, transparent: true, opacity: 0.18, roughness: 1.0, depthWrite: false })
+  )
+  fogPlane.rotation.x = -Math.PI / 2; fogPlane.position.set(0, 1.2, 0)
+  group.add(fogPlane)
+
+  // --- ENVIRONMENT: Sun glow point light ---
+  const sunLight = new THREE.PointLight(0xffcc44, 2.5, 40, 1.2)
+  sunLight.position.set(0, 12, -4)
+  group.add(sunLight)
+
+  // --- ENVIRONMENT: Ambient moonlight ---
+  const moonLight = new THREE.PointLight(0x3355aa, 1.2, 60)
+  moonLight.position.set(0, 25, 10)
+  group.add(moonLight)
+
   applyNoise()
 
   return {
