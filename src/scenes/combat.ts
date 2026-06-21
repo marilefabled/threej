@@ -198,7 +198,7 @@ export function createCombatScene(ctx: DemoCtx) {
     const dmg = Math.max(1, enemyStats.get('atk') - playerStats.get('def'))
     playerStats.modify('hp', -dmg)
     ctx.shake.addTrauma(0.3)
-    ctx.toast(`Enemy attacks −${dmg} HP`)
+    popDamage(playerMesh, `−${dmg}`, '#ff4444')
     updateBars()
   }
 
