@@ -872,6 +872,9 @@ loop.onFrame((_, dt) => {
   robotBT.tick(_btCtx, dt);
 });
 
+// Turn manager: advance elapsed timer each frame.
+loop.onFrame((_, dt) => turns.update(dt));
+
 // Robot pose — its own time base, reset when the animation changes (onAnim sets
 // animTime = 0). Kept separate from the loop's continuous world time `t`.
 loop.onFrame((t, dt) => {
