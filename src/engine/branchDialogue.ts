@@ -140,8 +140,9 @@ export interface DialogueRunner<C = any> {
 // ── Implementation ─────────────────────────────────────────────────────────
 
 export function createDialogueRunner<C = any>(): DialogueRunner<C> {
-  const _flags  = new Set<string>()
-  const _picked = new Set<string>()  // "convId:nodeId:choiceIdx" for once-choices
+  const _flags   = new Set<string>()
+  const _picked  = new Set<string>()  // "convId:nodeId:choiceIdx" for once-choices
+  const _journal: ActiveNode<C>[] = []
   const handlers = new Map<string, Set<(...args: any[]) => void>>()
 
   let _conv:    DialogueConversation<C> | null = null
