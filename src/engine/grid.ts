@@ -441,11 +441,13 @@ export function createGrid(scene: THREE.Scene, opts: GridOpts): Grid {
 
   return {
     worldToCell, cellToWorld, inBounds,
-    setBlocked: (col, row, v) => { if (inBounds(col, row)) _blocked[_idx(col, row)] = v ? 1 : 0 },
-    getBlocked: (col, row)    => inBounds(col, row) ? !!_blocked[_idx(col, row)] : false,
-    setData:    (col, row, d) => { if (inBounds(col, row)) _data.set(_idx(col, row), d) },
-    getData:    (col, row)    => inBounds(col, row) ? _data.get(_idx(col, row)) : undefined,
-    neighbors, inRange, distance, lineOfSight, findPath,
+    setBlocked:  (col, row, v) => { if (inBounds(col, row)) _blocked[_idx(col, row)] = v ? 1 : 0 },
+    getBlocked:  (col, row)    => inBounds(col, row) ? !!_blocked[_idx(col, row)] : false,
+    setData:     (col, row, d) => { if (inBounds(col, row)) _data.set(_idx(col, row), d) },
+    getData:     (col, row)    => inBounds(col, row) ? _data.get(_idx(col, row)) : undefined,
+    setWeight:   (col, row, w) => { if (inBounds(col, row)) _weights[_idx(col, row)] = Math.max(0.001, w) },
+    getWeight:   (col, row)    => inBounds(col, row) ? _weights[_idx(col, row)] : 1,
+    neighbors, inRange, distance, lineOfSight, findPath, flowField,
     highlight, clearHighlights, pick, pickNDC,
     cols, rows, cellSize, origin, mesh,
     get visible()  { return mesh.visible },
