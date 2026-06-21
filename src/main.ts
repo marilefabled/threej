@@ -717,12 +717,7 @@ btFolder.add(_btState, 'active').name('Enable (overrides anim buttons)').onChang
   if (!v) { robotBT.reset(); curAnim = 'idle'; animTime = 0; }
 });
 btFolder.add(_btState, 'threat', 0, 1, 0.01).name('Threat (0=calm → 1=high)');
-
-loop.onFrame((_, dt) => {
-  if (!_btState.active) return;
-  _btCtx.threat = _btState.threat;
-  robotBT.tick(_btCtx, dt);
-});
+// loop.onFrame registration is below, after `const loop = createLoop(renderer)`.
 
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
