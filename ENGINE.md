@@ -158,7 +158,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `scene.ts` | `createScene({ fov, cameraPos, target, background, fog })` | `{ renderer, scene, camera, controls, BASE_CAM }` (+ wires resize) |
 | `lighting.ts` | `addLighting(scene)` | `{ ambient, sun, fill, rimL, rimR, bounce }` |
 | `environment.ts` | `addEnvironment(scene)` | `{ floor, gridFine, gridCoarse, glowDisc, groundRing }` |
-| `cameraZoom.ts` | `createCameraZoom(camera, controls, { base, lookAt, zoomIn, hold, zoomOut })` | `{ trigger(targetVec3), update(dt, applyLookAt) }` |
+| `cameraZoom.ts` | `createCameraZoom(camera, controls, { base, lookAt, zoomIn, hold, zoomOut })` | `{ trigger(targetVec3), update(dt, applyLookAt), freeze(), unfreeze(), setDemo(px,py,pz,tx,ty,tz) }` |
 | `followCamera.ts` | `createFollowCamera(camera, { target, offset, lookHeight, stiffness, rotateWithTarget, obstacles })` | `{ update(dt), snap(), enabled, setTarget(t), target, stiffness, offset }` |
 | `particles.ts` | `createParticles(scene, { max, gravity, drag, blending, sizeScale })` | `{ burst(origin, n, opts), stream(origin, dt, rate, opts), update(dt), dispose(), points, count }` |
 | `level.ts` | `createLevelLoader(scene, { factories, onTrigger })` | `{ load(data), unload(), update(point), registry, current, spawn }` |
