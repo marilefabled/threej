@@ -248,7 +248,7 @@ export function createNavigationScene(ctx: DemoCtx) {
       markers.add('waypoint', walkerMesh, 'Walker')
 
       folder = ctx.gui.addFolder('Navigation Demo')
-      folder.add({ showFog() { fog.visible = !fog.visible; fog.update({ col: startCell.col, row: startCell.row }) } }, 'showFog').name('Toggle fog of war')
+      folder.add({ showFog() { fog.visible = !fog.visible; if (fog.visible) fog.update(startCell) } }, 'showFog').name('Toggle fog of war')
       folder.add({ flowField() {
         const ff = grid.flowField(7, 7)
         ctx.toast(`Flow field: ${ff.size} cells`)
