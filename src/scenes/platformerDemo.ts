@@ -114,7 +114,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
   group.add(rightWall)
 
   // 3. Industrial wall details
-  const detailMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, metalness: 0.5, roughness: 0.6 })
+  const detailMat = new THREE.MeshStandardMaterial({ color: 0x243045, metalness: 0.5, roughness: 0.6 })
 
   // Horizontal pipe strips at y = 2, 5, 8, 11
   const pipeHeights = [2, 5, 8, 11]
