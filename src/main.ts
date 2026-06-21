@@ -779,6 +779,13 @@ scenes.register('title', {
 // ── Render loop ──
 const loop = createLoop(renderer);
 
+// Behavior tree: tick the demo tree each frame when enabled.
+loop.onFrame((_, dt) => {
+  if (!_btState.active) return;
+  _btCtx.threat = _btState.threat;
+  robotBT.tick(_btCtx, dt);
+});
+
 // Robot pose — its own time base, reset when the animation changes (onAnim sets
 // animTime = 0). Kept separate from the loop's continuous world time `t`.
 loop.onFrame((t, dt) => {
