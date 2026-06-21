@@ -87,13 +87,13 @@ export function createPlatformerScene(ctx: DemoCtx) {
   let _enemyShootTimer = 0
   let _lives = 3
 
-  // Ground check against all platforms + floor
-  function groundY(px: number): number {
-    for (const p of platforms) {
-      if (Math.abs(px - p.x) < p.w / 2 + 0.28 && playerMesh.position.y <= p.y + 0.5) return p.y + 0.325
-    }
-    return GROUND_Y + 0.325
-  }
+  // Platform physical extents (matched to visual meshes, world-space)
+  const platColliders = [
+    // floor: BoxGeometry(24,0.5,4) at local (0,-0.25,0)
+    { hx: 12, hy: 0.25, hz: 2, wx: OFFSET_X, wy: -0.25, wz: 0 },
+    // platforms: BoxGeometry(w,0.35,3), grate adds 0.05 on top — use visual hy
+    ...platforms.map(p => ({ hx: p.w / 2, hy: 0.175, hz: 1.5, wx: OFFSET_X + p.x, wy: p.y, wz: 0 })),
+  ]
 
   // HUD
   const livesLabel = ctx.hud.text({ anchor: 'bottom-right', x: 20, y: 90, className: 'hud-text', style: 'font:13px monospace;color:#ffe055;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
