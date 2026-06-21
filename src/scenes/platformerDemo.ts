@@ -188,6 +188,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
 
       bullets.on('hit', () => {
         _lives = Math.max(0, _lives - 1)
+        ctx.shake.addTrauma(0.35)
         updateHUD()
         if (_lives === 0) ctx.toast('☠ Game over — reset to try again')
         else ctx.toast(`Hit! Lives: ${_lives}`)
