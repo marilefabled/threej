@@ -109,7 +109,7 @@ export function createCombatScene(ctx: DemoCtx) {
   // Player (blue cylinder) — raised to sit on platform (0.9 + 0.35)
   const playerMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.5, 0.5, 1.8, 16),
-    new THREE.MeshStandardMaterial({ color: 0x3366ff, emissive: 0x3366ff, emissiveIntensity: 1.2, roughness: 0.4, metalness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0x112244, emissive: 0x3366ff, emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3 })
   )
   playerMesh.position.set(-3, 0.9 + 0.35, 0); playerMesh.castShadow = true
   group.add(playerMesh)
