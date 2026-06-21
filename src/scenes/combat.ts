@@ -22,25 +22,109 @@ export function createCombatScene(ctx: DemoCtx) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
   group.add(floor)
 
-  // Player (blue cylinder)
+  // --- ENVIRONMENT GEOMETRY & LIGHTING ---
+
+  // 1. Raised central platform
+  const platform = new THREE.Mesh(
+    new THREE.CylinderGeometry(7, 7.5, 0.35, 8),
+    new THREE.MeshStandardMaterial({ color: 0x1a0808, roughness: 0.85, metalness: 0.15 })
+  )
+  platform.position.set(0, 0.175, 0)
+  platform.receiveShadow = true
+  group.add(platform)
+
+  // 2. Four corner pillars
+  const pillarPositions: [number, number][] = [[-7, -7], [-7, 7], [7, -7], [7, 7]]
+  const pillarShaftMat = new THREE.MeshStandardMaterial({ color: 0x1c1210, roughness: 0.95 })
+  const pillarCapMat   = new THREE.MeshStandardMaterial({ color: 0x1c1210, roughness: 0.95 })
+  for (const [px, pz] of pillarPositions) {
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.38, 5.5, 8),
+      pillarShaftMat
+    )
+    shaft.position.set(px, 2.75, pz)
+    shaft.castShadow = true
+    group.add(shaft)
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.3, 0.4, 8),
+      pillarCapMat
+    )
+    cap.position.set(px, 5.7, pz)
+    cap.castShadow = true
+    group.add(cap)
+  }
+
+  // 3. Team lighting
+  const blueLight = new THREE.PointLight(0x2244ff, 2.5, 18, 1.5)
+  blueLight.position.set(-8, 3, 0)
+  group.add(blueLight)
+
+  const redLight = new THREE.PointLight(0xff2211, 2.5, 18, 1.5)
+  redLight.position.set(8, 3, 0)
+  group.add(redLight)
+
+  // 4. Gallery walls (perimeter audience suggestion)
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x100808, roughness: 0.9 })
+
+  // Front wall (positive Z)
+  const wallFront = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 0.5), wallMat)
+  wallFront.position.set(0, 0.6, 9)
+  wallFront.receiveShadow = true
+  group.add(wallFront)
+
+  // Back wall (negative Z)
+  const wallBack = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 0.5), wallMat)
+  wallBack.position.set(0, 0.6, -9)
+  wallBack.receiveShadow = true
+  group.add(wallBack)
+
+  // Left wall (negative X)
+  const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 18), wallMat)
+  wallLeft.position.set(-9, 0.6, 0)
+  wallLeft.receiveShadow = true
+  group.add(wallLeft)
+
+  // Right wall (positive X)
+  const wallRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 18), wallMat)
+  wallRight.position.set(9, 0.6, 0)
+  wallRight.receiveShadow = true
+  group.add(wallRight)
+
+  // 5. Dividing center line
+  const centerLine = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.02, 12),
+    new THREE.MeshStandardMaterial({ color: 0x333333, emissive: new THREE.Color(0x888888), emissiveIntensity: 0.3 })
+  )
+  centerLine.position.set(0, 0.36, 0)
+  group.add(centerLine)
+
+  // 6. Overhead ambient glow
+  const overheadLight = new THREE.PointLight(0xffddaa, 0.6, 20)
+  overheadLight.position.set(0, 8, 0)
+  group.add(overheadLight)
+
+  // --- END ENVIRONMENT ---
+
+  // Player (blue cylinder) — raised to sit on platform (0.9 + 0.35)
   const playerMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.5, 0.5, 1.8, 16),
     new THREE.MeshStandardMaterial({ color: 0x3366ff, roughness: 0.4, metalness: 0.3 })
   )
-  playerMesh.position.set(-3, 0.9, 0); playerMesh.castShadow = true
+  playerMesh.position.set(-3, 0.9 + 0.35, 0); playerMesh.castShadow = true
   group.add(playerMesh)
 
-  // Enemy (red cylinder)
+  // Enemy (red cylinder) — raised to sit on platform (0.9 + 0.35)
   const enemyMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.5, 0.5, 1.8, 16),
     new THREE.MeshStandardMaterial({ color: 0xff3333, roughness: 0.4, metalness: 0.3 })
   )
-  enemyMesh.position.set(3, 0.9, 0); enemyMesh.castShadow = true
+  enemyMesh.position.set(3, 0.9 + 0.35, 0); enemyMesh.castShadow = true
   group.add(enemyMesh)
 
-  // Labels (floating text via HUD markers)
-  const playerLabel = ctx.hud.marker(new THREE.Vector3(OFFSET_X - 3, 2.4, 0), { html: 'Player', offsetY: 0 })
-  const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4, 0), { html: 'Enemy',  offsetY: 0 })
+  // Labels (floating text via HUD markers) — raised to match new mesh Y
+  const playerLabel = ctx.hud.marker(new THREE.Vector3(OFFSET_X - 3, 2.4 + 0.35, 0), { html: 'Player', offsetY: 0 })
+  const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4 + 0.35, 0), { html: 'Enemy',  offsetY: 0 })
 
   // HP bars
   const playerBar = ctx.hud.bar({ anchor: 'bottom-left', x: 20, y: 60, width: 180, label: 'Player HP', color: '#4466ff' })
