@@ -86,6 +86,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
   // HUD
   const livesLabel = ctx.hud.text({ anchor: 'bottom-right', x: 20, y: 90, className: 'hud-text', style: 'font:13px monospace;color:#ffe055;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
   const infoLabel  = ctx.hud.text({ anchor: 'top-center', y: 100, style: 'font:11px monospace;color:#aabbff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
+  livesLabel.hide(); infoLabel.hide()
 
   function updateHUD() {
     livesLabel.set(`Lives: ${'♥'.repeat(_lives)}`)
