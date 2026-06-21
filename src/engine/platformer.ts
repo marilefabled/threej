@@ -100,34 +100,57 @@ export function createPlatformerController(opts: PlatformerOpts = {}): Platforme
       const wasGrounded = _grounded
       _grounded = isGrounded
 
-      // Coyote timer: start on leaving ground, count down while airborne
+      // Coyote timer
       if (!_grounded) {
-        if (wasGrounded) _coyote = coyoteMax     // just walked off an edge
+        if (wasGrounded) _coyote = coyoteMax
         else _coyote = Math.max(0, _coyote - dt)
       }
 
-      // Jump buffer: count down each frame
+      // Jump buffer countdown
       if (_buffer > 0) _buffer = Math.max(0, _buffer - dt)
 
-      // Landing: snap vel.y, fire event, consume any buffered jump
+      // Dash timers
+      if (_dashTimer    > 0) _dashTimer    = Math.max(0, _dashTimer    - dt)
+      if (_dashCooldown > 0) _dashCooldown = Math.max(0, _dashCooldown - dt)
+
+      // Landing
       if (_grounded && !wasGrounded) {
-        _jumping = false
-        vel.y    = 0
+        _jumping  = false
+        vel.y     = 0
+        _airJumps = airJumpsMax
         fire('land')
-        if (_buffer > 0) _doJump()      // buffered jump fires immediately on landing
+        if (_buffer > 0) _doJump()
       }
 
-      // Gravity: applied when airborne
+      // Gravity
       if (!_grounded) {
         vel.y = Math.max(-maxFall, vel.y - gravity * dt)
       } else if (!_jumping) {
         vel.y = 0
       }
+
+      // During a dash: lock horizontal velocity to dash direction
+      if (_dashTimer > 0) {
+        vel.x = _dashDir.x * dashForce
+        vel.z = _dashDir.z * dashForce
+      }
     },
 
     jump() {
       if (_grounded || _coyote > 0) _doJump()
-      else _buffer = bufferMax    // store for when we land
+      else if (_airJumps > 0) { _airJumps--; _doJump() }
+      else _buffer = bufferMax
+    },
+
+    dash() {
+      if (_dashCooldown > 0 || _dashTimer > 0) return
+      // Use current horizontal velocity direction; fall back to -Z (forward)
+      _dashDir.set(vel.x, 0, vel.z)
+      if (_dashDir.lengthSq() < 0.001) _dashDir.set(0, 0, -1)
+      _dashDir.normalize()
+      _dashTimer    = dashDur
+      _dashCooldown = dashCD
+      fire('dash')
     },
 
     releaseJump() {
@@ -144,11 +167,15 @@ export function createPlatformerController(opts: PlatformerOpts = {}): Platforme
       _grounded = true
       _jumping  = false
       vel.y     = 0
+      _airJumps = airJumpsMax
     },
 
-    get grounded() { return _grounded },
-    get jumping()  { return _jumping  },
-    get velocity() { return vel },
+    get grounded()     { return _grounded },
+    get jumping()      { return _jumping  },
+    get dashing()      { return _dashTimer > 0 },
+    get canDash()      { return _dashCooldown <= 0 && _dashTimer <= 0 },
+    get airJumpsLeft() { return _airJumps },
+    get velocity()     { return vel },
 
     on(event, fn) {
       if (!handlers.has(event)) handlers.set(event, new Set())
