@@ -45,7 +45,7 @@ export function createInventoryScene(ctx: DemoCtx) {
   IDS.forEach((id, i) => {
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(0.55, 0.55, 0.55),
-      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id], roughness: 0.4, metalness: 0.3, emissive: ITEM_COLORS[id], emissiveIntensity: 0.1 })
+      new THREE.MeshStandardMaterial({ color: ITEM_COLORS[id], roughness: 0.4, metalness: 0.3, emissive: ITEM_COLORS[id], emissiveIntensity: 0.4 })
     )
     m.position.set(-3.5 + i * 1.4, 1.2, -2.5); m.castShadow = true
     group.add(m); itemBlocks.push(m)
