@@ -105,7 +105,14 @@ export function createInventoryScene(ctx: DemoCtx) {
       { id: 'draw-cards',   label: 'Draw 5 cards',          required: 5 },
       { id: 'roll-loot',    label: 'Roll loot table 3 times', required: 3 },
     ],
-    onComplete: () => ctx.toast('🏆 Quest: Outfit the Hero complete!'),
+    onComplete: () => {
+      ctx.toast('🏆 Quest: Outfit the Hero complete!')
+      ctx.shake.addTrauma(0.55)
+      openChest()
+      itemBlocks.forEach(b => ctx.timer.tween(0.6, p => {
+        ;(b.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.4 + Math.sin(p * Math.PI) * 2.0
+      }))
+    },
   })
   bag.on('add', ev => { if (ev.item.category === 'weapon') quests.advance('collect', 'get-weapon') })
   deck.on('draw', cs => quests.advance('collect', 'draw-cards', cs.length))
