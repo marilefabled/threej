@@ -200,22 +200,23 @@ export function createMinimap(
     cam.updateProjectionMatrix();
 
     const el = renderer.domElement;
+    const dpr = renderer.getPixelRatio();
     const { x, y, w, h } = _viewportXY();
 
     const prevAutoClear = renderer.autoClear;
 
     renderer.autoClear = false;
     renderer.setScissorTest(true);
-    renderer.setScissor(x, y, w, h);
-    renderer.setViewport(x, y, w, h);
+    renderer.setScissor(x / dpr, y / dpr, w / dpr, h / dpr);
+    renderer.setViewport(x / dpr, y / dpr, w / dpr, h / dpr);
     renderer.setClearColor(bgColor, 1);
     renderer.clearColor();
     renderer.render(scene, cam);
 
-    // Restore renderer state
+    // Restore renderer state — use CSS pixels (clientWidth/Height), not device pixels
     renderer.autoClear = prevAutoClear;
     renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, el.width, el.height);
+    renderer.setViewport(0, 0, el.clientWidth, el.clientHeight);
 
     // Align CSS frame then draw markers
     _positionFrame();
