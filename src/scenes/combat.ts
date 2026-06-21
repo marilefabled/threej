@@ -17,7 +17,7 @@ export function createCombatScene(ctx: DemoCtx) {
   // Floor
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(20, 20),
-    new THREE.MeshStandardMaterial({ color: 0x140a0a, roughness: 0.9 })
+    new THREE.MeshStandardMaterial({ color: 0x1e1010, roughness: 0.9 })
   )
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
   group.add(floor)
