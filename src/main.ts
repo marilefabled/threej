@@ -736,12 +736,12 @@ _turnLabel.hide();
 
 turns.on('turnStart', s => {
   _turnLabel.show();
-  _turnLabel.setText(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
+  _turnLabel.set(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
   // Enemy AI: auto-advance after 0.6 s
   if (s.actor.team !== 'heroes') timer.after(0.6, () => { if (turns.active) turns.advance(); });
 });
 turns.on('phaseChange', s => {
-  _turnLabel.setText(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
+  _turnLabel.set(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
   if (s.actor.team !== 'heroes') timer.after(0.6, () => { if (turns.active) turns.advance(); });
 });
 turns.on('roundStart', s => {
