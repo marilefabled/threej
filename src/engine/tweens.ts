@@ -131,12 +131,12 @@ export function tweenTo(
 }
 
 /** Run tweens sequentially — each thunk returns a Promise. */
-export async function sequence(...fns: Array<() => Promise<void>>): Promise<void> {
+export async function runSequence(...fns: Array<() => Promise<void>>): Promise<void> {
   for (const fn of fns) await fn()
 }
 
 /** Run tweens concurrently. */
-export function parallel(...fns: Array<() => Promise<void>>): Promise<void> {
+export function runParallel(...fns: Array<() => Promise<void>>): Promise<void> {
   return Promise.all(fns.map(fn => fn())).then(() => {})
 }
 
