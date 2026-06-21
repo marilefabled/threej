@@ -96,7 +96,7 @@ export function createNavigationScene(ctx: DemoCtx) {
 
   // ── Stone Dungeon Environment ─────────────────────────────────────────────
 
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.95, metalness: 0.05 })
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x252535, roughness: 0.95, metalness: 0.05 })
 
   // 1. Room outer walls
   const gridW = COLS * CELL   // 15.4
