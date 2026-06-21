@@ -591,6 +591,74 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
+- `stats.ts`: named numeric attributes for any entity (player, enemy, item). Each
+  stat has a `base`, optional `min`/`max` clamp, and optional `regen` (units/sec).
+  **Modifiers** (`buff`/`debuff`) are named and additive: effective = clamp(base + Σmods).
+  Replace the same `id` to update a buff rather than stack it. `on('depleted', 'hp', fn)`
+  fires when the stat first reaches its minimum. `on('recovered', …)` fires when it
+  rises above minimum. `update(dt)` applies regen — call from `loop.onFrame`.
+  ```ts
+  const stats = createStatBlock({
+    hp:  { base: 100, max: 100, regen: 2 },
+    atk: { base: 15 },
+  })
+  stats.on('depleted', 'hp', () => die())
+  stats.buff('atk', 'haste', 10)    // +10 attack
+  stats.clearBuff('atk', 'haste')   // remove it
+  loop.onFrame((_, dt) => stats.update(dt))
+  ```
+- `fogOfWar.ts`: visibility mask over a `Grid`. Creates a shader-based overlay (one
+  draw call, per-cell opacity via `fogOpacity` vertex attribute). Three states per cell:
+  **visible** (0 opacity), **explored** (dim `exploredOpacity`), **unseen** (full
+  `unseenOpacity`). Call `update(viewerCell, range?)` each time the viewer moves —
+  it clears the previous LoS, marks the viewer's own cell, then recomputes via
+  `grid.inRange` + `grid.lineOfSight`. Blocked cells naturally occlude vision.
+  Note: `grid.inRange` excludes the origin cell, so the viewer's own cell is handled
+  separately inside `update()`.
+  ```ts
+  const fog = createFogOfWar(scene, grid, { sightRange: 5 })
+  fog.visible = true
+  loop.onFrame(() => fog.update(viewerCell))
+  if (fog.isVisible(enemy.col, enemy.row)) renderEnemy()
+  ```
+- `ability.ts`: cooldown-tracked named actions. `use(id, ctx)` calls the ability's
+  `use(ctx)` function if the cooldown is zero, starts the timer, and fires `'use'`.
+  If the ability function returns `false` the cooldown is NOT started (ability
+  cancelled itself — useful for "not enough mana" guards). `on('ready', fn)` fires
+  when a cooldown reaches zero. Pair with `stats.ts` for resource costs:
+  ```ts
+  abilities.add({ id: 'heal', cooldown: 8,
+    use(ctx) {
+      if (ctx.stats.get('mp') < 10) return false   // cancel — mp too low
+      ctx.stats.modify('mp', -10)
+      ctx.stats.modify('hp', +30)
+    }
+  })
+  loop.onFrame((_, dt) => abilities.update(dt))
+  ```
+- `waypoint.ts`: follows a list of `THREE.Vector3Like` world-space points at a fixed
+  speed. Interpolates `position` between segments each frame. `loop: true` wraps,
+  `pingPong: true` reverses at each end. `on('reach', i)` fires when each waypoint is
+  reached; `on('complete', i)` fires at the end of a non-looping path. `goto(index)`
+  teleports the follower to a specific waypoint and resumes. Sync to a mesh in your
+  frame handler — the follower owns no Three.js object.
+  ```ts
+  const patrol = createWaypointFollower(corners, { speed: 4, loop: true })
+  loop.onFrame((_, dt) => { patrol.update(dt); guard.position.copy(patrol.position) })
+  ```
+- `quest.ts`: a quest has an `id`, `title`, and a list of tasks each with a
+  `required` count (default 1). `advance(questId, taskId, n?)` increments a task's
+  counter and fires `'taskComplete'` when it hits `required`, then `'questComplete'`
+  (+ `def.onComplete()`) when all tasks are done. Already-complete tasks and quests
+  silently no-op. `complete(questId)` force-completes the entire quest at once.
+  ```ts
+  quests.add({ id: 'intro', title: 'Get started',
+    tasks: [{ id: 'move', label: 'Move 10 tiles', required: 10 }],
+    onComplete: () => player.xp += 100,
+  })
+  onPlayerMove(() => quests.advance('intro', 'move'))
+  quests.on('questComplete', q => hud.showBanner(`✓ ${q.def.title}`))
+  ```
 
 ---
 
