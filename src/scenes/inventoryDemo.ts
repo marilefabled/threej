@@ -298,11 +298,12 @@ export function createInventoryScene(ctx: DemoCtx) {
       ctx.zoom.setDemo(OFFSET_X, 6, 9, OFFSET_X, 1, -1)
 
       folder = ctx.gui.addFolder('Inventory Demo')
-      IDS.forEach(id => {
+      IDS.forEach((id, i) => {
         folder.add({ pick() {
           const item = items.get(id)!
           const { overflow } = bag.add(item, id === 'gold' ? 10 : 1)
-          if (overflow > 0) ctx.toast('Bag full!')
+          if (overflow > 0) { ctx.toast('Bag full!'); return }
+          popItemBlock(i)
         } }, 'pick').name(`Pick up ${items.get(id)!.name}`)
       })
       folder.add({ drop() {
