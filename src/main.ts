@@ -1580,9 +1580,21 @@ loop.onFrame((_, dt) => {
   behave();
   if (steerAgent.update(dt)) {
     _steerMesh.position.copy(steerAgent.position);
-    // Face the direction of travel
     if (steerAgent.velocity.lengthSq() > 0.01) {
       _steerMesh.lookAt(_steerMesh.position.x + steerAgent.velocity.x, _steerMesh.position.y, _steerMesh.position.z + steerAgent.velocity.z);
+    }
+  }
+  // Flock: update secondary agents in flock mode
+  if (_steerParams.mode === 'flock') {
+    const all = [steerAgent, ..._flockAgents.map(f => f.agent)];
+    for (const { agent: fa, mesh: fm } of _flockAgents) {
+      fa.flock(all);
+      if (fa.update(dt)) {
+        fm.position.copy(fa.position);
+        if (fa.velocity.lengthSq() > 0.01) {
+          fm.lookAt(fm.position.x + fa.velocity.x, fm.position.y, fm.position.z + fa.velocity.z);
+        }
+      }
     }
   }
 });
