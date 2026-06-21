@@ -1539,6 +1539,33 @@ loop.onFrame((_, dt) => {
   if (active.length) _bulletMesh.instanceMatrix.needsUpdate = true;
 });
 
+// Status effects: tick on every frame.
+loop.onFrame((_, dt) => {
+  statusFx.update(dt);
+  _fxState.active = statusFx.all().map(e => `${e.def.name}${e.def.duration != null ? ` ${Math.max(0, e.def.duration - e.elapsed).toFixed(1)}s` : ''}`).join(', ') || '—';
+  _fxState.hp  = playerStats.get('HP');
+  _fxState.def = playerStats.get('DEF');
+  _fxState.atk = playerStats.get('ATK');
+});
+
+// Steering agent: apply behavior + sync mesh when visible.
+loop.onFrame((_, dt) => {
+  if (!_steerMesh.visible) return;
+  _seekTarget.set(_steerParams.seekX, 0.5, _steerParams.seekZ);
+  const behave = steerModes[_steerParams.mode] ?? steerModes.wander;
+  behave();
+  if (steerAgent.update(dt)) {
+    _steerMesh.position.copy(steerAgent.position);
+    // Face the direction of travel
+    if (steerAgent.velocity.lengthSq() > 0.01) {
+      _steerMesh.lookAt(_steerMesh.position.x + steerAgent.velocity.x, _steerMesh.position.y, _steerMesh.position.z + steerAgent.velocity.z);
+    }
+  }
+});
+
+// Map markers pulse: update each frame.
+loop.onFrame((t) => mapLayer.update(t));
+
 // Robot pose — its own time base, reset when the animation changes (onAnim sets
 // animTime = 0). Kept separate from the loop's continuous world time `t`.
 loop.onFrame((t, dt) => {
