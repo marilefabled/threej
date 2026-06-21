@@ -1025,7 +1025,7 @@ deckFolder.add({ play()      {
 } }, 'play').name('Play first card (→ discard)');
 deckFolder.add({ reshuffle() { cardDeck.reshuffle(); toast('Reshuffled discard → draw'); } }, 'reshuffle').name('Reshuffle discard');
 deckFolder.add({ reset()     { cardDeck.reset(); toast('Full deck reset + shuffle'); } }, 'reset').name('Reset full deck');
-deckFolder.add({ loot()      { const drops = _lootTable.roll(3); toast(`Loot: ${drops.join(', ')}`); } }, 'loot').name('Roll loot (3 drops)');
+deckFolder.add({ loot()      { const drops = _dropTable.roll(3); toast(`Loot: ${drops.join(', ')}`); } }, 'loot').name('Roll loot (3 drops)');
 
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
