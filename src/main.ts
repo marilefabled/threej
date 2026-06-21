@@ -493,15 +493,21 @@ const _gameUiEls = (['jail-bar', 'theme-bar', 'ui'] as const)
   .filter(Boolean) as HTMLElement[];
 
 function wrapDemo(def: { enter?(prev: string | null): void; exit?(next: string): void; update?(dt: number, t: number): void }) {
+  let _hiddenFolders: any[] = [];
   return {
     ...def,
     enter(prev: string | null) {
       _gameUiEls.forEach(el => { el.hidden = true; });
+      // Snapshot and hide all current game GUI folders (demo will add its own after)
+      _hiddenFolders = [...gui.folders];
+      _hiddenFolders.forEach(f => { f.hide(); });
       def.enter?.(prev);
     },
     exit(next: string) {
       def.exit?.(next);
-      // Show game UI again only when returning to the actual game scene
+      // Restore all game GUI folders
+      _hiddenFolders.forEach(f => { f.show(); });
+      _hiddenFolders = [];
       if (next === 'game') _gameUiEls.forEach(el => { el.hidden = false; });
     },
   };
