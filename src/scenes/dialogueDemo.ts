@@ -146,6 +146,7 @@ export function createDialogueScene(ctx: DemoCtx) {
   runner.on('end', () => {
     ctx.toast('Conversation ended — click Talk to restart')
     ;(npcRing.material as THREE.MeshBasicMaterial).opacity = 0.45
+    cut('wide')
   })
   runner.on('node', () => {
     ;(npcRing.material as THREE.MeshBasicMaterial).opacity = 0.9
