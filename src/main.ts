@@ -46,6 +46,11 @@ import { createGrid } from './engine/grid.js';
 import { createBehaviorTree, selector, sequence, condition, action, wait, repeat, invert, cooldown } from './engine/behaviorTree.js';
 import { createTurnManager } from './engine/turnManager.js';
 import { createInventory, createItemRegistry } from './engine/inventory.js';
+import { createStatBlock } from './engine/stats.js';
+import { createFogOfWar } from './engine/fogOfWar.js';
+import { createAbilitySet } from './engine/ability.js';
+import { createWaypointFollower } from './engine/waypoint.js';
+import { createQuestLog } from './engine/quest.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
 
 import { buildRobot } from './robot/robot.js';
