@@ -380,6 +380,18 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   Raise `refDistance` (default 1) for room-scale scenes where the default drop-off
   is too aggressive. Demo: physics prop `thud` is now `play3D` (panned from where
   it lands); the listener syncs to the camera each frame.
+- `settings.ts`: `createSettings<T>({ defaults })` loads persisted values from
+  `localStorage` at construction (skipping keys whose stored type no longer matches
+  the default — type coercion guard). `set(name, value)` saves and fires watchers
+  synchronously. `watch(name, fn)` returns an unsubscribe function; internally backed
+  by a `Map<string, Set<fn>>`. `reset(name?)` restores one key or all to defaults.
+  Storage writes are try/catched (incognito / quota). Use `key` to namespace the
+  storage key (default `'threej:settings'`). `applyGraphicsQuality(quality, modules)`
+  is a standalone helper that does NOT depend on `createSettings` — pass it whichever
+  of `{ bloom, renderer, postfx }` your scene has. Wiring them together:
+  ```ts
+  settings.watch('graphicsQuality', q => applyGraphicsQuality(q, { bloom, renderer }))
+  ```
 - `debugPanel.ts` helpers are composable — add only the folders a project needs,
   or call `gui.add(...)` directly for anything bespoke.
 
