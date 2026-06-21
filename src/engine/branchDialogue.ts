@@ -253,9 +253,20 @@ export function createDialogueRunner<C = any>(): DialogueRunner<C> {
     setFlags(flags) { _flags.clear(); for (const f of flags) _flags.add(f) },
     get flags()     { return _flags as ReadonlySet<string> },
 
+    snapshot() { return { flags: [..._flags], picked: [..._picked] } },
+    restore(snap) {
+      _flags.clear();  for (const f of snap.flags)  _flags.add(f)
+      _picked.clear(); for (const p of snap.picked) _picked.add(p)
+    },
+    reset() {
+      _flags.clear(); _picked.clear(); _journal.length = 0
+      _doEnd()
+    },
+
     get active()       { return _active },
     get running()      { return _running },
     get conversation() { return _conv },
+    get journal()      { return _journal as readonly ActiveNode<C>[] },
 
     on(event: any, fn: any) {
       if (!handlers.has(event)) handlers.set(event, new Set())
