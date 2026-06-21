@@ -158,6 +158,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `shake.ts` | `createShake(camera, { maxOffset, maxRoll, traumaDecay })` | `{ addTrauma(amount), update(dt), reset(), trauma, enabled }` |
 | `pool.ts` | `createPool<T>(factory, { size, reset, warn })` | `{ acquire()→T, release(obj), releaseAll(), forEach(fn), active, available, size }` |
 | `raycast.ts` | `createRaycaster(camera, renderer)` | `{ pick(e, objects, opts?)→hit\|null, pickAll, pickNDC, onClick(objects, fn, opts?)→off, onHover(objects, fn, opts?)→off, raycaster }` |
+| `minimap.ts` | `createMinimap(scene, renderer, { size, range, corner, padding, bgColor, border, follow })` | `{ render(), addMarker(obj, {color,label})→removeFn, setFollow(obj), setRange(r), dispose(), cam, enabled }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
