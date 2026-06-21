@@ -138,7 +138,7 @@ export function createDialogueScene(ctx: DemoCtx) {
 
   // ── Environment geometry ─────────────────────────────────────────────────
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0c0d14, roughness: 0.95 })
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e2030, roughness: 0.95 })
 
   // 1. Back wall
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 0.4), wallMat)
