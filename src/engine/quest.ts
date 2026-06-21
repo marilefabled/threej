@@ -150,6 +150,18 @@ export function createQuestLog(): QuestLog {
       }
     },
 
+    canStart(questId) {
+      const q = quests.get(questId)
+      if (!q) return false
+      return (q.def.requires ?? []).every(rId => quests.get(rId)?.complete ?? false)
+    },
+
+    available() {
+      return [...quests.values()].filter(q =>
+        !q.complete && (q.def.requires ?? []).every(rId => quests.get(rId)?.complete ?? false)
+      )
+    },
+
     on(event, fn) {
       if (!handlers.has(event)) handlers.set(event, new Set())
       handlers.get(event)!.add(fn)
