@@ -60,18 +60,26 @@ export interface PlatformerController {
 // ── Implementation ─────────────────────────────────────────────────────────
 
 export function createPlatformerController(opts: PlatformerOpts = {}): PlatformerController {
-  const gravity    = opts.gravity      ?? 25
-  const jumpForce  = opts.jumpForce    ?? 12
-  const maxFall    = opts.maxFallSpeed ?? 40
-  const coyoteMax  = opts.coyoteTime   ?? 0.12
-  const bufferMax  = opts.jumpBuffer   ?? 0.15
-  const cutoff     = opts.cutoffFactor ?? 0.35
+  const gravity      = opts.gravity      ?? 25
+  const jumpForce    = opts.jumpForce    ?? 12
+  const maxFall      = opts.maxFallSpeed ?? 40
+  const coyoteMax    = opts.coyoteTime   ?? 0.12
+  const bufferMax    = opts.jumpBuffer   ?? 0.15
+  const cutoff       = opts.cutoffFactor ?? 0.35
+  const airJumpsMax  = opts.airJumps     ?? 0
+  const dashForce    = opts.dashForce    ?? 15
+  const dashDur      = opts.dashDuration ?? 0.15
+  const dashCD       = opts.dashCooldown ?? 0.8
 
-  const vel      = new THREE.Vector3()
-  let _grounded  = false
-  let _jumping   = false
-  let _coyote    = 0   // time remaining in coyote window
-  let _buffer    = 0   // time remaining in jump-buffer window
+  const vel        = new THREE.Vector3()
+  const _dashDir   = new THREE.Vector3()
+  let _grounded    = false
+  let _jumping     = false
+  let _coyote      = 0   // time remaining in coyote window
+  let _buffer      = 0   // time remaining in jump-buffer window
+  let _airJumps    = 0   // remaining air jumps
+  let _dashTimer   = 0   // seconds remaining in active dash
+  let _dashCooldown = 0  // seconds until next dash is available
 
   const handlers = new Map<PlatformerEvent, Set<() => void>>()
 
