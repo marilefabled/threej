@@ -157,6 +157,11 @@ export function createDialogueScene(ctx: DemoCtx) {
   rightWall.receiveShadow = true; rightWall.castShadow = true
   group.add(rightWall)
 
+  // 3. Ceiling (high enough that camera at y=4 is safely below it)
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.3, 12), wallMat)
+  ceiling.position.set(0, 5.15, -1.5)
+  group.add(ceiling)
+
   // 4. Prison window
   const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0x060810 })
   const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 0.5), windowFrameMat)
