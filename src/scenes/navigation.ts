@@ -56,6 +56,30 @@ export function createNavigationScene(ctx: DemoCtx) {
   walkerMesh.position.set(0, 0.4, 0); walkerMesh.castShadow = true
   group.add(walkerMesh)
 
+  // Exit tile — glowing green marker at EXIT_COL, EXIT_ROW
+  const exitMat = new THREE.MeshStandardMaterial({
+    color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 1.5,
+    transparent: true, opacity: 0.75,
+  })
+  const exitTile = new THREE.Mesh(new THREE.BoxGeometry(CELL * 0.88, 0.07, CELL * 0.88), exitMat)
+  exitTile.position.set(EXIT_COL * CELL, 0.05, EXIT_ROW * CELL)
+  group.add(exitTile)
+
+  // Patrol enemies
+  const enemyMat = new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0xff2200, emissiveIntensity: 0.6 })
+  const enemyGeo = new THREE.SphereGeometry(0.28, 10, 8)
+
+  const enemyMeshA = new THREE.Mesh(enemyGeo, enemyMat); enemyMeshA.castShadow = true; group.add(enemyMeshA)
+  const enemyMeshB = new THREE.Mesh(enemyGeo, enemyMat); enemyMeshB.castShadow = true; group.add(enemyMeshB)
+
+  const wp = (c: number, r: number) => ({ x: c * CELL, y: 0.4, z: r * CELL })
+  const enemyFollowerA = createWaypointFollower(
+    [wp(0,2), wp(3,2), wp(3,6), wp(0,6)], { speed: 2, loop: true }
+  )
+  const enemyFollowerB = createWaypointFollower(
+    [wp(8,2), wp(11,2), wp(11,6), wp(8,6), wp(8,2)], { speed: 2.5, loop: true }
+  )
+
   // Minimap layer
   const markers = createMapMarkerLayer(ctx.minimap)
 
@@ -63,6 +87,8 @@ export function createNavigationScene(ctx: DemoCtx) {
   let follower: ReturnType<typeof createWaypointFollower> | null = null
   const startCell = { col: 0, row: 0 }
   let goalMarker: ReturnType<typeof markers.addAt> | null = null
+  let _exitGoal = false
+  let _won = false
 
   function setGoal(col: number, row: number) {
     const path = grid.findPath(startCell, { col, row }, { diagonal: false })
