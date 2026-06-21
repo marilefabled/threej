@@ -157,11 +157,6 @@ export function createDialogueScene(ctx: DemoCtx) {
   rightWall.receiveShadow = true; rightWall.castShadow = true
   group.add(rightWall)
 
-  // 3. Ceiling strip
-  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 14), wallMat)
-  ceiling.position.set(0, 5, -2)
-  group.add(ceiling)
-
   // 4. Prison window
   const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0x060810 })
   const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 0.5), windowFrameMat)
