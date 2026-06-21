@@ -652,6 +652,40 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   const patrol = createWaypointFollower(corners, { speed: 4, loop: true })
   loop.onFrame((_, dt) => { patrol.update(dt); guard.position.copy(patrol.position) })
   ```
+- `platformer.ts`: kinematic jump controller. The caller owns position and ground detection;
+  the controller owns velocity and timing state. Pattern each frame:
+  1. Check if character touches ground → `isGrounded: boolean`
+  2. `ctrl.update(dt, isGrounded)` — applies gravity, advances timers
+  3. `mesh.position.addScaledVector(ctrl.velocity, dt)` — integrate position
+  4. Clamp `mesh.position.y` to floor if needed; call `ctrl.land()` on first touch.
+
+  **Coyote time**: after walking off a ledge, `jump()` still fires for `coyoteTime` seconds
+  (default 0.12 s). Timer starts the moment ground contact is lost.
+  **Jump buffer**: if `jump()` is pressed `jumpBuffer` seconds before landing (default 0.15 s),
+  the jump fires automatically the instant the character lands.
+  **Variable height**: call `releaseJump()` on button-up to multiply `vel.y` by `cutoffFactor`
+  (default 0.35) for shorter arcs.
+  Horizontal velocity (`vel.x`, `vel.z`) is never touched by the controller — set it via
+  `setVelocityX/Z` or by directly setting `ctrl.velocity.x/z` from your input system.
+
+- `projectile.ts`: pooled projectile logic. `createProjectileSystem(capacity)` pre-allocates
+  `capacity` projectile slots (default 64) — zero allocations on the hot path.
+  `spawn(pos, dir, def)` claims a free slot and launches it; returns null if the pool is full.
+  `update(dt)` ticks age, applies optional gravity, integrates position, and expires TTL-dead
+  projectiles (fires `'expire'`). `check(targets)` does sphere-sphere collision each frame;
+  first hit per projectile fires `'hit'` and despawns the projectile.
+  Rendering is the caller's responsibility — iterate `system.active()` and sync to an
+  `InstancedMesh` or `Points` geometry. `count` gives the active count for `instancedMesh.count`.
+
+- `deck.ts`: a card deck is any `{ id: string }[]`. `shuffle()` Fisher-Yates-randomizes the
+  draw pile. `draw(n)` moves cards from the top of the draw pile to the hand, firing `'empty'`
+  if the pile runs out. `play(id, toDiscard?)` removes a card from the hand (permanently, or to
+  the discard pile). `discard(id)` moves it to discard without removing. `reshuffle()` shuffles
+  the discard pile back into the draw pile; `reset()` collects all three piles and reshuffles.
+  `createLootTable(entries)` builds a weighted-random pool: `roll(n, withReplacement?)` returns
+  n items, defaulting to with-replacement (independent draws). Without-replacement: shuffles a
+  copy and slices the first n entries by weight order.
+
 - `quest.ts`: a quest has an `id`, `title`, and a list of tasks each with a
   `required` count (default 1). `advance(questId, taskId, n?)` increments a task's
   counter and fires `'taskComplete'` when it hits `required`, then `'questComplete'`
