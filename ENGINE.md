@@ -170,6 +170,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `minimap.ts` | `createMinimap(scene, renderer, opts)` | `{ render(), addMarker(obj,opts)→off, setFollow(obj), setRange(r), dispose(), cam, enabled }` |
 | `settings.ts` | `createSettings<T>({ defaults, key?, storage? })` · `applyGraphicsQuality(quality, modules)` | `{ get(k), set(k,v), watch(k,fn)→off, reset(k?), all(), defaults }` |
 | `menu.ts` | `createMenuSystem({ container?, sounds?, onOpen?, onClose? })` | `{ push(def), pop(), close(), replace(def), refresh(), active, current, depth, layer }` |
+| `grid.ts` | `createGrid(scene, { cols, rows, cellSize?, origin?, y?, lineColor?, lineOpacity? })` | `{ worldToCell, cellToWorld, inBounds, setBlocked, getBlocked, setData, getData, neighbors, inRange, distance, lineOfSight, findPath, highlight, clearHighlights, pick, pickNDC, mesh, visible, cols, rows, cellSize, origin, dispose }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
