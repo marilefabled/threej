@@ -164,6 +164,7 @@ export function createInventoryScene(ctx: DemoCtx) {
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       ctx.scene.remove(group)
       folder?.destroy(); folder = null
