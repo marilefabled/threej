@@ -73,6 +73,7 @@ export function createDialogueScene(ctx: DemoCtx) {
     nodes: [
       {
         id: 'open', speaker: 'Warden Hayes',
+        onEnter: () => cut('wide'),
         text: 'I need answers, Unit 07. Three fuel cells are missing from Bay 9.',
         choices: [
           { label: 'I know nothing about that.', next: 'deny',   setFlag: 'denied' },
@@ -82,6 +83,7 @@ export function createDialogueScene(ctx: DemoCtx) {
       },
       {
         id: 'deny', speaker: 'Warden Hayes',
+        onEnter: () => cut('npc'),
         text: (_, f) => f.has('asked-time')
           ? 'You asked about the time — then claim ignorance? That\'s suspicious, Unit.'
           : 'That\'s what they all say. We have camera anomalies during your patrol cycle.',
@@ -92,6 +94,7 @@ export function createDialogueScene(ctx: DemoCtx) {
       },
       {
         id: 'alibi', speaker: 'Warden Hayes',
+        onEnter: () => cut('npc'),
         text: '03:00 hours. Section 7 cameras flickered for eleven minutes. Your route passes Bay 9 at 03:04.',
         choices: [
           { label: 'I was running a diagnostic loop.',  next: 'diagnostic', setFlag: 'gave-alibi' },
@@ -100,11 +103,13 @@ export function createDialogueScene(ctx: DemoCtx) {
       },
       {
         id: 'silent', speaker: 'Warden Hayes',
+        onEnter: () => cut('over'),
         text: 'Silence noted. That\'s a choice. It goes in the log either way.',
         next: 'continue',
       },
       {
         id: 'altered', speaker: 'Warden Hayes',
+        onEnter: () => cut('npc'),
         text: (_, f) => f.has('gave-alibi')
           ? 'An altered cycle AND a diagnostic loop. You\'ve got your story straight, at least.'
           : 'Patrol routes don\'t change without authorisation on file. I checked.',
@@ -112,21 +117,25 @@ export function createDialogueScene(ctx: DemoCtx) {
       },
       {
         id: 'logs', speaker: 'Warden Hayes',
+        onEnter: () => cut('player'),
         text: 'You\'ll see them when I decide you need to. Not before.',
         next: 'continue',
       },
       {
         id: 'diagnostic', speaker: 'Warden Hayes',
+        onEnter: () => cut('npc'),
         text: 'Diagnostic logs can be forged. But I\'ll pull the system records. If they match, we\'re done here.',
         next: 'continue',
       },
       {
         id: 'cloned-tag', speaker: 'Warden Hayes',
+        onEnter: () => cut('npc'),
         text: 'Tag cloning requires facility-level access. Which narrows it down considerably.',
         next: 'continue',
       },
       {
         id: 'continue', speaker: 'Warden Hayes',
+        onEnter: () => cut('wide'),
         text: (_, f) => f.has('claimed-alteration') || f.has('gave-alibi')
           ? 'This conversation isn\'t over. But it\'s a start. Dismissed.'
           : 'This conversation isn\'t over, Unit 07. Stay available.',
