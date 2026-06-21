@@ -1101,6 +1101,8 @@ Loosely ordered; pick by what unblocks the most.
   scales with `dt` and jitters back and forth. And don't let gravity fight
   snap-to-ground every frame: apply gravity only while airborne and pin the feet
   to the floor when grounded. (Fixed in `physics.addCharacter`.)
+- **OrbitControls snaps camera back when target is wrong.** `controls.update()` is called every frame by the `cameraZoom` module. It measures `camera.position - controls.target` and clamps to `maxDistance=20`. If you set a new camera position without also updating `controls.target` to be near it, the computed distance will be huge and the camera gets snapped back. Fix: call `zoom.freeze()` in demo scene `enter()` to stop the orbit loop, then freely position `camera.position` + call `camera.lookAt()`. Call `zoom.unfreeze()` in `exit()` to restore orbit around `BASE_CAM`.
+- **Camera `far=100` clips demo content at large offsets.** Default `createScene()` sets `far=100`. Demo scenes at X=300–2100 were invisible. Raised to `far=500`. The fog (`[22,55]`) is distance-from-camera, so distant *origin* content is still fogged even with a large far plane.
 
 ---
 
