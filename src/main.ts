@@ -921,6 +921,112 @@ questFolder.add({ reset() {
   toast('Quest reset');
 } }, 'reset').name('Reset quest');
 
+// ── Platformer controller GUI ──
+const PLAT_GROUND_Y = 0.25;
+const platMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(0.4, 0.5, 0.4),
+  new THREE.MeshBasicMaterial({ color: 0xffe066 }),
+);
+platMesh.position.set(3, PLAT_GROUND_Y, 0);
+platMesh.visible = false;
+scene.add(platMesh);
+
+const platCtrl = createPlatformerController({ gravity: 25, jumpForce: 12, coyoteTime: 0.12 });
+platCtrl.on('jump', () => toast('↑ Jump!'));
+platCtrl.on('land', () => toast('↓ Land'));
+
+const _platObj = {
+  get Grounded() { return platCtrl.grounded ? 'yes' : 'no' },
+  get VelY()     { return platCtrl.velocity.y.toFixed(2) },
+  get PosY()     { return platMesh.position.y.toFixed(2) },
+};
+const platFolder = gui.addFolder('Platformer');
+platFolder.add(platMesh, 'visible').name('Show character');
+platFolder.add({ jump() { platCtrl.jump(); } }, 'jump').name('Jump');
+platFolder.add({ release() { platCtrl.releaseJump(); } }, 'release').name('Release jump (cut arc)');
+platFolder.add(_platObj, 'Grounded').name('Grounded').listen();
+platFolder.add(_platObj, 'VelY').name('vel.y').listen();
+platFolder.add(_platObj, 'PosY').name('pos.y').listen();
+
+// ── Projectile system GUI ──
+const bulletSystem = createProjectileSystem(64);
+const _bulletGeo  = new THREE.SphereGeometry(0.08, 6, 4);
+const _bulletMat  = new THREE.MeshBasicMaterial({ color: 0xffdd00 });
+const _bulletMesh = new THREE.InstancedMesh(_bulletGeo, _bulletMat, 64);
+_bulletMesh.count = 0;
+scene.add(_bulletMesh);
+
+const _bulletDef = { speed: 18, lifetime: 2.5, radius: 0.15 };
+const _bulletDir = new THREE.Vector3();
+
+bulletSystem.on('hit',    (p, t) => toast(`Bullet hit target at (${t.position.x.toFixed(1)}, ${t.position.z.toFixed(1)})`));
+bulletSystem.on('expire', ()     => { /* silent */ });
+
+const _projObj = { get Active() { return bulletSystem.count; } };
+const projFolder = gui.addFolder('Projectiles');
+projFolder.add(_projObj, 'Active').name('Active bullets').listen();
+projFolder.add({ fire() {
+  _bulletDir.set((Math.random() - 0.5) * 0.4, 0.1, -1).normalize();
+  bulletSystem.spawn({ x: 0, y: 1.5, z: 3 }, _bulletDir, _bulletDef);
+} }, 'fire').name('Fire bullet');
+projFolder.add({ burst() {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    bulletSystem.spawn({ x: 0, y: 1.5, z: 0 }, { x: Math.cos(a), y: 0.2, z: Math.sin(a) }, _bulletDef);
+  }
+} }, 'burst').name('Burst (8 bullets)');
+projFolder.add({ clear() {
+  bulletSystem.active().forEach((p: any) => { p.active = false; });
+} }, 'clear').name('Despawn all');
+
+// ── Deck / loot table GUI ──
+const _deckCards = [
+  { id: 'fireball',    name: 'Fireball',     cost: 3 },
+  { id: 'ice-shard',   name: 'Ice Shard',    cost: 2 },
+  { id: 'lightning',   name: 'Lightning',    cost: 4 },
+  { id: 'shield',      name: 'Shield',       cost: 1 },
+  { id: 'heal',        name: 'Heal',         cost: 2 },
+  { id: 'power-up',    name: 'Power Up',     cost: 1 },
+  { id: 'mirror',      name: 'Mirror',       cost: 3 },
+  { id: 'drain',       name: 'Drain',        cost: 2 },
+  { id: 'rush',        name: 'Rush',         cost: 1 },
+  { id: 'nova',        name: 'Nova',         cost: 5 },
+];
+const cardDeck = createDeck(_deckCards);
+cardDeck.shuffle();
+cardDeck.on('draw',    cs => toast(`Drew: ${cs.map(c => c.name).join(', ')}`));
+cardDeck.on('empty',   () => toast('Deck empty — reshuffle!'));
+cardDeck.on('shuffle', () => { /* silent */ });
+
+const _lootTable = createLootTable([
+  { item: 'Gold',    weight: 60 },
+  { item: 'Potion',  weight: 25 },
+  { item: 'Sword',   weight: 12 },
+  { item: 'Relic',   weight:  3 },
+]);
+
+const _deckObj = {
+  get Draw_Pile() { return cardDeck.drawPile.length; },
+  get Hand()      { return cardDeck.hand.length; },
+  get Discard()   { return cardDeck.discardPile.length; },
+  get Hand_IDs()  { return cardDeck.hand.map(c => c.name).join(', ') || '—'; },
+};
+const deckFolder = gui.addFolder('Deck / Cards');
+deckFolder.add(_deckObj, 'Draw_Pile').name('Draw pile').listen();
+deckFolder.add(_deckObj, 'Hand').name('Hand size').listen();
+deckFolder.add(_deckObj, 'Discard').name('Discard').listen();
+deckFolder.add(_deckObj, 'Hand_IDs').name('Hand').listen();
+deckFolder.add({ draw()      { cardDeck.draw(1); } }, 'draw').name('Draw 1 card');
+deckFolder.add({ play()      {
+  if (cardDeck.hand.length === 0) { toast('Hand empty'); return; }
+  const c = cardDeck.hand[0];
+  cardDeck.play(c.id, true);
+  toast(`Played: ${c.name}`);
+} }, 'play').name('Play first card (→ discard)');
+deckFolder.add({ reshuffle() { cardDeck.reshuffle(); toast('Reshuffled discard → draw'); } }, 'reshuffle').name('Reshuffle discard');
+deckFolder.add({ reset()     { cardDeck.reset(); toast('Full deck reset + shuffle'); } }, 'reset').name('Reset full deck');
+deckFolder.add({ loot()      { const drops = _lootTable.roll(3); toast(`Loot: ${drops.join(', ')}`); } }, 'loot').name('Roll loot (3 drops)');
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
