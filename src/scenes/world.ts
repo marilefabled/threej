@@ -23,25 +23,36 @@ export function createWorldScene(ctx: DemoCtx) {
   // Terrain mesh
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEGS, SEGS)
   geo.rotateX(-Math.PI / 2)
-  const terrainMesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshStandardMaterial({ color: 0x336644, roughness: 0.85, wireframe: false })
-  )
+  const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, wireframe: false })
+  const terrainMesh = new THREE.Mesh(geo, terrainMat)
   terrainMesh.receiveShadow = true; terrainMesh.castShadow = true
   group.add(terrainMesh)
+
+  // Initialise vertex colour buffer once (reused on every applyNoise call)
+  const _col = new THREE.Color()
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(
+    new Float32Array((SEGS + 1) * (SEGS + 1) * 3), 3
+  ))
 
   const params = { seed: 7, octaves: 5, amplitude: 4.5, frequency: 0.2 }
 
   function applyNoise() {
     noise.seed(params.seed)
-    const pos = geo.attributes.position as THREE.BufferAttribute
+    const pos   = geo.attributes.position as THREE.BufferAttribute
+    const color = geo.attributes.color    as THREE.BufferAttribute
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i)
       const h = noise.fbm(x * params.frequency, z * params.frequency, { octaves: params.octaves }) * params.amplitude
       pos.setY(i, h)
-      // Tint lower terrain darker
+      // Height-based palette: water-edge sand → lowland green → rocky slope → snow peaks
+      if      (h < 0.4)  _col.setRGB(0.60, 0.52, 0.33)   // sand / riverbed
+      else if (h < 1.8)  _col.setRGB(0.20, 0.44, 0.16)   // grass
+      else if (h < 3.2)  _col.setRGB(0.36, 0.30, 0.20)   // rocky dirt
+      else               _col.setRGB(0.82, 0.84, 0.88)   // snow
+      color.setXYZ(i, _col.r, _col.g, _col.b)
     }
     pos.needsUpdate = true
+    color.needsUpdate = true
     geo.computeVertexNormals()
     updateTrees()
   }
