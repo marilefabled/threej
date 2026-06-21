@@ -14,7 +14,7 @@ export function createDialogueScene(ctx: DemoCtx) {
   // Floor
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 16),
-    new THREE.MeshStandardMaterial({ color: 0x0d0e18, roughness: 0.95 })
+    new THREE.MeshStandardMaterial({ color: 0x1a1d2e, roughness: 0.95 })
   )
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
   group.add(floor)
@@ -22,13 +22,13 @@ export function createDialogueScene(ctx: DemoCtx) {
   // NPC figure: body + head
   const npcBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.38, 0.38, 1.4, 16),
-    new THREE.MeshStandardMaterial({ color: 0x2a5f8f, emissive: 0x1a3f6f, emissiveIntensity: 0.6, roughness: 0.5, metalness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0x3a7fbf, emissive: 0x2255aa, emissiveIntensity: 1.2, roughness: 0.5, metalness: 0.3 })
   )
   npcBody.position.set(0, 0.7, 0); npcBody.castShadow = true; group.add(npcBody)
 
   const npcHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.3, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0x3a7faf, emissive: 0x1a4f7f, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x4a9fcf, emissive: 0x2266bb, emissiveIntensity: 1.0, roughness: 0.4, metalness: 0.2 })
   )
   npcHead.position.set(0, 1.65, 0); npcHead.castShadow = true; group.add(npcHead)
 
