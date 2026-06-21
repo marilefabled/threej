@@ -93,6 +93,11 @@ export interface ActiveNode<C = any> {
 
 // ── Runner interface ────────────────────────────────────────────────────────
 
+export interface DialogueSnapshot {
+  flags:  string[]
+  picked: string[]
+}
+
 export interface DialogueRunner<C = any> {
   // ── Lifecycle ──────────────────────────────────────────────────────────
   start(conv: DialogueConversation<C>, ctx: C): void
@@ -112,10 +117,20 @@ export interface DialogueRunner<C = any> {
   setFlags(flags: Iterable<string>): void
   readonly flags: ReadonlySet<string>
 
+  // ── Save / restore ─────────────────────────────────────────────────────
+  /** Snapshot flags + once-choices for save-game persistence. */
+  snapshot(): DialogueSnapshot
+  /** Restore a previously captured snapshot without starting a conversation. */
+  restore(snap: DialogueSnapshot): void
+  /** Clear all flags and once-choice history (fresh start). Ends any running conversation. */
+  reset(): void
+
   // ── Read-only state ───────────────────────────────────────────────────
   readonly active:       ActiveNode<C> | null
   readonly running:      boolean
   readonly conversation: DialogueConversation<C> | null
+  /** All nodes visited (in order) since the last reset(). */
+  readonly journal: readonly ActiveNode<C>[]
 
   // ── Events ────────────────────────────────────────────────────────────
   on(event: 'node', fn: (node: ActiveNode<C>) => void): () => void
