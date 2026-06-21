@@ -90,12 +90,13 @@ export interface ProjectileSystem {
 // ── Internal pool entry ────────────────────────────────────────────────────
 
 type _P = {
-  position: THREE.Vector3
-  velocity: THREE.Vector3
-  age:      number
-  active:   boolean
-  def:      ProjectileDef
-  data:     any
+  position:       THREE.Vector3
+  velocity:       THREE.Vector3
+  age:            number
+  active:         boolean
+  def:            ProjectileDef
+  data:           any
+  bouncesLeft:    number
 }
 
 const _tmp = new THREE.Vector3()
