@@ -24,6 +24,21 @@ export interface ProjectileDef {
   lifetime:  number    // seconds before auto-despawn
   gravity?:  number    // downward acceleration (units/s²); 0 = straight; default 0
   radius?:   number    // hitbox radius for check(); default 0.25
+  /**
+   * Homing / tracking. Each frame the velocity is lerped toward the target's position
+   * at `force` rate (0–1 per second; higher = snappier tracking).
+   */
+  tracking?: {
+    target: { position: THREE.Vector3Like }
+    /** Lerp factor per second (e.g. 5 = fast tracking, 1 = gentle curve). */
+    force: number
+  }
+  /**
+   * Number of times the projectile can bounce off a target before despawning.
+   * On hit the velocity reflects off the approximate surface normal (vector to target).
+   * 0 or omitted = no bouncing.
+   */
+  bounce?: number
   onHit?(projectile: Projectile, target: any): void
   onExpire?(projectile: Projectile): void
 }
