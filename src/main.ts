@@ -1384,7 +1384,7 @@ const mapLayer    = createMapMarkerLayer(minimap);
 const _markerHandles: ReturnType<typeof mapLayer.add>[] = [];
 
 // Pre-add an NPC marker at the robot's position
-_markerHandles.push(mapLayer.add('npc', robot.mesh ?? scene, 'Unit-07'));
+_markerHandles.push(mapLayer.add('npc', robot.rig.fig ?? scene, 'Unit-07'));
 // Auto-wire the active quest to the minimap
 const _offQuestMarkers = mapLayer.integrate(questLog);
 
@@ -1401,27 +1401,27 @@ markersFolder.add({ clearAll()   { _markerHandles.forEach(h => h.remove()); _mar
 
 const tweensFolder = gui.addFolder('Tweens');
 tweensFolder.add({ popIn() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   m.scale.setScalar(0);
   popIn(m, 0.4).then(() => toast('popIn ✓'));
 } }, 'popIn').name('Pop in (robot)');
 tweensFolder.add({ popOut() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   popOut(m, 0.3).then(() => { m.scale.setScalar(1); toast('popOut ✓'); });
 } }, 'popOut').name('Pop out → restore');
 tweensFolder.add({ shakeTween() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   shakeTween(m, { duration: 0.5, intensity: 0.2 }).then(() => toast('shake ✓'));
 } }, 'shakeTween').name('Shake (robot)');
 tweensFolder.add({ flyOut() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   const origin = m.position.clone();
   flyOut(m, undefined, 0.45).then(() => {
     flyIn(m, { from: { x: origin.x, y: origin.y + 5, z: origin.z }, duration: 0.5 }).then(() => toast('fly ✓'));
   });
 } }, 'flyOut').name('Fly out → fly in');
 tweensFolder.add({ sequence() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   tweenSeq(
     () => fadeTo(m, 0, 0.3),
     () => shakeTween(m, { duration: 0.3, intensity: 0.15 }),
@@ -1429,7 +1429,7 @@ tweensFolder.add({ sequence() {
   ).then(() => toast('sequence ✓'));
 } }, 'sequence').name('Sequence: fade → shake → fade');
 tweensFolder.add({ timeline() {
-  const m = robot.mesh; if (!m) return;
+  const m = robot.rig.fig; if (!m) return;
   createTimeline()
     .to(m.scale, { x: 1.3, y: 1.3, z: 1.3, duration: 0.2, ease: 'power2.out' })
     .to(m.scale, { x: 1,   y: 1,   z: 1,   duration: 0.4, ease: 'elastic.out(1, 0.5)' })
