@@ -126,10 +126,11 @@ export function createCombatScene(ctx: DemoCtx) {
   const playerLabel = ctx.hud.marker(new THREE.Vector3(OFFSET_X - 3, 2.4 + 0.35, 0), { html: 'Player', offsetY: 0 })
   const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4 + 0.35, 0), { html: 'Enemy',  offsetY: 0 })
 
-  // HP bars
+  // HP bars — hidden until the scene is entered
   const playerBar = ctx.hud.bar({ anchor: 'bottom-left', x: 20, y: 60, width: 180, label: 'Player HP', color: '#4466ff' })
   const enemyBar  = ctx.hud.bar({ anchor: 'bottom-right', x: 20, y: 60, width: 180, label: 'Enemy HP', color: '#ff4433' })
   const turnLabel = ctx.hud.text({ anchor: 'top-center', y: 100, style: 'font:12px monospace;color:#aabbff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
+  playerBar.hide(); enemyBar.hide(); turnLabel.hide()
 
   // Stat blocks
   const playerStats = createStatBlock({ hp: { base: 100, max: 100, regen: 0 }, mp: { base: 50, max: 50, regen: 0 }, atk: { base: 18 }, def: { base: 5 } })
