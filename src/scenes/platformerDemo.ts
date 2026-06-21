@@ -214,7 +214,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       ctx.scene.add(group)
       _active = true
       _lives = 3
-      playerMesh.position.set(OFFSET_X - 8, GROUND_Y + 0.325, 0)
+      playerMesh.position.set(-8, CAP_CY0 + MESH_DY, 0)  // local coords, feet at y=0
       platCtrl.velocity.set(0, 0, 0)
       platCtrl.land()
 
