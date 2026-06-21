@@ -92,6 +92,108 @@ export function createPlatformerScene(ctx: DemoCtx) {
     infoLabel.set(`WASD/Arrows: move | W/Up: jump | Shift: dash | Space: shoot | Jump in air: double-jump`)
   }
 
+  // ── VISUAL ENVIRONMENT ─────────────────────────────────────────────────────
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x121820, roughness: 0.9 })
+
+  // 1. Background wall
+  const bgWall = new THREE.Mesh(new THREE.BoxGeometry(28, 18, 0.4), wallMat)
+  bgWall.position.set(0, 6, -3.5)
+  bgWall.receiveShadow = true
+  group.add(bgWall)
+
+  // 2. Side walls
+  const sideWallGeo = new THREE.BoxGeometry(0.4, 18, 8)
+  const leftWall = new THREE.Mesh(sideWallGeo, wallMat)
+  leftWall.position.set(-13, 6, -1.5)
+  leftWall.receiveShadow = true
+  group.add(leftWall)
+  const rightWall = new THREE.Mesh(sideWallGeo, wallMat)
+  rightWall.position.set(13, 6, -1.5)
+  rightWall.receiveShadow = true
+  group.add(rightWall)
+
+  // 3. Industrial wall details
+  const detailMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, metalness: 0.5, roughness: 0.6 })
+
+  // Horizontal pipe strips at y = 2, 5, 8, 11
+  const pipeHeights = [2, 5, 8, 11]
+  pipeHeights.forEach(py => {
+    const pipe = new THREE.Mesh(new THREE.BoxGeometry(28, 0.25, 0.2), detailMat)
+    pipe.position.set(0, py, -3.3)
+    group.add(pipe)
+  })
+
+  // Vertical I-beams at x = -9, 0, 9
+  const beamXs = [-9, 0, 9]
+  beamXs.forEach(bx => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.3, 18, 0.2), detailMat)
+    beam.position.set(bx, 6, -3.3)  // center at y=6 to span full wall height
+    group.add(beam)
+  })
+
+  // 4. Lava pool
+  const lavaMat = new THREE.MeshStandardMaterial({
+    color: 0xff2200, emissive: 0xff4400, emissiveIntensity: 0.9, roughness: 0.3
+  })
+  const lavaPlane = new THREE.Mesh(new THREE.PlaneGeometry(26, 6), lavaMat)
+  lavaPlane.rotation.x = -Math.PI / 2
+  lavaPlane.position.set(0, -2.2, -1)
+  group.add(lavaPlane)
+
+  const lavaLight = new THREE.PointLight(0xff4400, 3.5, 18, 1.2)
+  lavaLight.position.set(0, -1.0, 0)
+  group.add(lavaLight)
+
+  // Death zone lip
+  const lipMat = new THREE.MeshStandardMaterial({
+    color: 0x331100, emissive: 0x441100, emissiveIntensity: 0.3
+  })
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(26, 0.3, 4), lipMat)
+  lip.position.set(0, -0.6, -1)
+  group.add(lip)
+
+  // 5. Hazard warning stripes at each end of the ground floor
+  const stripeMat = new THREE.MeshStandardMaterial({
+    color: 0x332200, emissive: 0xff8800, emissiveIntensity: 0.15
+  })
+  const stripeGeo = new THREE.BoxGeometry(3.5, 0.02, 4)
+  const stripeLeft = new THREE.Mesh(stripeGeo, stripeMat)
+  stripeLeft.position.set(-10, 0.01, 0)
+  group.add(stripeLeft)
+  const stripeRight = new THREE.Mesh(stripeGeo, stripeMat)
+  stripeRight.position.set(10, 0.01, 0)
+  group.add(stripeRight)
+
+  // 6. Industrial ceiling lights at x = -8, 0, 8
+  const lampHousingMat = new THREE.MeshStandardMaterial({ color: 0x1a1a22 })
+  const lampHousingGeo = new THREE.BoxGeometry(0.4, 0.3, 0.4)
+  const wireGeo = new THREE.BoxGeometry(0.06, 1.5, 0.06)
+  const ceilingLightXs = [-8, 0, 8]
+  ceilingLightXs.forEach(lx => {
+    const housing = new THREE.Mesh(lampHousingGeo, lampHousingMat)
+    housing.position.set(lx, 8.5, -1)
+    group.add(housing)
+
+    const wire = new THREE.Mesh(wireGeo, lampHousingMat)
+    wire.position.set(lx, 9.25, -1)
+    group.add(wire)
+
+    const ceilingLight = new THREE.PointLight(0xaabbff, 1.6, 14, 1.5)
+    ceilingLight.position.set(lx, 8.2, -1)
+    group.add(ceilingLight)
+  })
+
+  // 7. Grate overlay on each platform
+  const grateMat = new THREE.MeshStandardMaterial({ color: 0x2a3a55, metalness: 0.6, roughness: 0.4 })
+  platforms.forEach(p => {
+    const grate = new THREE.Mesh(new THREE.BoxGeometry(p.w - 0.05, 0.05, 2.9), grateMat)
+    grate.position.set(p.x, p.y + 0.18, 0)
+    group.add(grate)
+  })
+
+  // ── END VISUAL ENVIRONMENT ─────────────────────────────────────────────────
+
   return {
     enter() {
       ctx.scene.add(group)
