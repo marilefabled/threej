@@ -93,6 +93,115 @@ export function createNavigationScene(ctx: DemoCtx) {
     const cell = grid.pick(e, ctx.camera, ctx.renderer)
     if (cell) setGoal(cell.col, cell.row)
   }
+
+  // ── Stone Dungeon Environment ─────────────────────────────────────────────
+
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.95, metalness: 0.05 })
+
+  // 1. Room outer walls
+  const gridW = COLS * CELL   // 15.4
+  const gridH = ROWS * CELL   // 15.4
+  const cx = gridW / 2 - CELL / 2  // x-center of walls
+  const cz = gridH / 2 - CELL / 2  // z-center of walls
+
+  // North wall
+  const northWall = new THREE.Mesh(new THREE.BoxGeometry(gridW + 3, 3, 0.5), stoneMat)
+  northWall.position.set(cx, 1.5, -1.0)
+  northWall.castShadow = true
+  northWall.receiveShadow = true
+  group.add(northWall)
+
+  // South wall
+  const southWall = new THREE.Mesh(new THREE.BoxGeometry(gridW + 3, 3, 0.5), stoneMat)
+  southWall.position.set(cx, 1.5, gridH + 0.5)
+  southWall.castShadow = true
+  southWall.receiveShadow = true
+  group.add(southWall)
+
+  // West wall
+  const westWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3, gridH + 3), stoneMat)
+  westWall.position.set(-1.0, 1.5, cz)
+  westWall.castShadow = true
+  westWall.receiveShadow = true
+  group.add(westWall)
+
+  // East wall
+  const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3, gridH + 3), stoneMat)
+  eastWall.position.set(gridW + 0.5, 1.5, cz)
+  eastWall.castShadow = true
+  eastWall.receiveShadow = true
+  group.add(eastWall)
+
+  // 2. Wall crenellations (top of north wall, 6 merlons spaced 2 apart)
+  const merlonMat = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.95, metalness: 0.05 })
+  for (let i = 0; i < 6; i++) {
+    const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.5), merlonMat)
+    const merlonX = cx - 5 + i * 2
+    merlon.position.set(merlonX, 3.35, -1.0)
+    merlon.castShadow = true
+    group.add(merlon)
+  }
+
+  // 3. Corner torches
+  const torchPositions: [number, number, number][] = [
+    [1,          0, 1         ],
+    [gridW - 2,  0, 1         ],
+    [1,          0, gridH - 2 ],
+    [gridW - 2,  0, gridH - 2 ],
+  ]
+
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a2510, roughness: 0.9 })
+  const flameMat = new THREE.MeshStandardMaterial({
+    color: 0xff6600,
+    emissive: new THREE.Color(0xff4400),
+    emissiveIntensity: 1.2,
+  })
+
+  for (const [tx, ty, tz] of torchPositions) {
+    // Pole
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 6), poleMat)
+    pole.position.set(tx, ty + 0.35, tz)
+    pole.castShadow = true
+    group.add(pole)
+
+    // Flame
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 6), flameMat)
+    flame.position.set(tx, ty + 0.85, tz)
+    group.add(flame)
+
+    // Point light
+    const light = new THREE.PointLight(0xff8833, 1.8, 9, 2)
+    light.position.set(tx, ty + 0.9, tz)
+    group.add(light)
+  }
+
+  // 4. Entrance arch (south wall gap)
+  const archCX = gridW / 2  // 7.7
+  const archZ = gridH + 0.55
+
+  // Left pillar
+  const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.5, 0.8), stoneMat)
+  leftPillar.position.set(archCX - 1.5, 1.75, archZ)
+  leftPillar.castShadow = true
+  leftPillar.receiveShadow = true
+  group.add(leftPillar)
+
+  // Right pillar
+  const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.5, 0.8), stoneMat)
+  rightPillar.position.set(archCX + 1.5, 1.75, archZ)
+  rightPillar.castShadow = true
+  rightPillar.receiveShadow = true
+  group.add(rightPillar)
+
+  // Lintel
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.8), stoneMat)
+  lintel.position.set(archCX, 3.5, archZ)
+  lintel.castShadow = true
+  lintel.receiveShadow = true
+  group.add(lintel)
+
+  // ── End dungeon environment ───────────────────────────────────────────────
+
   return {
     enter() {
       ctx.scene.add(group)
