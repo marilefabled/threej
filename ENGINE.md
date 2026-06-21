@@ -109,6 +109,9 @@ src/
     ability.ts          ability / skill set: cooldown tracking, use(), ready events, per-ability ctx
     waypoint.ts         path follower: world-space waypoints, speed, loop/pingPong, reach events
     quest.ts            quest log: multi-task objectives, advance/complete, questComplete events
+    platformer.ts       kinematic jump controller: coyote time, jump buffer, variable height, events
+    projectile.ts       pooled projectile system: spawn/TTL/gravity, sphere hit detection, events
+    deck.ts             card deck (draw/hand/discard/reshuffle) + weighted loot table
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
