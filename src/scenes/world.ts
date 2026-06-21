@@ -165,6 +165,7 @@ export function createWorldScene(ctx: DemoCtx) {
       })
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       _pulseHandle?.stop(); _pulseHandle = null
       _orbitHandle?.stop(); _orbitHandle = null
