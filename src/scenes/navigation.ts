@@ -133,7 +133,7 @@ export function createNavigationScene(ctx: DemoCtx) {
   group.add(eastWall)
 
   // 2. Wall crenellations (top of north wall, 6 merlons spaced 2 apart)
-  const merlonMat = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.95, metalness: 0.05 })
+  const merlonMat = new THREE.MeshStandardMaterial({ color: 0x252535, roughness: 0.95, metalness: 0.05 })
   for (let i = 0; i < 6; i++) {
     const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.5), merlonMat)
     const merlonX = cx - 5 + i * 2
