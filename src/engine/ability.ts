@@ -66,14 +66,19 @@ export interface AbilitySet {
 
 // ── Implementation ─────────────────────────────────────────────────────────
 
-type _Slot = { def: AbilityDef; cd: number }
+type _Slot = { def: AbilityDef; cd: number; charges: number }  // charges = -1 means no charge system
 
 function _asSlot(s: _Slot): AbilitySlot {
   return {
     def: s.def,
-    get cd()    { return s.cd },
-    get ready() { return s.cd <= 0 },
+    get cd()           { return s.cd },
+    get ready()        { return s.cd <= 0 },
+    get chargesLeft()  { return s.charges === -1 ? undefined : s.charges },
   }
+}
+
+function _initCharges(def: AbilityDef): number {
+  return def.charges != null ? def.charges : -1
 }
 
 export function createAbilitySet(): AbilitySet {
@@ -85,14 +90,32 @@ export function createAbilitySet(): AbilitySet {
   }
 
   return {
-    add(def)   { slots.set(def.id, { def, cd: 0 }) },
+    add(def)   { slots.set(def.id, { def, cd: 0, charges: _initCharges(def) }) },
     remove(id) { slots.delete(id) },
 
     use(id, ctx) {
       const s = slots.get(id)
-      if (!s || s.cd > 0) return false
+      if (!s || s.def.passive || s.cd > 0) return false
+      if (s.charges !== -1 && s.charges <= 0) return false
+
+      // Check stat cost (duck-typed: ctx.stats must have get() + modify())
+      if (s.def.cost) {
+        const stats = (ctx as any)?.stats
+        if (stats && typeof stats.get === 'function') {
+          if (stats.get(s.def.cost.statKey) < s.def.cost.amount) return false
+          stats.modify(s.def.cost.statKey, -s.def.cost.amount)
+        }
+      }
+
       if (s.def.use(ctx) === false) return false
-      s.cd = s.def.cooldown ?? 0
+
+      if (s.charges !== -1) {
+        s.charges--
+        if (s.charges <= 0) s.cd = s.def.cooldown ?? 0  // cooldown starts when charges depleted
+      } else {
+        s.cd = s.def.cooldown ?? 0
+      }
+
       fire('use', s, ctx)
       return true
     },
@@ -101,12 +124,17 @@ export function createAbilitySet(): AbilitySet {
       for (const s of slots.values()) {
         if (s.cd <= 0) continue
         s.cd = Math.max(0, s.cd - dt)
-        if (s.cd === 0) fire('ready', s)
+        if (s.cd === 0) {
+          if (s.charges !== -1) s.charges = s.def.charges!   // restore charges on cooldown end
+          fire('ready', s)
+        }
       }
     },
 
-    get(id)  { const s = slots.get(id); return s ? _asSlot(s) : undefined },
-    all()    { return [...slots.values()].map(_asSlot) },
+    get(id)          { const s = slots.get(id); return s ? _asSlot(s) : undefined },
+    all()            { return [...slots.values()].map(_asSlot) },
+    getCharges(id)   { const s = slots.get(id); return s?.charges === -1 ? undefined : s?.charges },
+    resetCharges(id) { const s = slots.get(id); if (s && s.def.charges != null) s.charges = s.def.charges },
 
     on(event, fn) {
       if (!handlers.has(event)) handlers.set(event, new Set())
