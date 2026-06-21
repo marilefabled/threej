@@ -170,7 +170,7 @@ export function createNavigationScene(ctx: DemoCtx) {
     group.add(flame)
 
     // Point light
-    const light = new THREE.PointLight(0xff8833, 1.8, 9, 2)
+    const light = new THREE.PointLight(0xff8833, 3.5, 9, 2)
     light.position.set(tx, ty + 0.9, tz)
     group.add(light)
   }
