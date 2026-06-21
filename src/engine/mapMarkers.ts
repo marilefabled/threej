@@ -8,7 +8,7 @@
 //
 //   loop.onFrame((t) => markers.update(t))  // drives pulse animation
 
-import type { Minimap } from './minimap.js';
+import type { Minimap, MinimapMarkerHandle } from './minimap.js';
 import type { QuestLog, Quest } from './quest.js';
 
 // ── Types ──────────────────────────────────────────────────────────────────
