@@ -127,6 +127,32 @@ export function createCombatScene(ctx: DemoCtx) {
   const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4 + 0.35, 0), { html: 'Enemy',  offsetY: 0 })
   playerLabel.hide(); enemyLabel.hide()
 
+  // Floating damage numbers — 4-slot pool, world-anchored HUD markers
+  const _dmgPool = Array.from({ length: 4 }, () => {
+    const pos = new THREE.Vector3()
+    const m = ctx.hud.marker(pos, {
+      html: '',
+      offsetY: 0,
+      className: 'hud-marker',
+    })
+    m.hide()
+    return { pos, m, free: true, baseY: 0 }
+  })
+
+  const _wp = new THREE.Vector3()
+  function popDamage(mesh: THREE.Mesh, text: string, color: string) {
+    const slot = _dmgPool.find(s => s.free)
+    if (!slot) return
+    mesh.getWorldPosition(_wp)
+    slot.free = false
+    slot.baseY = _wp.y + 1.5
+    slot.pos.copy(_wp).y = slot.baseY
+    slot.m.set(`<span style="color:${color};font-weight:bold;font-size:15px;text-shadow:0 1px 3px #000">${text}</span>`)
+    slot.m.show()
+    ctx.timer.tween(0.9, p => { slot.pos.y = slot.baseY + p * 1.4 },
+      { onComplete: () => { slot.m.hide(); slot.free = true } })
+  }
+
   // HP bars — hidden until the scene is entered
   const playerBar = ctx.hud.bar({ anchor: 'bottom-left', x: 20, y: 60, width: 180, label: 'Player HP', color: '#4466ff' })
   const enemyBar  = ctx.hud.bar({ anchor: 'bottom-right', x: 20, y: 60, width: 180, label: 'Enemy HP', color: '#ff4433' })
