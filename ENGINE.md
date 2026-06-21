@@ -175,6 +175,8 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `menu.ts` | `createMenuSystem({ container?, sounds?, onOpen?, onClose? })` | `{ push(def), pop(), close(), replace(def), refresh(), active, current, depth, layer }` |
 | `grid.ts` | `createGrid(scene, { cols, rows, cellSize?, origin?, y?, lineColor?, lineOpacity? })` | `{ worldToCell, cellToWorld, inBounds, setBlocked, getBlocked, setData, getData, neighbors, inRange, distance, lineOfSight, findPath, highlight, clearHighlights, pick, pickNDC, mesh, visible, cols, rows, cellSize, origin, dispose }` |
 | `behaviorTree.ts` | `createBehaviorTree<T>(root)` · leaves: `action(fn)` `condition(fn)` `wait(s)` · composites: `sequence(...nodes)` `selector(...nodes)` `parallel(nodes[], opts?)` · decorators: `invert` `repeat(n?)` `repeatUntilFail` `cooldown(s)` `timeout(s)` `alwaysSucceed` `log(label)` | `{ tick(ctx, dt): BtStatus, reset(), root }` |
+| `turnManager.ts` | `createTurnManager({ actors, phases?, loop? })` | `{ start, stop, update(dt), advance, skipTurn, skipRound, addActor, removeActor, reorder(fn), on(event, fn)→off, state, active, round, actors, phases }` |
+| `inventory.ts` | `createInventory(capacity?)` · `createItemRegistry()` | inventory: `{ add, remove, move, equip, clear, count, has, find, findTag, getSlotByTag, getSlot, setSlotTag, on, slots, capacity }` · registry: `{ define, get, list }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
