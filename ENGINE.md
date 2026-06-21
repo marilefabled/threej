@@ -706,6 +706,63 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   quests.on('questComplete', q => hud.showBanner(`✓ ${q.def.title}`))
   ```
 
+- `branchDialogue.ts`: data-driven conversation trees separate from the linear Ink
+  dialogue. Each `DialogueConversation` has an `id`, a `start` node id, and a flat
+  `nodes` array. Nodes have `text` (static string or `(ctx, flags) => string`),
+  optional `choices`, and a default `next` id (undefined = end conversation). The
+  **flag store** is a `Set<string>` that persists across conversation restarts on the
+  same runner instance — use it for "player chose X" state across scenes. Key features:
+  - **`once: true`** on a choice: disappears after first selection (keyed by conv+node+index).
+  - **`requireFlag` / `blockFlag`** shorthand: show/hide choices based on flag presence.
+  - **`setFlag`** on nodes *or* choices: adds flags as a side-effect of entering/selecting.
+  - **`condition(ctx, flags)`** on nodes: if false, the node is skipped and `next` is followed.
+  - **`onEnter / onSelect`** callbacks: imperative side-effects (give items, play SFX, etc.).
+  - **`goto(nodeId)`**: jump to any node mid-conversation (e.g. from a custom `onSelect`).
+  - `advance(choiceIndex)`: for auto-nodes (no visible choices) pass no arg; for choice
+    nodes pass the **index into `active.choices`** (not the original array — filtered choices
+    are index-rebased for the UI layer).
+  ```ts
+  const runner = createDialogueRunner()
+  runner.on('node', active => ui.show(active.text, active.choices))
+  runner.on('end',  () => ui.hide())
+  runner.setFlag('met-guard')          // pre-seed flags from save
+  runner.start(wardenConv, {})
+  // user picks choice 1
+  runner.advance(1)
+  ```
+
+- `dialogueBox.ts`: self-contained HTML/CSS overlay for `branchDialogue`. Injects a
+  single `<style>` tag (idempotent) and appends a `.db-overlay` div to `container`
+  (default `document.body`). Handles all wiring to the runner automatically — you only
+  need to call `runner.start()`. Features:
+  - Typewriter text at configurable chars/sec (0 = instant).
+  - Space/Enter: skip typewriter first, then advance auto-node.
+  - 1-9 keys and click: select choice.
+  - Escape: skip typewriter only.
+  - Speaker name displayed in blue. Portrait `<img>` shown when `node.portrait` is set.
+  - CSS custom properties: `--db-width` (max-width, default 680px); extend by overriding
+    `.db-box`, `.db-speaker`, `.db-choice` in your own stylesheet.
+  - `dispose()` removes DOM and unsubscribes runner events.
+
+- `noise.ts`: seeded **Perlin noise** — no runtime dependency, pure JS. Uses Mulberry32
+  PRNG for the permutation shuffle, giving fully deterministic output from the seed.
+  `noise2(x, y)` and `noise3(x, y, z)` return raw Perlin in −1 to 1. `fbm` runs
+  multi-octave composition (default 6 octaves, lacunarity 2, gain 0.5) and remaps to
+  0–1. `heightmap(cols, rows, opts)` fills a `Float32Array` for direct vertex
+  displacement — index as `heightmap[row * cols + col]`.
+  ```ts
+  const n = createNoise(42)
+  // Terrain vertex displacement
+  const hm = n.heightmap(64, 64, { octaves: 5, frequency: 0.03, scaleX: 1/64, scaleZ: 1/64 })
+  const pos = geo.attributes.position
+  for (let i = 0; i < pos.count; i++) pos.setY(i, hm[i] * 20)
+  pos.needsUpdate = true; geo.computeVertexNormals()
+  // Animation jitter
+  loop.onFrame(t => mesh.position.y = 1 + n.fbm(t * 0.4, 0) * 0.3)
+  // Re-seed without new object
+  n.seed(99)
+  ```
+
 ---
 
 ## 5. Reusable patterns (content too)
