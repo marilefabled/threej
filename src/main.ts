@@ -1310,27 +1310,27 @@ const statusFx = createStatusEffectSet();
 const BURN: StatusEffectDef = {
   id: 'burn', name: 'Burn', duration: 5, maxStacks: 3,
   tickInterval: 1,
-  onApply(stats) { stats.buff('DEF', 'burn-def', -2); },
-  onRemove(stats) { stats.clearBuff('DEF', 'burn-def'); },
-  onTick(stats, stacks) { stats.modify('HP', -1 * stacks); },
+  onApply(stats) { stats.buff('def', 'burn-def', -2); },
+  onRemove(stats) { stats.clearBuff('def', 'burn-def'); },
+  onTick(stats, stacks) { stats.modify('hp', -1 * stacks); },
 };
 const SHIELD: StatusEffectDef = {
   id: 'shield', name: 'Shield', duration: 8, maxStacks: 3,
-  onApply(stats, stacks) { stats.buff('DEF', 'shield', 5 * stacks); },
-  onRemove(stats, stacks) { stats.clearBuff('DEF', 'shield'); },
+  onApply(stats, stacks) { stats.buff('def', 'shield', 5 * stacks); },
+  onRemove(stats) { stats.clearBuff('def', 'shield'); },
 };
 const HASTE: StatusEffectDef = {
   id: 'haste', name: 'Haste', duration: 6,
-  onApply(stats) { stats.buff('ATK', 'haste', 4); },
-  onRemove(stats) { stats.clearBuff('ATK', 'haste'); },
+  onApply(stats) { stats.buff('atk', 'haste', 4); },
+  onRemove(stats) { stats.clearBuff('atk', 'haste'); },
 };
 const STUN: StatusEffectDef = {
   id: 'stun', name: 'Stun', duration: 2,
-  onApply(stats) { stats.buff('ATK', 'stun', -999); },
-  onRemove(stats) { stats.clearBuff('ATK', 'stun'); },
+  onApply(stats) { stats.buff('atk', 'stun', -999); },
+  onRemove(stats) { stats.clearBuff('atk', 'stun'); },
 };
 
-const _fxState = { active: '—', hp: playerStats.get('HP'), def: playerStats.get('DEF'), atk: playerStats.get('ATK') };
+const _fxState = { active: '—', hp: playerStats.get('hp'), def: playerStats.get('def'), atk: playerStats.get('atk') };
 statusFx.on('apply',  e => toast(`+ ${e.def.name} (×${e.stacks})`));
 statusFx.on('expire', e => toast(`  ${e.def.name} expired`));
 statusFx.on('stack',  e => toast(`↑ ${e.def.name} ×${e.stacks}`));
