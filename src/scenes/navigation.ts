@@ -22,7 +22,7 @@ export function createNavigationScene(ctx: DemoCtx) {
   // Floor
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(COLS * CELL + 2, ROWS * CELL + 2),
-    new THREE.MeshStandardMaterial({ color: 0x0c0c18, roughness: 0.9 })
+    new THREE.MeshStandardMaterial({ color: 0x14142a, roughness: 0.9 })
   )
   floor.rotation.x = -Math.PI / 2
   floor.position.set((COLS * CELL) / 2 - CELL / 2, -0.01, (ROWS * CELL) / 2 - CELL / 2)
