@@ -291,12 +291,8 @@ export function createPlatformerScene(ctx: DemoCtx) {
         const ny = bt.y + mv.y
         _charBody.setNextKinematicTranslation({ x: nx, y: ny, z: 0 })
 
-        // Sync visual mesh (capsule center → feet position in group-local space)
-        playerMesh.position.set(
-          nx - OFFSET_X,
-          _rapierGrounded ? GROUND_Y + 0.325 : ny - CAP_CY0 + (GROUND_Y + 0.325),
-          0
-        )
+        // Sync visual mesh (capsule center → box center in group-local space)
+        playerMesh.position.set(nx - OFFSET_X, ny + MESH_DY, 0)
 
         // Death / fall-off lava
         if (ny < -0.5) {
