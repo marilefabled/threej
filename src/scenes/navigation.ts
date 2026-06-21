@@ -235,7 +235,11 @@ export function createNavigationScene(ctx: DemoCtx) {
     enter() {
       ctx.scene.add(group)
       _active = true
+      _exitGoal = false; _won = false
       grid.visible = true
+      fog.visible = true
+      fog.update(startCell)   // reveal starting position immediately
+      walkerMesh.position.set(0, 0.4, 0)
       ctx.renderer.domElement.addEventListener('pointerdown', _onDown)
       ctx.renderer.domElement.addEventListener('pointerup', _onUp)
 
