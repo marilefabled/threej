@@ -22,13 +22,13 @@ export function createDialogueScene(ctx: DemoCtx) {
   // NPC figure: body + head
   const npcBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.38, 0.38, 1.4, 16),
-    new THREE.MeshStandardMaterial({ color: 0x2a5f8f, roughness: 0.5, metalness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0x2a5f8f, emissive: 0x1a3f6f, emissiveIntensity: 0.6, roughness: 0.5, metalness: 0.3 })
   )
   npcBody.position.set(0, 0.7, 0); npcBody.castShadow = true; group.add(npcBody)
 
   const npcHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.3, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0x3a7faf, roughness: 0.4, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x3a7faf, emissive: 0x1a4f7f, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.2 })
   )
   npcHead.position.set(0, 1.65, 0); npcHead.castShadow = true; group.add(npcHead)
 
