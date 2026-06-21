@@ -667,6 +667,63 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     _gridPickCleanup.push(grid.highlight(path.slice(1, -1), 0x44aaff, 0.40));
 });
 
+// ── Behavior Tree GUI ──
+// Reactive demo: the robot's animation is driven by a behavior tree.
+// A "Threat" slider (0→1) changes which branch fires in real time, showing how
+// BTs react to changing context without any explicit state machine.
+type _RobotBtCtx = { threat: number; play(name: string): void }
+const _btCtx: _RobotBtCtx = {
+  threat: 0,
+  play(name: string) { curAnim = name; animTime = 0; },
+}
+
+// Tree: selector tries branches top-to-bottom until one stays Running.
+// High threat  → punch → flex (short burst, then re-evaluates)
+// Mid threat   → think → wave
+// Calm         → idle/walk cycle (repeats forever)
+const robotBT = createBehaviorTree<_RobotBtCtx>(
+  selector(
+    // ── High threat ───────────────────────────────────────────────────────
+    sequence(
+      condition(ctx => ctx.threat > 0.7),
+      action(ctx => { ctx.play('punch'); return 'success'; }),
+      wait(0.9),
+      action(ctx => { ctx.play('flex'); return 'success'; }),
+      wait(0.7),
+    ),
+    // ── Medium threat ─────────────────────────────────────────────────────
+    sequence(
+      condition(ctx => ctx.threat > 0.3),
+      action(ctx => { ctx.play('think'); return 'success'; }),
+      wait(1.2),
+      action(ctx => { ctx.play('wave'); return 'success'; }),
+      wait(0.9),
+    ),
+    // ── Calm: idle/walk loop ──────────────────────────────────────────────
+    repeat(
+      sequence(
+        action(ctx => { ctx.play('idle'); return 'success'; }),
+        wait(2.0),
+        action(ctx => { ctx.play('walk'); return 'success'; }),
+        wait(1.5),
+      ),
+    ),
+  ),
+)
+
+const btFolder = gui.addFolder('Behavior Tree');
+const _btState = { active: false, threat: 0 };
+btFolder.add(_btState, 'active').name('Enable (overrides anim buttons)').onChange((v: boolean) => {
+  if (!v) { robotBT.reset(); curAnim = 'idle'; animTime = 0; }
+});
+btFolder.add(_btState, 'threat', 0, 1, 0.01).name('Threat (0=calm → 1=high)');
+
+loop.onFrame((_, dt) => {
+  if (!_btState.active) return;
+  _btCtx.threat = _btState.threat;
+  robotBT.tick(_btCtx, dt);
+});
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
