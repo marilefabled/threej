@@ -689,6 +689,7 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/raycast.ts`** ✓ done — drag-safe `pick/onClick/onHover`.
 - **Dist pipeline** ✓ done — `npm run build` (chunk-split app: Three/Rapier/GSAP/vendor separate); `npm run build:lib` (tree-shakable `dist/engine/*.js`, all deps external). `src/engine/index.ts` barrel for single-import convenience. See §6.
 - **`engine/menu.ts`** ✓ done — stack-based menus: main menu · pause overlay · options; keyboard + mouse; self-contained CSS; `closeable` flag; wired to `settings`.
+- **`engine/grid.ts`** ✓ done — square-cell grid: world↔cell coords, A* pathfinding, line of sight, range queries, highlight overlays, plane picking.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
