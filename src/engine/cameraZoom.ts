@@ -22,15 +22,29 @@ export function createCameraZoom(camera, controls, {
   const from = base.clone();
   const to = base.clone();
   let t = 1; // 1 === idle / finished
+  let _frozen = false; // when true, hand camera control to the caller (demo scenes)
 
   function trigger(target) {
     from.copy(camera.position);
     to.copy(target);
     t = 0;
+    _frozen = false;
     controls.enabled = false;
   }
 
+  /** Stop the zoom/orbit loop so a demo scene can position the camera freely. */
+  function freeze() { _frozen = true }
+
+  /** Resume the orbit loop, snapping controls to the camera's current position. */
+  function unfreeze() {
+    _frozen = false
+    controls.target.set(base.x, base.y - base.y + controls.target.y, base.z)
+    camera.position.copy(base)
+    controls.update()
+  }
+
   function update(dt, applyLookAt = true) {
+    if (_frozen) return;
     if (t >= 1) {
       controls.update();
       return;
