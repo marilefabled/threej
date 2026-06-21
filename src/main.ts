@@ -998,7 +998,7 @@ cardDeck.on('draw',    cs => toast(`Drew: ${cs.map(c => c.name).join(', ')}`));
 cardDeck.on('empty',   () => toast('Deck empty — reshuffle!'));
 cardDeck.on('shuffle', () => { /* silent */ });
 
-const _lootTable = createLootTable([
+const _dropTable = createLootTable([
   { item: 'Gold',    weight: 60 },
   { item: 'Potion',  weight: 25 },
   { item: 'Sword',   weight: 12 },
