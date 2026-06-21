@@ -130,11 +130,7 @@ export function createCombatScene(ctx: DemoCtx) {
   // Floating damage numbers — 4-slot pool, world-anchored HUD markers
   const _dmgPool = Array.from({ length: 4 }, () => {
     const pos = new THREE.Vector3()
-    const m = ctx.hud.marker(pos, {
-      html: '',
-      offsetY: 0,
-      className: 'hud-marker',
-    })
+    const m = ctx.hud.marker(pos, { html: '', offsetY: 0 })
     m.hide()
     return { pos, m, free: true, baseY: 0 }
   })
@@ -146,11 +142,14 @@ export function createCombatScene(ctx: DemoCtx) {
     mesh.getWorldPosition(_wp)
     slot.free = false
     slot.baseY = _wp.y + 1.5
-    slot.pos.copy(_wp).y = slot.baseY
+    slot.pos.set(_wp.x, slot.baseY, _wp.z)
+    slot.m.setTarget(slot.pos)
     slot.m.set(`<span style="color:${color};font-weight:bold;font-size:15px;text-shadow:0 1px 3px #000">${text}</span>`)
     slot.m.show()
-    ctx.timer.tween(0.9, p => { slot.pos.y = slot.baseY + p * 1.4 },
-      { onComplete: () => { slot.m.hide(); slot.free = true } })
+    ctx.timer.tween(0.9, p => {
+      slot.pos.y = slot.baseY + p * 1.4
+      slot.m.setTarget(slot.pos)
+    }, { onComplete: () => { slot.m.hide(); slot.free = true } })
   }
 
   // HP bars — hidden until the scene is entered
