@@ -103,8 +103,8 @@ export function createNavigationScene(ctx: DemoCtx) {
       grid.visible = true
 
       ctx.camera.position.set(OFFSET_X, 18, 5)
-      ctx.controls.target.set(OFFSET_X, 0, 7)
-      ctx.controls.update()
+      ctx.zoom.freeze()
+      ctx.camera.lookAt(OFFSET_X, 0, 7)
 
       markers.add('waypoint', walkerMesh, 'Walker')
 
