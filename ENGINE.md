@@ -773,6 +773,66 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   n.seed(99)
   ```
 
+- `statusEffect.ts`: effects sit on top of a `StatBlock` — they don't own the stats, they
+  call `buff/debuff/clearBuff` on apply/remove and `modify` on tick. This keeps the stat
+  block as the single source of truth. Design rules: `onApply` and `onRemove` MUST be
+  symmetric (same buff id); `maxStacks > 1` allows re-apply to add stacks up to the cap and
+  refreshes duration to full. `tickInterval` batches `onTick` to a fixed rate (useful for
+  whole-number damage). `update(dt)` handles expiry; `clear(stats)` strips all effects and
+  fires onRemove for each. Always call `statusFx.update(dt)` in your game loop.
+  ```ts
+  const POISON: StatusEffectDef = {
+    id: 'poison', name: 'Poison', duration: 10, maxStacks: 5,
+    tickInterval: 1,
+    onApply:  (s, n) => s.buff('def', 'poison-def', -n),
+    onRemove: (s)    => s.clearBuff('def', 'poison-def'),
+    onTick:   (s, n) => s.modify('hp', -n),
+  }
+  fx.apply(POISON, stats, 3)   // 3 stacks = -3 DEF, -3 HP/s
+  fx.apply(POISON, stats, 3)   // stacks to 5 (maxStacks cap), refreshes timer
+  ```
+
+- `steering.ts`: stateless accumulated-force model. Call any behavior functions you want
+  each frame, then call `update(dt)` once — it sums the forces, clamps to `maxForce`,
+  integrates velocity (clamped to `maxSpeed`), and integrates position. Flat-plane mode
+  (default) zeroes Y from all forces so agents stay on the XZ plane. The agent owns its
+  `position` and `velocity`; the caller syncs a mesh to `agent.position` after `update()`.
+  Combine behaviors freely — `wander() + separate(neighbours)` is the classic flocking
+  base. `pursue` and `evade` predict the target's future position by `distance/maxSpeed`
+  seconds, giving much more natural interception than raw `seek/flee`.
+  ```ts
+  const agent = createSteeringAgent({ maxSpeed: 4, maxForce: 8 })
+  agent.position.copy(mesh.position)
+  loop.onFrame((_, dt) => {
+    agent.wander()
+    agent.separate(otherAgents, 2.5)
+    if (agent.update(dt)) mesh.position.copy(agent.position)
+  })
+  ```
+
+- `mapMarkers.ts`: a thin category layer over the minimap's `addMarker`. Categories
+  (`quest`, `npc`, `enemy`, `waypoint`, `item`, `custom`) carry default colors and pulse
+  flags. `addAt(cat, x, z, label)` creates a static dummy Object3D for fixed-world-position
+  markers. `integrate(questLog)` auto-marks active quests and removes completed ones.
+  `update(t)` drives pulse animation (alpha modulation stored on the tracked entry). Call
+  `handle.remove()` to clean up individual markers; `removeAll()` to clear the layer.
+
+- `tweens.ts`: all functions return `Promise<void>` and are await-able. Use `runSequence`
+  for step-by-step (each step waits for the previous) and `runParallel` for concurrent
+  fire-and-wait. `createTimeline()` wraps a paused GSAP timeline with a chainable builder
+  API — call `.play()` to start, `.promise()` to await completion. The `shake()` tween
+  builds a micro-timeline of random position offsets decaying in amplitude and resets
+  position on completion. All Object3D tweens operate on `obj.position` or `obj.scale` —
+  for material opacity, use `fadeIn/fadeOut` which collect all materials recursively and
+  set `transparent: true` automatically.
+
+- `portraitStore.ts`: the `autoCanvas(id, color, initials)` method draws a colored circle
+  with initials using Canvas2D and returns a data URI — no image assets needed in
+  development. Pass the store to `createDialogueBox({ portraits })` and the box will
+  resolve any speaker name it encounters, falling back gracefully to no portrait if the
+  speaker isn't registered. Swap a canvas avatar for a real asset at any time with
+  `portraits.register(id, '/path/to/real.jpg')`.
+
 ---
 
 ## 5. Reusable patterns (content too)
