@@ -1199,7 +1199,7 @@ window.addEventListener('resize', () => {
 });
 
 // Devtools handles
-window.threej = { THREE, scene, camera, robot, jail, bloom, postfx, minimap, settings, menus, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, grid, robotBT, turns, playerBag, items, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine, createBehaviorTree, createTurnManager, createInventory, createItemRegistry, playerStats, fog, playerAbilities, patrol, questLog, demoQuest, createStatBlock, createFogOfWar, createAbilitySet, createWaypointFollower, createQuestLog };
+window.threej = { THREE, scene, camera, robot, jail, bloom, postfx, minimap, settings, menus, loop, assets, physics, audio, ecs, dialogue, director, playIntro, npcTrigger, vfx, levelLoader, loadLevel, hud, saves, scenes, events, timer, shake, orbPool, raycast, grid, robotBT, turns, playerBag, items, getCurAnim: () => curAnim, spawnProp, GHOST_FORMS, createStateMachine, createBehaviorTree, createTurnManager, createInventory, createItemRegistry, playerStats, fog, playerAbilities, patrol, questLog, demoQuest, platCtrl, platMesh, bulletSystem, cardDeck, createStatBlock, createFogOfWar, createAbilitySet, createWaypointFollower, createQuestLog, createPlatformerController, createProjectileSystem, createDeck, createLootTable };
 
 // ── Vendor robot gallery: browse an extracted Unity pack (git-ignored) via
 // public/vendor/manifest.json (see tools/build-vendor-manifest.mjs). The packs
