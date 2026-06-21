@@ -69,6 +69,11 @@ env.floor.visible = false;
 env.gridFine.visible = false;
 env.gridCoarse.visible = false;
 
+// Tactical grid — 12×12 cells, 1 unit each, centered at world origin on y=0.01.
+// Hidden by default; GUI toggle or window.threej.grid exposes it at runtime.
+const grid = createGrid(scene, { cols: 12, rows: 12, cellSize: 1, y: 0.01 });
+grid.visible = false;
+
 const robot = buildRobot(scene);
 
 // Jail mood light — color set by Mood, intensity by Period. Kept fairly close
