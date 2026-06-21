@@ -103,8 +103,8 @@ export function createWorldScene(ctx: DemoCtx) {
       _active = true
 
       ctx.camera.position.set(OFFSET_X, 14, 14)
-      ctx.controls.target.set(OFFSET_X, 2, 0)
-      ctx.controls.update()
+      ctx.zoom.freeze()
+      ctx.camera.lookAt(OFFSET_X, 2, 0)
 
       // Add some markers
       markers.addAt('waypoint', OFFSET_X + 3,  3, 'Peak A')
