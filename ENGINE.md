@@ -182,6 +182,11 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `behaviorTree.ts` | `createBehaviorTree<T>(root)` · leaves: `action(fn)` `condition(fn)` `wait(s)` · composites: `sequence(...nodes)` `selector(...nodes)` `parallel(nodes[], opts?)` · decorators: `invert` `repeat(n?)` `repeatUntilFail` `cooldown(s)` `timeout(s)` `alwaysSucceed` `log(label)` | `{ tick(ctx, dt): BtStatus, reset(), root }` |
 | `turnManager.ts` | `createTurnManager({ actors, phases?, loop? })` | `{ start, stop, update(dt), advance, skipTurn, skipRound, addActor, removeActor, reorder(fn), on(event, fn)→off, state, active, round, actors, phases }` |
 | `inventory.ts` | `createInventory(capacity?)` · `createItemRegistry()` | inventory: `{ add, remove, move, equip, clear, count, has, find, findTag, getSlotByTag, getSlot, setSlotTag, on, slots, capacity }` · registry: `{ define, get, list }` |
+| `stats.ts` | `createStatBlock<K>(defs: Record<K, StatDef>)` | `{ get, getBase, getMax, pct, set, modify, restore, buff, debuff, clearBuff, clearAllBuffs, update(dt), snapshot, on(event, key, fn) }` |
+| `fogOfWar.ts` | `createFogOfWar(scene, grid, opts?)` | `{ update(viewer, range?), revealAll, hideAll, isVisible, isExplored, visible, dispose }` |
+| `ability.ts` | `createAbilitySet()` | `{ add(def), remove(id), use(id, ctx?)→bool, update(dt), get(id), all(), on(event, fn) }` |
+| `waypoint.ts` | `createWaypointFollower(points, opts?)` | `{ update(dt)→bool, setSpeed, goto(i), add, remove, pause, resume, reverse, on(event, fn), position, index, progress, paused, done, points }` |
+| `quest.ts` | `createQuestLog()` | `{ add(def)→Quest, remove, get, all, active, completed, advance(qId, taskId, n?), complete(qId, taskId?), on(event, fn) }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
