@@ -96,7 +96,7 @@ export function createWorldScene(ctx: DemoCtx) {
   waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.y = _waterLevel; group.add(waterMesh)
 
   // --- ENVIRONMENT: Distant mountain backdrop ---
-  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x0d1118, roughness: 1.0 })
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 1.0 })
   const mountainA = new THREE.Mesh(new THREE.ConeGeometry(12, 22, 5), mountainMat)
   mountainA.position.set(-18, 5, -26); mountainA.rotation.y = 0.3
   group.add(mountainA)
