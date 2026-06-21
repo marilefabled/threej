@@ -78,8 +78,9 @@ export interface SteeringAgent {
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-const _tmp  = new THREE.Vector3()
-const _tmp2 = new THREE.Vector3()
+const _tmp     = new THREE.Vector3()
+const _tmp2    = new THREE.Vector3()
+const _flockAcc = new THREE.Vector3()  // reusable accumulator for flock()
 
 function clampLen(v: THREE.Vector3, max: number): THREE.Vector3 {
   const len = v.length()
