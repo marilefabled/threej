@@ -1546,14 +1546,21 @@ const mainMenu: MenuDef = {
   ],
 };
 
-scenes.register('title', {
+// Wire demo menu card clicks once (before scene registration so they're ready immediately)
+titleScreen.querySelectorAll<HTMLButtonElement>('.dm-card').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const name = btn.dataset.scene;
+    if (name) scenes.go(name);
+  });
+});
+
+scenes.register('menu', {
   enter() {
     titleScreen.hidden = false;
     prevControlsEnabled = controls.enabled;
     controls.enabled = false;
-    menus.push(mainMenu);
   },
-  exit() { menus.close(); titleScreen.hidden = true; controls.enabled = prevControlsEnabled; },
+  exit() { titleScreen.hidden = true; controls.enabled = prevControlsEnabled; },
 });
 
 // ── Render loop ──
