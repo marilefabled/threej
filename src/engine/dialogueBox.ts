@@ -214,9 +214,10 @@ export function createDialogueBox(
       speakerEl.textContent = ''
       speakerEl.className   = 'db-speaker'
     }
-    // Portrait
-    if (node.portrait) {
-      portraitEl.src       = node.portrait
+    // Portrait — explicit node.portrait wins; fall back to portrait store by speaker name
+    const portraitSrc = node.portrait ?? (node.speaker ? portraits?.get(node.speaker) : undefined)
+    if (portraitSrc) {
+      portraitEl.src       = portraitSrc
       portraitEl.className = 'db-portrait db-has-portrait'
     } else {
       portraitEl.src       = ''
