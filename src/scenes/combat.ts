@@ -1,0 +1,164 @@
+import * as THREE from 'three'
+import {
+  createStatBlock, createStatusEffectSet, createAbilitySet, createTurnManager,
+} from '../engine/index.js'
+import type { StatusEffectDef } from '../engine/index.js'
+import type { DemoCtx } from './types.js'
+
+const OFFSET_X = 600
+
+export function createCombatScene(ctx: DemoCtx) {
+  const group = new THREE.Group()
+  group.position.set(OFFSET_X, 0, 0)
+  let folder: any = null
+  let frameOff: (() => void) | null = null
+  let _active = false
+
+  // Floor
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.MeshStandardMaterial({ color: 0x140a0a, roughness: 0.9 })
+  )
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
+  group.add(floor)
+
+  // Player (blue cylinder)
+  const playerMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.5, 1.8, 16),
+    new THREE.MeshStandardMaterial({ color: 0x3366ff, roughness: 0.4, metalness: 0.3 })
+  )
+  playerMesh.position.set(-3, 0.9, 0); playerMesh.castShadow = true
+  group.add(playerMesh)
+
+  // Enemy (red cylinder)
+  const enemyMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.5, 1.8, 16),
+    new THREE.MeshStandardMaterial({ color: 0xff3333, roughness: 0.4, metalness: 0.3 })
+  )
+  enemyMesh.position.set(3, 0.9, 0); enemyMesh.castShadow = true
+  group.add(enemyMesh)
+
+  // Labels (floating text via HUD markers)
+  const playerLabel = ctx.hud.marker(new THREE.Vector3(OFFSET_X - 3, 2.4, 0), { html: 'Player', offsetY: 0 })
+  const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4, 0), { html: 'Enemy',  offsetY: 0 })
+
+  // HP bars
+  const playerBar = ctx.hud.bar({ anchor: 'bottom-left', x: 20, y: 60, width: 180, label: 'Player HP', color: '#4466ff' })
+  const enemyBar  = ctx.hud.bar({ anchor: 'bottom-right', x: 20, y: 60, width: 180, label: 'Enemy HP', color: '#ff4433' })
+  const turnLabel = ctx.hud.text({ anchor: 'top-center', y: 100, style: 'font:12px monospace;color:#aabbff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
+
+  // Stat blocks
+  const playerStats = createStatBlock({ hp: { base: 100, max: 100, regen: 0 }, mp: { base: 50, max: 50, regen: 0 }, atk: { base: 18 }, def: { base: 5 } })
+  const enemyStats  = createStatBlock({ hp: { base: 80,  max: 80,  regen: 0 }, mp: { base: 20, max: 20, regen: 0 }, atk: { base: 12 }, def: { base: 3 } })
+
+  // Status effects
+  const fx = createStatusEffectSet()
+  const BURN: StatusEffectDef  = { id: 'burn',   name: 'Burn',   duration: 5, maxStacks: 3, tickInterval: 1, onApply(s) { s.debuff('def', 'burn', 2) }, onRemove(s) { s.clearBuff('def', 'burn') }, onTick(s, k) { s.modify('hp', -2 * k) } }
+  const SHIELD: StatusEffectDef = { id: 'shield', name: 'Shield', duration: 8, onApply(s) { s.buff('def', 'shield', 8) }, onRemove(s) { s.clearBuff('def', 'shield') } }
+  const HASTE: StatusEffectDef  = { id: 'haste',  name: 'Haste',  duration: 6, onApply(s) { s.buff('atk', 'haste', 6) }, onRemove(s) { s.clearBuff('atk', 'haste') } }
+  const STUN: StatusEffectDef   = { id: 'stun',   name: 'Stun',   duration: 2, onApply(s) { s.debuff('atk', 'stun', 999) }, onRemove(s) { s.clearBuff('atk', 'stun') } }
+
+  fx.on('apply',  e => ctx.toast(`+ ${e.def.name}`))
+  fx.on('expire', e => ctx.toast(`${e.def.name} expired`))
+
+  // Abilities
+  const abilities = createAbilitySet()
+  abilities.add({ id: 'strike', name: 'Strike', cooldown: 1.5, use() { const dmg = Math.max(1, playerStats.get('atk') - enemyStats.get('def')); enemyStats.modify('hp', -dmg); ctx.toast(`⚔ Strike −${dmg} HP`); updateBars() } })
+  abilities.add({ id: 'heal',   name: 'Heal',   cooldown: 8,   use() { playerStats.modify('hp', 35); ctx.toast('💚 Heal +35 HP'); updateBars() } })
+  abilities.add({ id: 'blast',  name: 'Blast',  cooldown: 4,   charges: 3, use() { enemyStats.modify('hp', -28); ctx.toast('💥 Blast −28 HP'); updateBars() } })
+
+  // Turn manager
+  const turns = createTurnManager({
+    actors: [{ id: 'player', team: 'heroes' }, { id: 'enemy', team: 'foes' }],
+    phases: ['action', 'end'],
+  })
+  turns.on('turnStart', s => {
+    turnLabel.show()
+    turnLabel.set(`${s.actor.id.toUpperCase()} — ${s.phase}`)
+    if (s.actor.id === 'enemy') ctx.timer.after(0.8, () => { enemyTurn(); turns.advance() })
+  })
+  turns.on('phaseChange', s => {
+    turnLabel.set(`${s.actor.id.toUpperCase()} — ${s.phase}`)
+    if (s.actor.id === 'enemy') ctx.timer.after(0.8, () => turns.advance())
+  })
+
+  function enemyTurn() {
+    const dmg = Math.max(1, enemyStats.get('atk') - playerStats.get('def'))
+    playerStats.modify('hp', -dmg)
+    ctx.toast(`Enemy attacks −${dmg} HP`)
+    updateBars()
+  }
+
+  function updateBars() {
+    playerBar.set(playerStats.get('hp') / playerStats.getMax('hp'))
+    enemyBar.set(enemyStats.get('hp') / enemyStats.getMax('hp'))
+  }
+
+  // Flash mesh on damage
+  playerStats.on('depleted', 'hp', () => { ctx.toast('☠ Player KO!'); playerMesh.visible = false })
+  enemyStats.on('depleted', 'hp', () => { ctx.toast('🏆 Enemy KO!'); enemyMesh.visible = false })
+
+  function _aura(mesh: THREE.Mesh, colorHex: number) {
+    const mat = mesh.material as THREE.MeshStandardMaterial
+    const orig = mat.emissiveIntensity
+    mat.emissive.setHex(colorHex); mat.emissiveIntensity = 1
+    ctx.timer.after(0.25, () => { mat.emissive.setHex(0x000000); mat.emissiveIntensity = orig })
+  }
+
+  return {
+    enter() {
+      ctx.scene.add(group)
+      _active = true
+
+      // Reset state
+      playerStats.restore('hp'); playerStats.restore('mp')
+      enemyStats.restore('hp'); enemyStats.restore('mp')
+      playerMesh.visible = true; enemyMesh.visible = true
+      playerLabel.show(); enemyLabel.show()
+      playerBar.show(); enemyBar.show()
+      updateBars()
+
+      ctx.camera.position.set(OFFSET_X, 6, 12)
+      ctx.controls.target.set(OFFSET_X, 1, 0)
+      ctx.controls.update()
+
+      folder = ctx.gui.addFolder('Combat Demo')
+      folder.add({ strike() { abilities.use('strike') } }, 'strike').name('Strike (1.5s cd)')
+      folder.add({ heal()   { abilities.use('heal')   } }, 'heal').name('Heal (8s cd)')
+      folder.add({ blast()  { abilities.use('blast')  } }, 'blast').name('Blast ×3 charges (4s cd)')
+      folder.add({ burn()   { fx.apply(BURN,   playerStats); _aura(playerMesh, 0xff3300) } }, 'burn').name('Apply Burn to player')
+      folder.add({ shield() { fx.apply(SHIELD, playerStats); _aura(playerMesh, 0x3388ff) } }, 'shield').name('Apply Shield to player')
+      folder.add({ haste()  { fx.apply(HASTE,  playerStats); _aura(playerMesh, 0xffff00) } }, 'haste').name('Apply Haste to player')
+      folder.add({ stun()   { fx.apply(STUN,   enemyStats);  _aura(enemyMesh,  0x8844ff) } }, 'stun').name('Stun enemy')
+      folder.add({ startTurns() { turns.start(); ctx.toast('Combat started!') } }, 'startTurns').name('Start turn combat')
+      folder.add({ advance() { turns.advance() } }, 'advance').name('Player: End turn')
+      folder.add({ reset() {
+        turns.stop(); turnLabel.hide()
+        playerStats.restore('hp'); playerStats.restore('mp')
+        enemyStats.restore('hp'); enemyStats.restore('mp')
+        fx.clear(playerStats); fx.clear(enemyStats)
+        playerMesh.visible = true; enemyMesh.visible = true
+        updateBars(); ctx.toast('Combat reset')
+      } }, 'reset').name('Reset')
+      folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
+
+      frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
+        if (!_active) return
+        abilities.update(dt)
+        fx.update(dt, playerStats)
+        const active = fx.all().map(e => e.def.name).join(', ') || '—'
+        playerLabel.update?.(new THREE.Vector3(OFFSET_X - 3, 2.4, 0))
+        enemyLabel.update?.(new THREE.Vector3(OFFSET_X + 3, 2.4, 0))
+      })
+    },
+    exit() {
+      _active = false
+      turns.stop()
+      playerLabel.hide(); enemyLabel.hide()
+      playerBar.hide(); enemyBar.hide(); turnLabel.hide()
+      ctx.scene.remove(group)
+      folder?.destroy(); folder = null
+      frameOff?.(); frameOff = null
+    },
+  }
+}
