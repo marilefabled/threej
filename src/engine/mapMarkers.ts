@@ -63,17 +63,12 @@ export interface MapMarkerLayer {
 // ── Implementation ─────────────────────────────────────────────────────────
 
 export function createMapMarkerLayer(minimap: Minimap): MapMarkerLayer {
-  // Each tracked marker: the underlying remove fn + mutable style state
   interface _Tracked {
-    off:      () => void        // minimap removeMarker fn
-    category: MarkerCategory
-    pulsing:  boolean
-    color:    string
-    label:    string
-    // For pulsing we re-add with a modulated color; re-add every N frames.
-    // Minimap's addMarker takes an object ref, so color is live on the entry.
-    // We expose a `_entry` object whose color field is mutated each update.
-    _obj:  { position: { x: number; y: number; z: number } }
+    handle:     MinimapMarkerHandle
+    category:   MarkerCategory
+    pulsing:    boolean
+    color:      string
+    label:      string
     _colorBase: string
   }
 
