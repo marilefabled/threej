@@ -42,7 +42,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
   // Enemy (red cube, patrols)
   const enemyMesh = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.65, 0.55),
-    new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0xff3333, emissiveIntensity: 0.15, roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0xff3333, emissiveIntensity: 0.35, roughness: 0.4 })
   )
   enemyMesh.position.set(6, GROUND_Y + 0.325, 0); enemyMesh.castShadow = true; group.add(enemyMesh)
   let enemyDir = -1
