@@ -166,8 +166,16 @@ export function createProjectileSystem(capacity = 64): ProjectileSystem {
         for (const t of targets) {
           _tmp.copy(p.position).sub(t.position)
           if (_tmp.lengthSq() < (pRadius + t.radius) ** 2) {
-            p.active = false; _count--
             fire('hit', p, t); p.def.onHit?.(p as Projectile, t)
+            if (p.bouncesLeft > 0) {
+              // Reflect velocity off approximate surface normal (away from target center)
+              _tmp.copy(p.position).sub(t.position).normalize()
+              const dot = p.velocity.dot(_tmp)
+              p.velocity.addScaledVector(_tmp, -2 * dot)
+              p.bouncesLeft--
+            } else {
+              p.active = false; _count--
+            }
             break
           }
         }
