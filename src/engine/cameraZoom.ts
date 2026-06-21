@@ -35,11 +35,11 @@ export function createCameraZoom(camera, controls, {
   /** Stop the zoom/orbit loop so a demo scene can position the camera freely. */
   function freeze() { _frozen = true }
 
-  /** Resume the orbit loop, snapping controls to the camera's current position. */
+  /** Resume the orbit loop, restoring the camera to its home position. */
   function unfreeze() {
     _frozen = false
-    controls.target.set(base.x, base.y - base.y + controls.target.y, base.z)
     camera.position.copy(base)
+    controls.target.copy(lookAt)
     controls.update()
   }
 
