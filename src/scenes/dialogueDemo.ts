@@ -141,8 +141,8 @@ export function createDialogueScene(ctx: DemoCtx) {
       ctx.scene.add(group)
       _active = true
 
-      ctx.camera.position.set(OFFSET_X, 4, 908)
-      ctx.controls.target.set(OFFSET_X, 1, 902)
+      ctx.camera.position.set(OFFSET_X, 4, 8)
+      ctx.controls.target.set(OFFSET_X, 1, 2)
       ctx.controls.update()
 
       folder = ctx.gui.addFolder('Dialogue Demo')
