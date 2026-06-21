@@ -93,14 +93,13 @@ export function createNavigationScene(ctx: DemoCtx) {
     const cell = grid.pick(e, ctx.camera, ctx.renderer)
     if (cell) setGoal(cell.col, cell.row)
   }
-  ctx.renderer.domElement.addEventListener('pointerdown', _onDown)
-  ctx.renderer.domElement.addEventListener('pointerup', _onUp)
-
   return {
     enter() {
       ctx.scene.add(group)
       _active = true
       grid.visible = true
+      ctx.renderer.domElement.addEventListener('pointerdown', _onDown)
+      ctx.renderer.domElement.addEventListener('pointerup', _onUp)
 
       ctx.camera.position.set(OFFSET_X, 18, 5)
       ctx.zoom.freeze()
