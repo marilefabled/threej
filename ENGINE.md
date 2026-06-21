@@ -190,6 +190,9 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `ability.ts` | `createAbilitySet()` | `{ add(def), remove(id), use(id, ctx?)→bool, update(dt), get(id), all(), on(event, fn) }` |
 | `waypoint.ts` | `createWaypointFollower(points, opts?)` | `{ update(dt)→bool, setSpeed, goto(i), add, remove, pause, resume, reverse, on(event, fn), position, index, progress, paused, done, points }` |
 | `quest.ts` | `createQuestLog()` | `{ add(def)→Quest, remove, get, all, active, completed, advance(qId, taskId, n?), complete(qId, taskId?), on(event, fn) }` |
+| `platformer.ts` | `createPlatformerController(opts?)` | `{ update(dt, isGrounded), jump(), releaseJump(), setVelocityX/Z, land(), velocity, grounded, jumping, on(event, fn) }` |
+| `projectile.ts` | `createProjectileSystem(capacity?)` | `{ spawn(pos, dir, def, data?)→Projectile\|null, update(dt), check(targets), active(), count, capacity, on(event, fn) }` |
+| `deck.ts` | `createDeck<T>(cards)` · `createLootTable<T>(entries)` | deck: `{ shuffle, draw(n), play(id, toDiscard?), discard(id), reshuffle, reset, drawPile, hand, discardPile, isEmpty, on }` · loot: `{ roll(n?, withReplacement?), add, remove, totalWeight }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
