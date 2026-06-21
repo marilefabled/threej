@@ -328,6 +328,43 @@ export function createGrid(scene: THREE.Scene, opts: GridOpts): Grid {
     return null
   }
 
+  // ── Flow field (Dijkstra) ───────────────────────────────────────────────
+
+  function flowField(targetCol: number, targetRow: number, { diagonal = false } = {}): Map<string, Cell> {
+    const result = new Map<string, Cell>()
+    if (!inBounds(targetCol, targetRow)) return result
+
+    const key  = (c: Cell) => c.row * cols + c.col
+    const dist = new Map<number, number>()
+    const open = new _Heap<Cell>(c => dist.get(key(c)) ?? Infinity)
+
+    const tk = key({ col: targetCol, row: targetRow })
+    dist.set(tk, 0)
+    open.push({ col: targetCol, row: targetRow })
+
+    while (open.size > 0) {
+      const cur = open.pop()!
+      const ck  = key(cur)
+      const cg  = dist.get(ck)!
+
+      for (const nb of neighbors(cur.col, cur.row, diagonal)) {
+        const nk = key(nb)
+        if (_blocked[nk]) continue
+        const stepCost = ((diagonal && nb.col !== cur.col && nb.row !== cur.row) ? 1.414 : 1)
+                       * (_weights[nk] ?? 1)
+        const ng = cg + stepCost
+        if (ng < (dist.get(nk) ?? Infinity)) {
+          dist.set(nk, ng)
+          open.push(nb)
+          // From nb, the cheapest next step is cur (lower cost = closer to target)
+          result.set(`${nb.col}:${nb.row}`, cur)
+        }
+      }
+    }
+
+    return result
+  }
+
   // ── Highlights ──────────────────────────────────────────────────────────
 
   function highlight(cells: Cell[], color = 0x4488ff, alpha = 0.35): () => void {
