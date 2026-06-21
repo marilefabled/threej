@@ -110,7 +110,7 @@ export function createWorldScene(ctx: DemoCtx) {
   group.add(mountainC)
 
   // --- ENVIRONMENT: Stone monoliths ---
-  const monolithMat = new THREE.MeshStandardMaterial({ color: 0x1e1e28, roughness: 0.95 })
+  const monolithMat = new THREE.MeshStandardMaterial({ color: 0x2a2a38, roughness: 0.95 })
 
   const monolith1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.5, 0.55), monolithMat)
   monolith1.position.set(-8, 1.75, -5); monolith1.rotation.y = 0.2
