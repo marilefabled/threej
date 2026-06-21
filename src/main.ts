@@ -487,6 +487,26 @@ const titleScreen = document.getElementById('demo-menu') as HTMLElement;
 const scenes = createSceneManager({ transition: { duration: 0.4, color: '#07070f' } });
 let prevControlsEnabled = true;
 
+// UI elements that belong to the game scene — hidden while in demos or the menu.
+const _gameUiEls = (['jail-bar', 'theme-bar', 'ui'] as const)
+  .map(id => document.getElementById(id))
+  .filter(Boolean) as HTMLElement[];
+
+function wrapDemo(def: { enter?(prev: string | null): void; exit?(next: string): void; update?(dt: number, t: number): void }) {
+  return {
+    ...def,
+    enter(prev: string | null) {
+      _gameUiEls.forEach(el => { el.hidden = true; });
+      def.enter?.(prev);
+    },
+    exit(next: string) {
+      def.exit?.(next);
+      // Show game UI again only when returning to the actual game scene
+      if (next === 'game') _gameUiEls.forEach(el => { el.hidden = false; });
+    },
+  };
+}
+
 // ── Menu system ── stack-based menus wired to scenes + settings.
 // optionsMenu / pauseMenu / mainMenu are defined after `saves` (below) so their
 // disabled/action closures safely reference saves + toast without TS TDZ issues.
