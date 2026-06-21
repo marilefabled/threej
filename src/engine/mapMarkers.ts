@@ -144,34 +144,22 @@ export function createMapMarkerLayer(minimap: Minimap): MapMarkerLayer {
     },
 
     update(t) {
-      // Pulse: modulate the alpha of pulsing markers by injecting an rgba color string.
-      // The minimap reads `m.color` on each render call, so we mutate in place.
-      // We can't directly mutate the minimap's internal entry, but we CAN re-call
-      // addMarker to refresh — however that's expensive. Instead we keep the color
-      // field on _tracked and the minimap reads whatever was set at addMarker time.
-      // For true pulsing we'd need minimap to expose mutable entries — not worth
-      // patching minimap just for this. Instead: toggle visibility by re-add/remove
-      // on a slow period for a "blink" effect on quest markers.
-      const phase = (Math.sin(t * 3) + 1) / 2   // 0–1 cycle
+      const phase = (Math.sin(t * 3) + 1) / 2   // 0–1 oscillation
       for (const tr of _tracked) {
         if (!tr.pulsing) continue
-        // Parse hex color and modulate opacity via rgba
         const hex = tr._colorBase.replace('#', '')
         const r = parseInt(hex.slice(0, 2), 16)
         const g = parseInt(hex.slice(2, 4), 16)
         const b = parseInt(hex.slice(4, 6), 16)
         const alpha = 0.4 + phase * 0.6
-        // We can't update minimap's internal color easily, but we can expose a
-        // `color` getter on the tracked obj so the minimap reads the live value.
-        // Since minimap copies color at addMarker time, the simplest real effect
-        // is done by re-adding on each pulse cycle. Trade-off: do it every ~0.5 s.
-        // Store the live alpha-modulated value for external consumers to read.
-        tr.color = `rgba(${r},${g},${b},${alpha.toFixed(2)})`
+        const liveColor = `rgba(${r},${g},${b},${alpha.toFixed(2)})`
+        tr.color = liveColor
+        tr.handle.setColor(liveColor)  // minimap reads this live every render
       }
     },
 
     removeAll() {
-      for (const tr of [..._tracked]) { tr.off() }
+      for (const tr of [..._tracked]) { tr.handle.remove() }
       _tracked.length = 0
     },
   }
