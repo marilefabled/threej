@@ -17,31 +17,40 @@
 import * as THREE from 'three';
 
 export interface PlatformerOpts {
-  gravity?:      number   // downward acceleration, units/s²; default 25
-  jumpForce?:    number   // initial upward velocity on jump; default 12
-  maxFallSpeed?: number   // terminal velocity (positive number); default 40
-  coyoteTime?:   number   // seconds after leaving ground where jump still fires; default 0.12
-  jumpBuffer?:   number   // seconds before landing where a queued jump fires; default 0.15
-  cutoffFactor?: number   // y-vel multiplier on early jump release (0=instant cut); default 0.35
+  gravity?:        number   // downward acceleration, units/s²; default 25
+  jumpForce?:      number   // initial upward velocity on jump; default 12
+  maxFallSpeed?:   number   // terminal velocity (positive number); default 40
+  coyoteTime?:     number   // seconds after leaving ground where jump still fires; default 0.12
+  jumpBuffer?:     number   // seconds before landing where a queued jump fires; default 0.15
+  cutoffFactor?:   number   // y-vel multiplier on early jump release (0=instant cut); default 0.35
+  airJumps?:       number   // extra mid-air jumps allowed; default 0
+  dashForce?:      number   // horizontal speed during a dash, units/s; default 15
+  dashDuration?:   number   // how long one dash lasts, seconds; default 0.15
+  dashCooldown?:   number   // minimum seconds between dashes; default 0.8
 }
 
-export type PlatformerEvent = 'jump' | 'land' | 'falloff'
+export type PlatformerEvent = 'jump' | 'land' | 'falloff' | 'dash'
 
 export interface PlatformerController {
   /** Call once per frame. Pass whether the character is currently touching ground. */
   update(dt: number, isGrounded: boolean): void
-  /** Request a jump — starts coyote-time grace or queues a buffer jump if airborne. */
+  /** Request a jump — starts coyote-time grace or queues a buffer jump if airborne. Air jumps used when neither grounded nor in coyote window. */
   jump(): void
   /** Release jump early for variable-height arcs. */
   releaseJump(): void
+  /** Dash horizontally in the current facing direction. No-op if on cooldown. */
+  dash(): void
   /** Override horizontal velocity directly (e.g. from an input axis). */
   setVelocityX(vx: number): void
   setVelocityZ(vz: number): void
   /** Force the character to a grounded state (use after teleport). */
   land(): void
 
-  readonly grounded: boolean
-  readonly jumping:  boolean
+  readonly grounded:      boolean
+  readonly jumping:       boolean
+  readonly dashing:       boolean
+  readonly canDash:       boolean
+  readonly airJumpsLeft:  number
   /** Current velocity. Integrate into position each frame: pos.addScaledVector(ctrl.velocity, dt). */
   readonly velocity: THREE.Vector3
 
