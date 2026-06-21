@@ -39,6 +39,18 @@ export interface StaggerOpts {
   vars?:     gsap.TweenVars
 }
 
+export interface PulseOpts {
+  /** Peak scale multiplier. Default 1.15. */
+  scale?:    number
+  duration?: number   // seconds per half-cycle; default 0.5
+  ease?:     string   // default 'sine.inOut'
+}
+
+/** Handle returned by looping animations (pulse, orbit). Call stop() to end. */
+export interface LoopHandle {
+  stop(): void
+}
+
 // ── Preset tweens ──────────────────────────────────────────────────────────
 
 /** Fade a Three.js material in (opacity 0 → 1). Enables transparent on material. */
