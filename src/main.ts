@@ -1577,10 +1577,15 @@ titleScreen.querySelectorAll<HTMLButtonElement>('.dm-card').forEach(btn => {
 scenes.register('menu', {
   enter() {
     titleScreen.hidden = false;
+    _gameUiEls.forEach(el => { el.hidden = true; });
     prevControlsEnabled = controls.enabled;
     controls.enabled = false;
   },
-  exit() { titleScreen.hidden = true; controls.enabled = prevControlsEnabled; },
+  exit(next: string) {
+    titleScreen.hidden = true;
+    controls.enabled = prevControlsEnabled;
+    if (next === 'game') _gameUiEls.forEach(el => { el.hidden = false; });
+  },
 });
 
 // ── Render loop ──
