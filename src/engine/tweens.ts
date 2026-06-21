@@ -142,6 +142,61 @@ export function tweenTo(
   return prom(gsap.to(target, { ...vars, duration, ease }))
 }
 
+/**
+ * Loop a scale pulse on an Object3D. Returns a handle to stop the loop.
+ * The object returns to its original scale on stop().
+ */
+export function pulse(obj: THREE.Object3D, { scale: s = 1.15, duration = 0.5, ease = 'sine.inOut' }: PulseOpts = {}): LoopHandle {
+  const base = obj.scale.x
+  const tween = gsap.to(obj.scale, { x: s, y: s, z: s, duration, ease, yoyo: true, repeat: -1 })
+  return { stop() { tween.kill(); obj.scale.setScalar(base) } }
+}
+
+/**
+ * Loop an orbit around a center point in the XZ plane.
+ * `speed` is in radians per second (default 1 ≈ full orbit every 6.3 s).
+ * Returns a handle to stop the loop.
+ */
+export function orbit(
+  obj: THREE.Object3D,
+  center: THREE.Vector3Like,
+  radius: number,
+  speed = 1,
+): LoopHandle {
+  const cx = (center as any).x as number
+  const cz = (center as any).z as number
+  const cy = obj.position.y
+  let _angle = Math.atan2(obj.position.z - cz, obj.position.x - cx)
+
+  function _tick(_time: number, dt: number) {
+    _angle += speed * (dt / 1000)   // GSAP ticker dt is in ms
+    obj.position.set(cx + Math.cos(_angle) * radius, cy, cz + Math.sin(_angle) * radius)
+  }
+
+  gsap.ticker.add(_tick)
+  return { stop() { gsap.ticker.remove(_tick) } }
+}
+
+/**
+ * Tween a numeric property on any object from `from` to `to`.
+ * Useful for animating score counters, HP bars, damage numbers, etc.
+ *
+ *   const state = { score: 0 }
+ *   await countUp(state, 'score', 0, 1500)
+ *   // state.score === 1500
+ */
+export function countUp(
+  target: { [k: string]: number },
+  key: string,
+  from: number,
+  to: number,
+  duration = 1,
+  ease = 'power2.out',
+): Promise<void> {
+  target[key] = from
+  return prom(gsap.to(target, { [key]: to, duration, ease }))
+}
+
 /** Run tweens sequentially — each thunk returns a Promise. */
 export async function runSequence(...fns: Array<() => Promise<void>>): Promise<void> {
   for (const fn of fns) await fn()
