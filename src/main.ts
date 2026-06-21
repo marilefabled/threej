@@ -1300,6 +1300,152 @@ noiseFolder.add({
   },
 }, 'sample').name('Sample fbm() → toast');
 
+// ─────────────────────────────────────────────────────────────────────────────
+// STATUS EFFECTS — timed/stackable modifiers on the player stat block
+// ─────────────────────────────────────────────────────────────────────────────
+
+const statusFx = createStatusEffectSet();
+
+// Pre-defined effects
+const BURN: StatusEffectDef = {
+  id: 'burn', name: 'Burn', duration: 5, maxStacks: 3,
+  tickInterval: 1,
+  onApply(stats) { stats.buff('DEF', 'burn-def', -2); },
+  onRemove(stats) { stats.clearBuff('DEF', 'burn-def'); },
+  onTick(stats, stacks) { stats.modify('HP', -1 * stacks); },
+};
+const SHIELD: StatusEffectDef = {
+  id: 'shield', name: 'Shield', duration: 8, maxStacks: 3,
+  onApply(stats, stacks) { stats.buff('DEF', 'shield', 5 * stacks); },
+  onRemove(stats, stacks) { stats.clearBuff('DEF', 'shield'); },
+};
+const HASTE: StatusEffectDef = {
+  id: 'haste', name: 'Haste', duration: 6,
+  onApply(stats) { stats.buff('ATK', 'haste', 4); },
+  onRemove(stats) { stats.clearBuff('ATK', 'haste'); },
+};
+const STUN: StatusEffectDef = {
+  id: 'stun', name: 'Stun', duration: 2,
+  onApply(stats) { stats.buff('ATK', 'stun', -999); },
+  onRemove(stats) { stats.clearBuff('ATK', 'stun'); },
+};
+
+const _fxState = { active: '—', hp: playerStats.get('HP'), def: playerStats.get('DEF'), atk: playerStats.get('ATK') };
+statusFx.on('apply',  e => toast(`+ ${e.def.name} (×${e.stacks})`));
+statusFx.on('expire', e => toast(`  ${e.def.name} expired`));
+statusFx.on('stack',  e => toast(`↑ ${e.def.name} ×${e.stacks}`));
+
+const fxFolder = gui.addFolder('Status Effects');
+fxFolder.add({ burn()   { statusFx.apply(BURN,   playerStats); } }, 'burn').name('Apply Burn (5 s, ×3)');
+fxFolder.add({ shield() { statusFx.apply(SHIELD, playerStats); } }, 'shield').name('Apply Shield (8 s, ×3)');
+fxFolder.add({ haste()  { statusFx.apply(HASTE,  playerStats); } }, 'haste').name('Apply Haste (6 s)');
+fxFolder.add({ stun()   { statusFx.apply(STUN,   playerStats); } }, 'stun').name('Apply Stun (2 s)');
+fxFolder.add({ clear()  { statusFx.clear(playerStats); toast('All effects cleared'); } }, 'clear').name('Clear all');
+fxFolder.add(_fxState, 'active').name('Active effects').listen();
+fxFolder.add(_fxState, 'hp').name('HP (live)').listen();
+fxFolder.add(_fxState, 'def').name('DEF (live)').listen();
+fxFolder.add(_fxState, 'atk').name('ATK (live)').listen();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STEERING — autonomous agent demo (wandering/seeking/fleeing cube)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const steerAgent  = createSteeringAgent({ maxSpeed: 3, maxForce: 6 });
+steerAgent.position.set(6, 0.5, 0);
+const _steerMesh  = new THREE.Mesh(
+  new THREE.BoxGeometry(0.6, 0.6, 0.6),
+  new THREE.MeshStandardMaterial({ color: 0xff6600 }),
+);
+_steerMesh.position.copy(steerAgent.position);
+_steerMesh.visible = false;
+scene.add(_steerMesh);
+
+const _steerParams = { mode: 'wander', seekX: 0, seekZ: 0, visible: false };
+const _seekTarget  = new THREE.Vector3();
+const steerModes: Record<string, () => void> = {
+  wander:  () => steerAgent.wander({ radius: 1.5, distance: 2.5, jitter: 0.35 }),
+  seek:    () => steerAgent.seek(_seekTarget),
+  flee:    () => steerAgent.flee(_seekTarget, 6),
+  arrive:  () => steerAgent.arrive(_seekTarget, 2.5),
+};
+
+const steerFolder = gui.addFolder('Steering');
+steerFolder.add(_steerParams, 'visible').name('Show agent').onChange((v: boolean) => { _steerMesh.visible = v; });
+steerFolder.add(_steerParams, 'mode', ['wander', 'seek', 'flee', 'arrive']).name('Behavior');
+steerFolder.add(_steerParams, 'seekX', -8, 8, 0.5).name('Target X');
+steerFolder.add(_steerParams, 'seekZ', -8, 8, 0.5).name('Target Z');
+steerFolder.add({ reset() { steerAgent.reset(); steerAgent.position.set(6, 0.5, 0); } }, 'reset').name('Reset agent');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MAP MARKERS — typed category markers on the minimap
+// ─────────────────────────────────────────────────────────────────────────────
+
+const mapLayer    = createMapMarkerLayer(minimap);
+const _markerHandles: ReturnType<typeof mapLayer.add>[] = [];
+
+// Pre-add an NPC marker at the robot's position
+_markerHandles.push(mapLayer.add('npc', robot.mesh ?? scene, 'Unit-07'));
+// Auto-wire the active quest to the minimap
+const _offQuestMarkers = mapLayer.integrate(questLog);
+
+const markersFolder = gui.addFolder('Map Markers');
+markersFolder.add({ addQuest()   { _markerHandles.push(mapLayer.addAt('quest',   0, 3, 'Key location')); toast('Quest marker added'); } }, 'addQuest').name('Add quest marker');
+markersFolder.add({ addEnemy()   { _markerHandles.push(mapLayer.addAt('enemy',   3, -3, 'Guard')); toast('Enemy marker added'); } }, 'addEnemy').name('Add enemy marker');
+markersFolder.add({ addWaypoint(){ _markerHandles.push(mapLayer.addAt('waypoint',-3, 2, 'Waypoint')); toast('Waypoint added'); } }, 'addWaypoint').name('Add waypoint');
+markersFolder.add({ addItem()    { _markerHandles.push(mapLayer.addAt('item',    -2, -4, 'Crate')); toast('Item marker added'); } }, 'addItem').name('Add item marker');
+markersFolder.add({ clearAll()   { _markerHandles.forEach(h => h.remove()); _markerHandles.length = 0; toast('Markers cleared'); } }, 'clearAll').name('Clear all markers');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TWEENS — preset animation demos on the robot mesh
+// ─────────────────────────────────────────────────────────────────────────────
+
+const tweensFolder = gui.addFolder('Tweens');
+tweensFolder.add({ popIn() {
+  const m = robot.mesh; if (!m) return;
+  m.scale.setScalar(0);
+  popIn(m, 0.4).then(() => toast('popIn ✓'));
+} }, 'popIn').name('Pop in (robot)');
+tweensFolder.add({ popOut() {
+  const m = robot.mesh; if (!m) return;
+  popOut(m, 0.3).then(() => { m.scale.setScalar(1); toast('popOut ✓'); });
+} }, 'popOut').name('Pop out → restore');
+tweensFolder.add({ shakeTween() {
+  const m = robot.mesh; if (!m) return;
+  shakeTween(m, { duration: 0.5, intensity: 0.2 }).then(() => toast('shake ✓'));
+} }, 'shakeTween').name('Shake (robot)');
+tweensFolder.add({ flyOut() {
+  const m = robot.mesh; if (!m) return;
+  const origin = m.position.clone();
+  flyOut(m, undefined, 0.45).then(() => {
+    flyIn(m, { from: { x: origin.x, y: origin.y + 5, z: origin.z }, duration: 0.5 }).then(() => toast('fly ✓'));
+  });
+} }, 'flyOut').name('Fly out → fly in');
+tweensFolder.add({ sequence() {
+  const m = robot.mesh; if (!m) return;
+  tweenSeq(
+    () => fadeTo(m, 0, 0.3),
+    () => shakeTween(m, { duration: 0.3, intensity: 0.15 }),
+    () => fadeTo(m, 1, 0.3),
+  ).then(() => toast('sequence ✓'));
+} }, 'sequence').name('Sequence: fade → shake → fade');
+tweensFolder.add({ timeline() {
+  const m = robot.mesh; if (!m) return;
+  createTimeline()
+    .to(m.scale, { x: 1.3, y: 1.3, z: 1.3, duration: 0.2, ease: 'power2.out' })
+    .to(m.scale, { x: 1,   y: 1,   z: 1,   duration: 0.4, ease: 'elastic.out(1, 0.5)' })
+    .play().promise().then(() => toast('timeline ✓'));
+} }, 'timeline').name('Timeline: scale bounce');
+
+// Helper used above — opacity tween that preserves transparency flag
+function fadeTo(obj: THREE.Object3D, opacity: number, duration: number): Promise<void> {
+  return import('gsap').then(({ default: gsap }) => {
+    const mats: THREE.Material[] = [];
+    obj.traverse(o => { const m = (o as THREE.Mesh).isMesh && (o as THREE.Mesh).material; if (m) { Array.isArray(m) ? mats.push(...m) : mats.push(m); } });
+    mats.forEach(m => { m.transparent = true; });
+    return new Promise(res => gsap.to(mats, { opacity, duration, ease: 'power2.inOut', onComplete: res as any }));
+  });
+}
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
