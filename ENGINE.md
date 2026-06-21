@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-21 (Demo camera positioning: `setDemo()` + GUI panel isolation)
+**Last updated:** 2026-06-21 (Rapier kinematic character controller in platformer demo)
 
 ---
 
