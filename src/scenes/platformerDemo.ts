@@ -203,9 +203,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       platCtrl.velocity.set(0, 0, 0)
 
       // Side-on camera
-      ctx.camera.position.set(OFFSET_X, 4, 14)
-      ctx.zoom.freeze()
-      ctx.camera.lookAt(OFFSET_X, 2, 0)
+      ctx.zoom.setDemo(OFFSET_X, 4, 14, OFFSET_X, 2, 0)
 
       livesLabel.show(); infoLabel.show(); updateHUD()
 
