@@ -212,23 +212,40 @@ export function createPlatformerScene(ctx: DemoCtx) {
       ctx.scene.add(group)
       _active = true
       _lives = 3
-      playerMesh.position.set(-8, GROUND_Y + 0.325, 0)
+      playerMesh.position.set(OFFSET_X - 8, GROUND_Y + 0.325, 0)
       platCtrl.velocity.set(0, 0, 0)
+      platCtrl.land()
 
-      // Side-on camera
+      // ── Rapier: static colliders for floor + platforms ──────────────────────
+      const { world, RAPIER } = ctx.physics
+      platColliders.forEach(d => {
+        _physBodies.push(ctx.physics.addStaticBox(d.hx, d.hy, d.hz, d.wx, d.wy, d.wz))
+      })
+
+      // Capsule character (kinematic, driven by platCtrl velocity)
+      _charController = world.createCharacterController(0.02)
+      _charController.enableSnapToGround(0.3)
+      _charController.setApplyImpulsesToDynamicBodies(true)
+
+      _charBody = world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased()
+          .setTranslation(OFFSET_X - 8, CAP_CY0, 0)
+      )
+      _charCollider = world.createCollider(RAPIER.ColliderDesc.capsule(CAP_HALF, CAP_RADIUS), _charBody)
+      _rapierGrounded = true
+      // ────────────────────────────────────────────────────────────────────────
+
       ctx.zoom.setDemo(OFFSET_X, 4, 14, OFFSET_X, 2, 0)
-
       livesLabel.show(); infoLabel.show(); updateHUD()
 
       folder = ctx.gui.addFolder('Platformer Demo')
       folder.add({ jump() { platCtrl.jump() } }, 'jump').name('Jump (or W/↑)')
       folder.add({ dash() { platCtrl.dash() } }, 'dash').name('Dash (or Shift)')
       folder.add({ fire() {
-        const dir = { x: 1, y: 0, z: 0 }
-        playerBullets.spawn(playerMesh.position, dir, { speed: 15, lifetime: 2, radius: 0.15 })
+        playerBullets.spawn(playerMesh.position, { x: 1, y: 0, z: 0 }, { speed: 15, lifetime: 2, radius: 0.15 })
       } }, 'fire').name('Fire (or F)')
       const _state = {
-        get Grounded()  { return platCtrl.grounded ? 'yes' : 'no' },
+        get Grounded()  { return _rapierGrounded ? 'yes' : 'no' },
         get AirJumps()  { return platCtrl.airJumpsLeft },
         get CanDash()   { return platCtrl.canDash ? 'yes' : 'no' },
       }
@@ -240,10 +257,9 @@ export function createPlatformerScene(ctx: DemoCtx) {
       frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
         if (!_active) return
 
-        // Player input
+        // ── 1. Read input ────────────────────────────────────────────────────
         const moveX = (input.down('ArrowRight') || input.down('KeyD') ? 1 : 0)
                     - (input.down('ArrowLeft')  || input.down('KeyA') ? 1 : 0)
-
         if (input.consume('ArrowUp') || input.consume('KeyW') || input.consume('Space')) {
           if (!platCtrl.dashing) platCtrl.jump()
         }
@@ -254,17 +270,48 @@ export function createPlatformerScene(ctx: DemoCtx) {
           playerBullets.spawn(playerMesh.position, { x: 1, y: 0, z: 0 }, { speed: 15, lifetime: 2, radius: 0.15 })
         }
 
-        // Move X first, then recompute gY so platform edges are detected with the updated position
+        // ── 2. Update platCtrl (gravity, coyote time, dash timer) ────────────
         if (!platCtrl.dashing) platCtrl.setVelocityX(moveX * 5)
-        playerMesh.position.x += platCtrl.velocity.x * dt
-        if (Math.abs(playerMesh.position.x) > 11) playerMesh.position.x = Math.sign(playerMesh.position.x) * 11
-        const gY = groundY(playerMesh.position.x)
-        const grounded = playerMesh.position.y <= gY + 0.01
-        platCtrl.update(dt, grounded)
-        playerMesh.position.y += platCtrl.velocity.y * dt
-        if (playerMesh.position.y < gY) { playerMesh.position.y = gY; platCtrl.land() }
+        platCtrl.update(dt, _rapierGrounded)
 
-        // Enemy patrol + shoot
+        // ── 3. Feed velocity into Rapier character controller ────────────────
+        const vel = platCtrl.velocity
+        // Disable snap while ascending so jump isn't killed immediately
+        if (vel.y > 0) _charController.disableSnapToGround()
+        else           _charController.enableSnapToGround(0.3)
+
+        const bt = _charBody.translation()
+        _charController.computeColliderMovement(_charCollider, { x: vel.x * dt, y: vel.y * dt, z: 0 })
+        _rapierGrounded = _charController.computedGrounded()
+        const mv = _charController.computedMovement()
+
+        const nx = Math.max(OFFSET_X - 11, Math.min(OFFSET_X + 11, bt.x + mv.x))
+        const ny = bt.y + mv.y
+        _charBody.setNextKinematicTranslation({ x: nx, y: ny, z: 0 })
+
+        // Sync visual mesh (capsule center → feet position in group-local space)
+        playerMesh.position.set(
+          nx - OFFSET_X,
+          _rapierGrounded ? GROUND_Y + 0.325 : ny - CAP_CY0 + (GROUND_Y + 0.325),
+          0
+        )
+
+        // Death / fall-off lava
+        if (ny < -0.5) {
+          _lives = Math.max(0, _lives - 1)
+          ctx.shake.addTrauma(0.4)
+          updateHUD()
+          if (_lives === 0) ctx.toast('☠ Game over — reset')
+          else ctx.toast(`Fell in lava! Lives: ${_lives}`)
+          // Respawn
+          _charBody.setNextKinematicTranslation({ x: OFFSET_X - 8, y: CAP_CY0, z: 0 })
+          playerMesh.position.set(-8, GROUND_Y + 0.325, 0)
+          platCtrl.velocity.set(0, 0, 0)
+          platCtrl.land()
+          _rapierGrounded = true
+        }
+
+        // ── 4. Enemy patrol + shoot ──────────────────────────────────────────
         enemyMesh.position.x += enemyDir * 2.5 * dt
         if (Math.abs(enemyMesh.position.x) > 9) enemyDir *= -1
         _enemyShootTimer -= dt
@@ -279,11 +326,10 @@ export function createPlatformerScene(ctx: DemoCtx) {
           })
         }
 
-        // Update projectiles
+        // ── 5. Projectiles ───────────────────────────────────────────────────
         bullets.update(dt)
         playerBullets.update(dt)
 
-        // Sync bullet meshes
         const active = bullets.active()
         bulletMesh.count = active.length
         active.forEach((p, i) => { _mat.setPosition(p.position.x, p.position.y, p.position.z); bulletMesh.setMatrixAt(i, _mat) })
@@ -294,7 +340,6 @@ export function createPlatformerScene(ctx: DemoCtx) {
         pa.forEach((p, i) => { _mat.setPosition(p.position.x, p.position.y, p.position.z); pBulletMesh.setMatrixAt(i, _mat) })
         pBulletMesh.instanceMatrix.needsUpdate = true
 
-        // Hit player
         bullets.check([{ position: playerMesh.position, radius: 0.28 }])
       })
 
@@ -311,6 +356,16 @@ export function createPlatformerScene(ctx: DemoCtx) {
       _active = false
       input.dispose()
       livesLabel.hide(); infoLabel.hide()
+
+      // Clean up Rapier bodies
+      if (_charBody) {
+        ctx.physics.world.removeRigidBody(_charBody)
+        ctx.physics.world.removeCharacterController(_charController)
+        _charBody = null; _charCollider = null; _charController = null
+      }
+      _physBodies.forEach(b => ctx.physics.remove(b))
+      _physBodies = []
+
       ctx.scene.remove(group)
       folder?.destroy(); folder = null
       frameOff?.(); frameOff = null
