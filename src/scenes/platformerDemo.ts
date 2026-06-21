@@ -196,6 +196,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       })
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       livesLabel.hide(); infoLabel.hide()
       ctx.scene.remove(group)
