@@ -503,7 +503,7 @@ scenes.register('game', {});
 const sceneFolder = gui.addFolder('Scene');
 sceneFolder.add({ play: () => playIntro() }, 'play').name('Play intro cutscene');
 sceneFolder.add({ skip: () => { dialogue.cancel(); director.skip(); } }, 'skip').name('Skip');
-sceneFolder.add({ title: () => scenes.go('title') }, 'title').name('↩ Main menu');
+sceneFolder.add({ title: () => scenes.go('menu') }, 'title').name('↩ Main menu');
 
 const vfxFolder = gui.addFolder('VFX');
 vfxFolder.add({ sparkle: () => vfx.burst(new THREE.Vector3(0, 1.1, 0), 40, { speed: 3, spread: 0.5, up: 1.5, life: 0.9, lifeVar: 0.4, size: 0.22, color: 0x9fd0ff }) }, 'sparkle').name('Sparkle burst');
