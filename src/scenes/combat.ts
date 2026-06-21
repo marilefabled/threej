@@ -175,9 +175,9 @@ export function createCombatScene(ctx: DemoCtx) {
 
   // Abilities
   const abilities = createAbilitySet()
-  abilities.add({ id: 'strike', name: 'Strike', cooldown: 1.5, use() { const dmg = Math.max(1, playerStats.get('atk') - enemyStats.get('def')); enemyStats.modify('hp', -dmg); ctx.toast(`⚔ Strike −${dmg} HP`); updateBars() } })
-  abilities.add({ id: 'heal',   name: 'Heal',   cooldown: 8,   use() { playerStats.modify('hp', 35); ctx.toast('💚 Heal +35 HP'); updateBars() } })
-  abilities.add({ id: 'blast',  name: 'Blast',  cooldown: 4,   charges: 3, use() { enemyStats.modify('hp', -28); ctx.toast('💥 Blast −28 HP'); updateBars() } })
+  abilities.add({ id: 'strike', name: 'Strike', cooldown: 1.5, use() { const dmg = Math.max(1, playerStats.get('atk') - enemyStats.get('def')); enemyStats.modify('hp', -dmg); popDamage(enemyMesh, `−${dmg}`, '#ff6655'); updateBars() } })
+  abilities.add({ id: 'heal',   name: 'Heal',   cooldown: 8,   use() { playerStats.modify('hp', 35); popDamage(playerMesh, '+35', '#44ff88'); updateBars() } })
+  abilities.add({ id: 'blast',  name: 'Blast',  cooldown: 4,   charges: 3, use() { enemyStats.modify('hp', -28); popDamage(enemyMesh, '−28 💥', '#ff3300'); updateBars() } })
 
   // Turn manager
   const turns = createTurnManager({
