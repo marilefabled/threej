@@ -126,12 +126,7 @@ export function createWaypointFollower(
 
     setSpeed(s) { speed = s },
 
-    goto(index) {
-      cur  = Math.max(0, Math.min(pts.length - 1, index))
-      next = Math.min(pts.length - 1, cur + 1)
-      prog = 0; _done = false
-      pos.copy(pts[cur])
-    },
+    goto(index) { _goto(index) },
 
     add(p, at) {
       const v = new THREE.Vector3(p.x, p.y, p.z)
