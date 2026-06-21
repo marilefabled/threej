@@ -126,10 +126,11 @@ export function createProjectileSystem(capacity = 64): ProjectileSystem {
       if (!p) return null
       p.position.set(position.x, position.y, position.z)
       p.velocity.set(direction.x, direction.y, direction.z).normalize().multiplyScalar(def.speed)
-      p.age    = 0
-      p.active = true
-      p.def    = def
-      p.data   = data ?? null
+      p.age         = 0
+      p.active      = true
+      p.def         = def
+      p.data        = data ?? null
+      p.bouncesLeft = def.bounce ?? 0
       _count++
       fire('spawn', p)
       return p as Projectile
