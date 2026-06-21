@@ -4,6 +4,7 @@ import type { DemoCtx } from './types.js'
 
 const OFFSET_X = 1200
 const COLS = 14, ROWS = 14, CELL = 1.1
+const EXIT_COL = 12, EXIT_ROW = 12
 
 export function createNavigationScene(ctx: DemoCtx) {
   const group = new THREE.Group()
