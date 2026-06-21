@@ -85,6 +85,7 @@ export function createWorldScene(ctx: DemoCtx) {
     anchor: 'top-right', x: 20, y: 80,
     style: 'font:14px monospace;color:#ffcc44;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:4px',
   })
+  scoreLabel.hide()
 
   let _waterLevel = 0.8  // water plane threshold
 
