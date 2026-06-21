@@ -1737,13 +1737,13 @@ loop.start();
 const demoCtx: DemoCtx = {
   THREE, scene, camera, renderer, loop, gui, minimap, hud, audio, scenes, events, timer, shake, controls, zoom, toast,
 };
-scenes.register('demo-steering',   createSteeringScene(demoCtx));
-scenes.register('demo-combat',     createCombatScene(demoCtx));
-scenes.register('demo-dialogue',   createDialogueScene(demoCtx));
-scenes.register('demo-navigation', createNavigationScene(demoCtx));
-scenes.register('demo-inventory',  createInventoryScene(demoCtx));
-scenes.register('demo-platformer', createPlatformerScene(demoCtx));
-scenes.register('demo-world',      createWorldScene(demoCtx));
+scenes.register('demo-steering',   wrapDemo(createSteeringScene(demoCtx)));
+scenes.register('demo-combat',     wrapDemo(createCombatScene(demoCtx)));
+scenes.register('demo-dialogue',   wrapDemo(createDialogueScene(demoCtx)));
+scenes.register('demo-navigation', wrapDemo(createNavigationScene(demoCtx)));
+scenes.register('demo-inventory',  wrapDemo(createInventoryScene(demoCtx)));
+scenes.register('demo-platformer', wrapDemo(createPlatformerScene(demoCtx)));
+scenes.register('demo-world',      wrapDemo(createWorldScene(demoCtx)));
 
 // Boot: open the demo menu
 scenes.go('menu');
