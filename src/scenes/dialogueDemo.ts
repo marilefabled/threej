@@ -157,6 +157,7 @@ export function createDialogueScene(ctx: DemoCtx) {
       ;(npcRing.material as THREE.MeshBasicMaterial).opacity = 0.3 + Math.sin(_ringPulse) * 0.15
     },
     exit() {
+      ctx.zoom.unfreeze()
       _active = false
       runner.end()
       ctx.scene.remove(group)
