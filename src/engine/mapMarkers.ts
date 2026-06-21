@@ -133,8 +133,8 @@ export function createMapMarkerLayer(minimap: Minimap): MapMarkerLayer {
         questHandles.set(q.def.id, h)
       }
 
-      // Mark quests as they are added
-      const offQuest = questLog.on('advance' as any, (_: any, quest: Quest) => {
+      // Mark quests as they are added (advance fires on first task progress)
+      const offQuest = questLog.on('advance' as any, (quest: Quest) => {
         if (!questHandles.has(quest.def.id)) {
           const h = layer.add('quest', target, quest.def.title)
           questHandles.set(quest.def.id, h)
