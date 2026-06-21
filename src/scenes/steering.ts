@@ -20,6 +20,76 @@ export function createSteeringScene(ctx: DemoCtx) {
   group.add(floor)
   group.add(new THREE.GridHelper(30, 30, 0x1a2840, 0x1a2840))
 
+  // --- Visual Environment: AI Testing Grounds ---
+
+  // 1. Perimeter arena walls (4 sides, height 1.5, thickness 0.4)
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0d1525, roughness: 0.9, metalness: 0.2 })
+  // North wall (Z = -15)
+  const wallN = new THREE.Mesh(new THREE.BoxGeometry(30, 1.5, 0.4), wallMat)
+  wallN.position.set(0, 0.75, -15)
+  wallN.receiveShadow = true
+  wallN.castShadow = true
+  group.add(wallN)
+  // South wall (Z = +15)
+  const wallS = new THREE.Mesh(new THREE.BoxGeometry(30, 1.5, 0.4), wallMat)
+  wallS.position.set(0, 0.75, 15)
+  wallS.receiveShadow = true
+  wallS.castShadow = true
+  group.add(wallS)
+  // East wall (X = +15)
+  const wallE = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.5, 30), wallMat)
+  wallE.position.set(15, 0.75, 0)
+  wallE.receiveShadow = true
+  wallE.castShadow = true
+  group.add(wallE)
+  // West wall (X = -15)
+  const wallW = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.5, 30), wallMat)
+  wallW.position.set(-15, 0.75, 0)
+  wallW.receiveShadow = true
+  wallW.castShadow = true
+  group.add(wallW)
+
+  // 2. Concentric floor ring inlays (radii 4, 8, 12; ring width 0.12)
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: 0x0033aa,
+    emissive: 0x0044ff,
+    emissiveIntensity: 0.4,
+    side: THREE.DoubleSide,
+  })
+  for (const r of [4, 8, 12]) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.06, r + 0.06, 64), ringMat)
+    ring.rotation.x = -Math.PI / 2
+    ring.position.y = 0.02
+    group.add(ring)
+  }
+
+  // 3. 4 corner light towers (±13, ±13)
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x1a2a40, metalness: 0.8, roughness: 0.3 })
+  const corners: [number, number][] = [
+    [-13, -13], [13, -13], [13, 13], [-13, 13],
+  ]
+  for (const [cx, cz] of corners) {
+    // Pole
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4, 0.18), poleMat)
+    pole.position.set(cx, 2, cz)
+    pole.castShadow = true
+    group.add(pole)
+    // Point light at top
+    const light = new THREE.PointLight(0x4488ff, 1.8, 28, 1.5)
+    light.position.set(cx, 4.2, cz)
+    group.add(light)
+  }
+
+  // 4. Center target platform (small raised disc)
+  const platform = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.8, 0.8, 0.06, 32),
+    new THREE.MeshStandardMaterial({ color: 0x001133, emissive: 0x002266, emissiveIntensity: 0.6 })
+  )
+  platform.position.set(0, 0.03, 0)
+  group.add(platform)
+
+  // --- End Visual Environment ---
+
   // 12 agents with distinct colors
   const COLORS = [0x4488ff, 0xff4455, 0x44ff88, 0xffaa22, 0xff44ff,
                   0x44ffff, 0xff8844, 0x88ff44, 0xcc44ff, 0xff6688, 0x44ccff, 0xffcc44]
