@@ -193,6 +193,7 @@ canvas { display: block; }
   overflow-y: auto; pointer-events: all;
 }
 #demo-menu[hidden] { display: none; }
+#jail-bar[hidden], #theme-bar[hidden], #ui[hidden] { display: none; }
 
 .dm-inner {
   display: flex; flex-direction: column; align-items: center; gap: 36px;
