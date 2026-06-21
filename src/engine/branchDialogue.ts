@@ -206,6 +206,7 @@ export function createDialogueRunner<C = any>(): DialogueRunner<C> {
     _active = { node, choices, text: evalText(node.text),
                 speaker: node.speaker, portrait: node.portrait,
                 isAuto: choices.length === 0 }
+    _journal.push(_active)
     fire('node', _active)
   }
 
