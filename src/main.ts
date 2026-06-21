@@ -1708,8 +1708,20 @@ loop.setRender(() => { bloom.render(); minimap.render(); });
 
 loop.start();
 
-// Boot: start at the title screen — fades in from black (overlay starts opaque)
-scenes.go('title');
+// ── Register focused demo scenes (after loop so ctx.loop is valid in enter()) ──
+const demoCtx: DemoCtx = {
+  THREE, scene, camera, renderer, loop, gui, minimap, hud, audio, scenes, events, timer, shake, controls, toast,
+};
+scenes.register('demo-steering',   createSteeringScene(demoCtx));
+scenes.register('demo-combat',     createCombatScene(demoCtx));
+scenes.register('demo-dialogue',   createDialogueScene(demoCtx));
+scenes.register('demo-navigation', createNavigationScene(demoCtx));
+scenes.register('demo-inventory',  createInventoryScene(demoCtx));
+scenes.register('demo-platformer', createPlatformerScene(demoCtx));
+scenes.register('demo-world',      createWorldScene(demoCtx));
+
+// Boot: open the demo menu
+scenes.go('menu');
 
 // Keep bloom sized with the window (scene.js already resizes renderer + camera)
 window.addEventListener('resize', () => {
