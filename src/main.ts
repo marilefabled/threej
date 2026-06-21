@@ -721,6 +721,90 @@ btFolder.add(_btState, 'active').name('Enable (overrides anim buttons)').onChang
 btFolder.add(_btState, 'threat', 0, 1, 0.01).name('Threat (0=calm → 1=high)');
 // loop.onFrame registration is below, after `const loop = createLoop(renderer)`.
 
+// ── Turn Manager GUI ──
+// Demo: three actors (Player, Enemy A, Enemy B) cycling through move→attack phases.
+// Enemies auto-advance after a short wait; the player advances manually via the
+// "Advance" button. Shows how a real game would gate input on `state.actor.id`.
+const turns = createTurnManager({
+  actors: [{ id: 'player', team: 'heroes' }, { id: 'enemy-a', team: 'foes' }, { id: 'enemy-b', team: 'foes' }],
+  phases: ['move', 'attack'],
+});
+
+// HUD label wired to turn events
+const _turnLabel = hud.text({ anchor: 'top-left', x: 12, y: 90, style: 'font:12px monospace;color:#aabbff;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:4px;white-space:pre' });
+_turnLabel.hide();
+
+turns.on('turnStart', s => {
+  _turnLabel.show();
+  _turnLabel.setText(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
+  // Enemy AI: auto-advance after 0.6 s
+  if (s.actor.team !== 'heroes') timer.after(0.6, () => { if (turns.active) turns.advance(); });
+});
+turns.on('phaseChange', s => {
+  _turnLabel.setText(`Round ${s.round}  ·  ${s.actor.id.toUpperCase()}  [${s.phase}]`);
+  if (s.actor.team !== 'heroes') timer.after(0.6, () => { if (turns.active) turns.advance(); });
+});
+turns.on('roundStart', s => {
+  // Re-sort each round: player always first, then enemies in random order
+  turns.reorder(q => {
+    const heroes  = q.filter(a => a.team === 'heroes');
+    const enemies = q.filter(a => a.team !== 'heroes').sort(() => Math.random() - 0.5);
+    return [...heroes, ...enemies];
+  });
+});
+
+const tmFolder = gui.addFolder('Turn Manager');
+const _tmState = { running: false };
+tmFolder.add({ start() { turns.start(); _tmState.running = true; tmFolder.controllers[0].updateDisplay(); } }, 'start').name('Start');
+tmFolder.add({ stop()  { turns.stop();  _tmState.running = false; _turnLabel.hide(); tmFolder.controllers[0].updateDisplay(); } }, 'stop').name('Stop');
+tmFolder.add({ advance() { turns.advance(); } }, 'advance').name('Player: Advance turn');
+tmFolder.add({ skip()    { turns.skipTurn(); } }, 'skip').name('Player: Skip turn');
+
+// ── Inventory GUI ──
+// Demo: a small loot bag with 6 slots and a 4-slot equipment strip (weapon/offhand/head/body).
+// "Loot: pick up" drops a random item from the world-item table. "Drop" removes one of each.
+const items = createItemRegistry();
+items.define({ id: 'sword',   name: 'Iron Sword',   category: 'weapon',      data: { atk: 10 } });
+items.define({ id: 'shield',  name: 'Wood Shield',  category: 'offhand',     data: { def: 5  } });
+items.define({ id: 'helm',    name: 'Iron Helm',    category: 'head',        data: { def: 3  } });
+items.define({ id: 'potion',  name: 'Health Potion', category: 'consumable', stackSize: 10, data: { hp: 30 } });
+items.define({ id: 'arrow',   name: 'Arrow',        category: 'ammo',        stackSize: 99, data: { atk: 2 } });
+items.define({ id: 'gold',    name: 'Gold Coin',    category: 'currency',    stackSize: 999 });
+
+const playerBag = createInventory(6);
+playerBag.setSlotTag(0, 'weapon');
+playerBag.setSlotTag(1, 'offhand');
+playerBag.setSlotTag(2, 'head');
+
+playerBag.on('add',    ev => toast(`+ ${ev.count}× ${ev.item.name}`));
+playerBag.on('remove', ev => toast(`- ${ev.count}× ${ev.item.name}`));
+
+function _invSummary() {
+  return playerBag.slots.map((s, i) => {
+    const tag = s.tag ? `[${s.tag}] ` : `[${i}] `;
+    return s.stack ? `${tag}${s.stack.item.name} ×${s.stack.count}` : `${tag}—`;
+  }).join('\n');
+}
+
+const _lootTable = ['sword', 'shield', 'helm', 'potion', 'arrow', 'gold'];
+const invFolder = gui.addFolder('Inventory');
+invFolder.add({ loot() {
+  const id   = _lootTable[Math.floor(Math.random() * _lootTable.length)];
+  const item = items.get(id)!;
+  const { overflow } = playerBag.add(item, id === 'gold' ? 10 : 1);
+  if (overflow > 0) toast('Inventory full!');
+  invFolder.controllers.find(c => (c as any)._name === 'Contents')?.updateDisplay();
+} }, 'loot').name('Loot: pick up random item');
+invFolder.add({ drop() {
+  const filled = playerBag.slots.filter(s => s.stack);
+  if (filled.length === 0) { toast('Nothing to drop'); return; }
+  const slot = filled[Math.floor(Math.random() * filled.length)];
+  playerBag.remove(slot.stack!.item.id, 1);
+  invFolder.controllers.find(c => (c as any)._name === 'Contents')?.updateDisplay();
+} }, 'drop').name('Drop: remove random item');
+invFolder.add({ clear() { playerBag.clear(); invFolder.controllers.find(c => (c as any)._name === 'Contents')?.updateDisplay(); } }, 'clear').name('Clear all');
+invFolder.add({ get Contents() { return _invSummary(); } }, 'Contents').name('Contents').listen();
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
