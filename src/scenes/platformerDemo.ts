@@ -230,24 +230,24 @@ export function createPlatformerScene(ctx: DemoCtx) {
         // Player input
         const moveX = (input.down('ArrowRight') || input.down('KeyD') ? 1 : 0)
                     - (input.down('ArrowLeft')  || input.down('KeyA') ? 1 : 0)
-        const gY = groundY(playerMesh.position.x)
-        const grounded = playerMesh.position.y <= gY + 0.01
 
         if (input.consume('ArrowUp') || input.consume('KeyW') || input.consume('Space')) {
           if (!platCtrl.dashing) platCtrl.jump()
         }
         if (input.down('ShiftLeft') || input.down('ShiftRight')) {
-          if (platCtrl.canDash) {
-            platCtrl.dash()
-          }
+          if (platCtrl.canDash) platCtrl.dash()
         }
         if (input.consume('KeyF')) {
           playerBullets.spawn(playerMesh.position, { x: 1, y: 0, z: 0 }, { speed: 15, lifetime: 2, radius: 0.15 })
         }
 
+        // Move X first, then recompute gY so platform edges are detected with the updated position
         if (!platCtrl.dashing) platCtrl.setVelocityX(moveX * 5)
-        platCtrl.update(dt, grounded)
         playerMesh.position.x += platCtrl.velocity.x * dt
+        if (Math.abs(playerMesh.position.x) > 11) playerMesh.position.x = Math.sign(playerMesh.position.x) * 11
+        const gY = groundY(playerMesh.position.x)
+        const grounded = playerMesh.position.y <= gY + 0.01
+        platCtrl.update(dt, grounded)
         playerMesh.position.y += platCtrl.velocity.y * dt
         if (playerMesh.position.y < gY) { playerMesh.position.y = gY; platCtrl.land() }
         if (Math.abs(playerMesh.position.x) > 11) playerMesh.position.x = Math.sign(playerMesh.position.x) * 11
