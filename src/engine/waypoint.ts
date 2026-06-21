@@ -138,7 +138,7 @@ export function createWaypointFollower(
     },
 
     pause()   { _paused = true },
-    resume()  { _paused = false; if (_done && !loop) { _done = false; goto(0) } },
+    resume()  { _paused = false; if (_done && !loop) { _done = false; follower.goto(0) } },
     reverse() { dir = -dir; [cur, next] = [next, cur]; prog = 1 - prog },
 
     on(event, fn) {
