@@ -30,6 +30,8 @@ export interface QuestDef {
   description?: string
   tasks:        QuestTaskDef[]
   onComplete?:  () => void
+  /** Quest IDs that must be complete before this quest can be started. */
+  requires?:    string[]
 }
 
 export interface QuestTask {
