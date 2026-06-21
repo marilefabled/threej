@@ -106,7 +106,7 @@ export function createNavigationScene(ctx: DemoCtx) {
       ctx.controls.target.set(OFFSET_X, 0, 7)
       ctx.controls.update()
 
-      markers.add('player', walkerMesh, 'Walker')
+      markers.add('waypoint', walkerMesh, 'Walker')
 
       folder = ctx.gui.addFolder('Navigation Demo')
       folder.add({ showFog() { fog.visible = !fog.visible; fog.update({ col: startCell.col, row: startCell.row }) } }, 'showFog').name('Toggle fog of war')
