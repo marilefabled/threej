@@ -315,7 +315,8 @@ export function createGrid(scene: THREE.Scene, opts: GridOpts): Grid {
       for (const nb of neighbors(cur.col, cur.row, diagonal)) {
         const nk = key(nb)
         if (closed.has(nk) || _blocked[nk]) continue
-        const stepCost = (diagonal && nb.col !== cur.col && nb.row !== cur.row) ? 1.414 : 1
+        const stepCost = ((diagonal && nb.col !== cur.col && nb.row !== cur.row) ? 1.414 : 1)
+                       * (_weights[nk] ?? 1)
         const ng = cg + stepCost
         if (ng < (gCost.get(nk) ?? Infinity)) {
           gCost.set(nk, ng)
