@@ -223,16 +223,20 @@ export function createMinimap(
   }
 
   // --- Public API ---
-  function addMarker(obj: THREE.Object3D, markerOpts: MinimapMarkerOpts = {}): () => void {
+  function addMarker(obj: THREE.Object3D, markerOpts: MinimapMarkerOpts = {}): MinimapMarkerHandle {
     const entry: MarkerEntry = {
       obj,
       color: markerOpts.color ?? '#ffaa00',
       label: markerOpts.label ?? '',
     };
     markers.push(entry);
-    return () => {
-      const i = markers.indexOf(entry);
-      if (i !== -1) markers.splice(i, 1);
+    return {
+      setColor(color) { entry.color = color },
+      setLabel(label) { entry.label = label },
+      remove() {
+        const i = markers.indexOf(entry);
+        if (i !== -1) markers.splice(i, 1);
+      },
     };
   }
 
