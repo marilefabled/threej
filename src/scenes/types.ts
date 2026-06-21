@@ -15,6 +15,7 @@ export interface DemoCtx {
   timer:    any
   shake:    any
   controls: any
+  physics:  any
   zoom:     { freeze(): void; unfreeze(): void; setDemo(px: number, py: number, pz: number, tx: number, ty: number, tz: number): void }
   toast:    (msg: string) => void
 }
