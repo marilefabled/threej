@@ -170,6 +170,52 @@ export function createSteeringAgent(opts: SteeringOpts = {}): SteeringAgent {
       agent.flee(_tmp2)
     },
 
+    cohesion(neighbours, radius = 3) {
+      let cx = 0, cz = 0, count = 0
+      for (const n of neighbours) {
+        const dx = (n.position as any).x - position.x
+        const dz = (n.position as any).z - position.z
+        const d = Math.sqrt(dx * dx + dz * dz)
+        if (d < 0.001 || d > radius) continue
+        cx += (n.position as any).x; cz += (n.position as any).z; count++
+      }
+      if (count > 0) {
+        _tmp2.set(cx / count, position.y, cz / count)
+        agent.seek(_tmp2)   // seek() uses _tmp internally; _tmp2 is safe as target
+      }
+    },
+
+    alignment(neighbours, radius = 3) {
+      let vx = 0, vz = 0, count = 0
+      for (const n of neighbours) {
+        const dx = (n.position as any).x - position.x
+        const dz = (n.position as any).z - position.z
+        const d = Math.sqrt(dx * dx + dz * dz)
+        if (d < 0.001 || d > radius) continue
+        vx += (n.velocity as any).x; vz += (n.velocity as any).z; count++
+      }
+      if (count > 0) {
+        _tmp.set(vx / count, 0, vz / count)
+        _force.add(_steer(_tmp))
+      }
+    },
+
+    flock(neighbours, opts = {}) {
+      const { radius = 3, weights: w = {} } = opts
+      const { separate: ws = 1.5, cohesion: wc = 1.0, align: wa = 1.0, wander: ww = 0.5 } = w
+
+      // Save any pre-flock accumulated force, then run each behavior in isolation
+      // so we can scale each contribution independently.
+      _flockAcc.copy(_force)
+
+      _force.set(0, 0, 0); agent.wander();                    _flockAcc.addScaledVector(_force, ww)
+      _force.set(0, 0, 0); agent.separate(neighbours, radius); _flockAcc.addScaledVector(_force, ws)
+      _force.set(0, 0, 0); agent.cohesion(neighbours, radius); _flockAcc.addScaledVector(_force, wc)
+      _force.set(0, 0, 0); agent.alignment(neighbours, radius); _flockAcc.addScaledVector(_force, wa)
+
+      _force.copy(_flockAcc)
+    },
+
     separate(neighbours, radius = 2) {
       const force = _tmp2.set(0, 0, 0)
       let count = 0
