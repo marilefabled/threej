@@ -810,6 +810,114 @@ invFolder.add({ drop() {
 invFolder.add({ clear() { playerBag.clear(); invFolder.controllers.find(c => (c as any)._name === 'Contents')?.updateDisplay(); } }, 'clear').name('Clear all');
 invFolder.add({ get Contents() { return _invSummary(); } }, 'Contents').name('Contents').listen();
 
+// ── Stat block GUI ──
+const playerStats = createStatBlock({
+  hp:  { base: 100, max: 100, regen: 1 },
+  mp:  { base: 50,  max: 50,  regen: 2 },
+  atk: { base: 15 },
+  def: { base: 5  },
+});
+playerStats.on('depleted', 'hp', () => toast('☠ HP depleted!'));
+playerStats.on('recovered', 'hp', () => toast('♥ HP recovered'));
+
+const _statsObj = {
+  get HP()  { return `${Math.round(playerStats.get('hp'))} / ${playerStats.getMax('hp')}` },
+  get MP()  { return `${Math.round(playerStats.get('mp'))} / ${playerStats.getMax('mp')}` },
+  get ATK() { return playerStats.get('atk') },
+  get DEF() { return playerStats.get('def') },
+};
+const statsFolder = gui.addFolder('Stat Block');
+statsFolder.add(_statsObj, 'HP').listen();
+statsFolder.add(_statsObj, 'MP').listen();
+statsFolder.add(_statsObj, 'ATK').listen();
+statsFolder.add(_statsObj, 'DEF').listen();
+statsFolder.add({ damage() { playerStats.modify('hp', -20); } }, 'damage').name('Damage -20 HP');
+statsFolder.add({ heal()   { playerStats.restore('hp'); } }, 'heal').name('Heal to full');
+statsFolder.add({ buff()   { playerStats.buff('atk', 'power-up', 10); } }, 'buff').name('Buff ATK +10');
+statsFolder.add({ debuff() { playerStats.debuff('def', 'weaken', 3); } }, 'debuff').name('Debuff DEF -3');
+statsFolder.add({ clear()  { playerStats.clearAllBuffs(); } }, 'clear').name('Clear all buffs');
+
+// ── Fog of War GUI ──
+const fog = createFogOfWar(scene, grid, { sightRange: 4, y: 0.03 });
+const _fowViewer = { col: 6, row: 6 };
+const fowFolder = gui.addFolder('Fog of War');
+fowFolder.add(fog, 'visible').name('Show fog overlay');
+fowFolder.add(_fowViewer, 'col', 0, 11, 1).name('Viewer col').onChange(() => fog.update(_fowViewer));
+fowFolder.add(_fowViewer, 'row', 0, 11, 1).name('Viewer row').onChange(() => fog.update(_fowViewer));
+fowFolder.add({ update() { fog.update(_fowViewer); } }, 'update').name('Update LoS now');
+fowFolder.add({ revealAll() { fog.revealAll(); } }, 'revealAll').name('Reveal all');
+fowFolder.add({ hideAll() { fog.hideAll(); } }, 'hideAll').name('Hide all (keep explored)');
+
+// ── Ability set GUI ──
+const playerAbilities = createAbilitySet();
+playerAbilities.add({ id: 'strike', name: 'Strike',  cooldown: 1.5, use() { toast('⚔ Strike!') } });
+playerAbilities.add({ id: 'heal',   name: 'Heal',    cooldown: 8,   use() { playerStats.modify('hp', 30); toast('💚 Heal +30 HP') } });
+playerAbilities.add({ id: 'blast',  name: 'Blast',   cooldown: 3.5, use() { toast('💥 Blast!') } });
+playerAbilities.on('ready', slot => toast(`${slot.def.name} ready`));
+
+const _abilObj = {
+  get Strike_cd() { return playerAbilities.get('strike')?.cd.toFixed(1) ?? '—' },
+  get Heal_cd()   { return playerAbilities.get('heal')?.cd.toFixed(1) ?? '—' },
+  get Blast_cd()  { return playerAbilities.get('blast')?.cd.toFixed(1) ?? '—' },
+};
+const abilFolder = gui.addFolder('Abilities');
+abilFolder.add(_abilObj, 'Strike_cd').name('Strike cd (s)').listen();
+abilFolder.add({ use() { if (!playerAbilities.use('strike')) toast('Strike on cooldown'); } }, 'use').name('Use Strike');
+abilFolder.add(_abilObj, 'Heal_cd').name('Heal cd (s)').listen();
+abilFolder.add({ use() { if (!playerAbilities.use('heal')) toast('Heal on cooldown'); } }, 'use').name('Use Heal');
+abilFolder.add(_abilObj, 'Blast_cd').name('Blast cd (s)').listen();
+abilFolder.add({ use() { if (!playerAbilities.use('blast')) toast('Blast on cooldown'); } }, 'use').name('Use Blast');
+
+// ── Waypoint follower GUI ──
+const _patrolPoints = [
+  { x: -4, y: 0.5, z: -4 }, { x: 4, y: 0.5, z: -4 },
+  { x: 4,  y: 0.5, z:  4 }, { x: -4, y: 0.5, z:  4 },
+];
+const patrol = createWaypointFollower(_patrolPoints, { speed: 3, loop: true });
+patrol.on('reach', i => { /* waypoint reached */ });
+const _patrolMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.18, 8, 6),
+  new THREE.MeshBasicMaterial({ color: 0x00ffcc }),
+);
+_patrolMesh.visible = false;
+scene.add(_patrolMesh);
+
+const wpFolder = gui.addFolder('Waypoint Patrol');
+wpFolder.add({ start() { patrol.resume(); _patrolMesh.visible = true; } }, 'start').name('Start patrol');
+wpFolder.add({ pause() { patrol.pause(); } }, 'pause').name('Pause');
+wpFolder.add({ stop()  { patrol.pause(); _patrolMesh.visible = false; patrol.goto(0); } }, 'stop').name('Stop');
+wpFolder.add({ reverse() { patrol.reverse(); } }, 'reverse').name('Reverse direction');
+wpFolder.add({ get Pos() { const p = patrol.position; return `(${p.x.toFixed(1)}, ${p.z.toFixed(1)})`; } }, 'Pos').name('Position').listen();
+
+// ── Quest log GUI ──
+const questLog = createQuestLog();
+const demoQuest = questLog.add({
+  id: 'demo',
+  title: 'Engine Demo',
+  tasks: [
+    { id: 'use-ability',  label: 'Use an ability',    required: 1 },
+    { id: 'end-turns',    label: 'End 3 turns',       required: 3 },
+    { id: 'pick-up-item', label: 'Pick up 3 items',   required: 3 },
+  ],
+  onComplete: () => toast('🏆 Quest complete: Engine Demo!'),
+});
+playerAbilities.on('use', () => questLog.advance('demo', 'use-ability'));
+turns.on('turnEnd', s => { if (s.actor.id === 'player') questLog.advance('demo', 'end-turns'); });
+playerBag.on('add', ev => questLog.advance('demo', 'pick-up-item', ev.count));
+questLog.on('taskComplete', (q, tid) => toast(`✓ ${q.tasks.find(t => t.id === tid)?.label}`));
+
+function _questSummary() {
+  return demoQuest.tasks.map(t => `${t.done ? '✓' : '○'} ${t.label} (${t.current}/${t.required})`).join(' | ');
+}
+const questFolder = gui.addFolder('Quest Log');
+questFolder.add({ get Status() { return `${Math.round(demoQuest.progress * 100)}% — ${demoQuest.complete ? 'COMPLETE' : 'active'}`; } }, 'Status').name('Progress').listen();
+questFolder.add({ get Tasks() { return _questSummary(); } }, 'Tasks').name('Tasks').listen();
+questFolder.add({ force() { questLog.complete('demo'); } }, 'force').name('Force complete all');
+questFolder.add({ reset() {
+  demoQuest.tasks.forEach(t => { t.current = 0; });
+  toast('Quest reset');
+} }, 'reset').name('Reset quest');
+
 // ── Menu definitions ── defined here (after `saves` + `toast`) so closures are safe.
 const optionsMenu: MenuDef = {
   title: 'Options',
