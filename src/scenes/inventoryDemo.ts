@@ -244,7 +244,7 @@ export function createInventoryScene(ctx: DemoCtx) {
   group.add(glassTop)
 
   // 8. Lighting
-  const lightCenter = new THREE.PointLight(0xffaa55, 2.0, 16, 1.5)
+  const lightCenter = new THREE.PointLight(0xffaa55, 4.0, 16, 1.5)
   lightCenter.position.set(0, 5.5, -2)
   group.add(lightCenter)
 
