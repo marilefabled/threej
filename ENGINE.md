@@ -101,6 +101,7 @@ src/
     settings.ts         typed persistent game settings (localStorage) + graphics quality presets
     menu.ts             stack-based in-game menus: main menu · pause overlay · options submenus
     grid.ts             square-cell grid: world↔cell coords, A*, LoS, range, highlights, plane picking
+    behaviorTree.ts     composable AI decision trees: sequence/selector/parallel + decorators + A* ticks
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
   robot/              the figure (content)
