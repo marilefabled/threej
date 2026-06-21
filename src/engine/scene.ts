@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export function createScene({
   fov = 46,
   near = 0.1,
-  far = 100,
+  far = 500,
   cameraPos = new THREE.Vector3(0, 2.2, 8.5),
   target = new THREE.Vector3(0, 1.6, 0),
   background = 0x07070f,
