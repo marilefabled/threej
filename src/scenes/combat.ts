@@ -122,9 +122,10 @@ export function createCombatScene(ctx: DemoCtx) {
   enemyMesh.position.set(3, 0.9 + 0.35, 0); enemyMesh.castShadow = true
   group.add(enemyMesh)
 
-  // Labels (floating text via HUD markers) — raised to match new mesh Y
+  // Labels (floating text via HUD markers) — hidden until entered
   const playerLabel = ctx.hud.marker(new THREE.Vector3(OFFSET_X - 3, 2.4 + 0.35, 0), { html: 'Player', offsetY: 0 })
   const enemyLabel  = ctx.hud.marker(new THREE.Vector3(OFFSET_X + 3, 2.4 + 0.35, 0), { html: 'Enemy',  offsetY: 0 })
+  playerLabel.hide(); enemyLabel.hide()
 
   // HP bars — hidden until the scene is entered
   const playerBar = ctx.hud.bar({ anchor: 'bottom-left', x: 20, y: 60, width: 180, label: 'Player HP', color: '#4466ff' })
