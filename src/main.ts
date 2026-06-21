@@ -1710,7 +1710,7 @@ loop.start();
 
 // ── Register focused demo scenes (after loop so ctx.loop is valid in enter()) ──
 const demoCtx: DemoCtx = {
-  THREE, scene, camera, renderer, loop, gui, minimap, hud, audio, scenes, events, timer, shake, controls, toast,
+  THREE, scene, camera, renderer, loop, gui, minimap, hud, audio, scenes, events, timer, shake, controls, zoom, toast,
 };
 scenes.register('demo-steering',   createSteeringScene(demoCtx));
 scenes.register('demo-combat',     createCombatScene(demoCtx));
