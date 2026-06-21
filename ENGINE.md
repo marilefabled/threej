@@ -204,6 +204,11 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `branchDialogue.ts` | `createDialogueRunner<C>()` | `{ start(conv, ctx), advance(choiceIdx?), goto(id), end(), setFlag, clearFlag, hasFlag, setFlags, flags, active, running, conversation, on('node'\|'end', fn) }` |
 | `dialogueBox.ts` | `createDialogueBox(runner, opts?)` | `{ show(), hide(), complete(), visible, on('open'\|'close', fn), dispose() }` · opts: `typewriterSpeed`, `container`, `position`, `width` |
 | `noise.ts` | `createNoise(seed?)` | `{ noise2(x,y), noise3(x,y,z), fbm(x,y,opts?), fbm3(x,y,z,opts?), heightmap(cols,rows,opts?), seed(n) }` |
+| `statusEffect.ts` | `createStatusEffectSet()` | `{ apply(def, stats, stacks?), remove(id, stats), has, get, all, clear(stats), update(dt), on(event, fn) }` |
+| `steering.ts` | `createSteeringAgent(opts?)` | `{ seek, flee, arrive, wander, pursue, evade, separate, update(dt)→bool, reset, position, velocity, maxSpeed, maxForce }` |
+| `mapMarkers.ts` | `createMapMarkerLayer(minimap)` | `{ add(cat, obj, label?, style?)→handle, addAt(cat, x, z, label?)→handle, integrate(questLog), update(t), removeAll }` |
+| `tweens.ts` | named functions | `fadeIn/Out(obj)`, `popIn/Out(obj)`, `flyIn/Out(obj)`, `shake(obj)`, `tweenTo(target,vars)`, `stagger(targets,opts)`, `runSequence(...fns)`, `runParallel(...fns)`, `createTimeline(opts?)` |
+| `portraitStore.ts` | `createPortraitStore()` | `{ register(id, src), get(id), autoCanvas(id, color, initials?, size?), preload(ids?) }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 
