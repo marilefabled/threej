@@ -916,9 +916,12 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/ability.ts`** ✓ done — ability set: cooldown tracking, cancellable use(), ready events.
 - **`engine/waypoint.ts`** ✓ done — path follower: speed-based, loop/pingPong, reach/complete events.
 - **`engine/quest.ts`** ✓ done — quest log: multi-task objectives, advance/complete, quest events.
-- **Genre expansion — platformer** — jump arc, coyote time, jump buffer, platform detection.
-- **Genre expansion — projectile/shooter** — spawn, velocity, hit detection, TTL via pool.ts.
-- **Genre expansion — deck/cards** — shuffle, draw pile, hand, discard, roguelike loot tables.
+- **`engine/platformer.ts`** ✓ done — coyote time, jump buffer, variable height, land/jump/falloff events.
+- **`engine/projectile.ts`** ✓ done — pooled spawn, TTL, gravity, sphere hit detection.
+- **`engine/deck.ts`** ✓ done — draw/hand/discard + Fisher-Yates shuffle + weighted loot table.
+- **Dialogue tree / branching** — non-linear branching conversations beyond the current linear Ink setup.
+- **Map/minimap markers** — expand minimap with dynamic quest markers, fog reveal integration.
+- **Procedural noise** — Perlin/simplex noise + octave composition for terrain generation.
 - **GSAP timeline helpers in `engine/`** — reusable entrance/transition tweens.
 - **Tighten TypeScript** — replace the migration's `: any` option-bags with real
   interfaces, module by module.
