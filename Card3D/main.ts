@@ -18,8 +18,8 @@ const CARD_DATA: Record<string, CardDef> = {
   strike:   { name: 'Strike',   icon: '⚔️',  type: 'attack', value: 6,  cost: 1, desc: 'Deal 6 damage',    color: 0xef4444 },
   fireball: { name: 'Fireball', icon: '🔥',  type: 'attack', value: 9,  cost: 2, desc: 'Deal 9 damage',    color: 0xf97316 },
   slash:    { name: 'Slash',    icon: '🗡️',  type: 'attack', value: 4,  cost: 1, desc: 'Deal 4 damage',    color: 0xa855f7 },
-  block:    { name: 'Block',    icon: '🛡️',  type: 'defend', value: 5,  cost: 1, desc: 'Gain 5 block',     color: 0x3b82f6 },
-  barrier:  { name: 'Barrier',  icon: '✨',   type: 'defend', value: 8,  cost: 2, desc: 'Gain 8 block',     color: 0x6366f1 },
+  block:    { name: 'Absorb',   icon: '🔮',  type: 'defend', value: 2,  cost: 1, desc: 'Gain 2 absorb + heal 2', color: 0x818cf8 },
+  barrier:  { name: 'Shell',    icon: '💠',  type: 'defend', value: 4,  cost: 2, desc: 'Gain 4 absorb + heal 4', color: 0x6366f1 },
   heal:     { name: 'Heal',     icon: '💚',  type: 'heal',   value: 7,  cost: 1, desc: 'Restore 7 HP',     color: 0x22c55e },
 }
 
