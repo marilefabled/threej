@@ -457,6 +457,7 @@ function playCard(card: GameCard) {
   const def = cards.require(card.cardId)
   if (energy < def.cost) return
 
+  const val = scaledValue(def, card.tier)
   energy -= def.cost
   deck.play(card.id, true)
   setAnimating(true)
@@ -476,9 +477,9 @@ function playCard(card: GameCard) {
   const safety = timer.after(3.0, () => { if (_animating) done() })
 
   if (def.type === 'attack') {
-    const anim = def.value >= 8 ? animFireball : animStrike
+    const anim = val >= 8 ? animFireball : animStrike
     anim(player, targetPos, () => {
-      dealDamage(enemyStats, def.value)
+      dealDamage(enemyStats, val)
       shake.addTrauma(0.3)
       animHit(enemy)
       vfx.burst(targetPos, 12, { speed: 1.8, spread: 0.8, up: 0.3, life: 0.4, size: 0.12, color: def.color })
