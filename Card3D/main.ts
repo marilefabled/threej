@@ -509,15 +509,45 @@ function animHit(unit: ReturnType<typeof buildUnit>) {
 }
 
 // ── Damage resolution ─────────────────────────────────────────────────────
-function dealDamage(target: ReturnType<typeof createStatBlock>, amount: number): number {
+function dealDamage(
+  target: ReturnType<typeof createStatBlock>,
+  amount: number,
+  worldPos?: THREE.Vector3,
+): number {
   const block = target.get('block')
+  let absorbed = 0
   if (block > 0) {
-    const absorbed = Math.min(block, amount)
+    absorbed = Math.min(block, amount)
     target.modify('block', -absorbed)
     amount -= absorbed
   }
-  if (amount > 0) target.modify('hp', -amount)
+  if (absorbed > 0 && worldPos) {
+    const bpos = worldPos.clone(); bpos.y += 0.4
+    showFloatingNumber(bpos, `🛡 ${absorbed}`, '#818cf8')
+  }
+  if (amount > 0) {
+    target.modify('hp', -amount)
+    if (worldPos) showFloatingNumber(worldPos, `-${amount}`, '#f87171')
+  }
   return amount
+}
+
+function dealHeal(
+  target: ReturnType<typeof createStatBlock>,
+  amount: number,
+  worldPos?: THREE.Vector3,
+) {
+  target.modify('hp', amount)
+  if (worldPos) showFloatingNumber(worldPos, `+${amount}`, '#4ade80')
+}
+
+function dealBlock(
+  target: ReturnType<typeof createStatBlock>,
+  amount: number,
+  worldPos?: THREE.Vector3,
+) {
+  target.modify('block', amount)
+  if (worldPos) showFloatingNumber(worldPos, `🛡+${amount}`, '#a5b4fc')
 }
 
 // ── Play a card ───────────────────────────────────────────────────────────
