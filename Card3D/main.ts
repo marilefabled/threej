@@ -540,9 +540,23 @@ function animHeal(unit: Unit, onDone: () => void) {
 
 function animHit(unit: Unit) {
   const mat = unit.body.material as THREE.MeshStandardMaterial
-  mat.emissive.setHex(0xff0000); mat.emissiveIntensity = 2
-  timer.tween(0.18, p => { mat.emissiveIntensity = 2 * (1 - p) }, {
+  mat.emissive.setHex(0xff2200); mat.emissiveIntensity = 2.5
+  timer.tween(0.24, p => { mat.emissiveIntensity = 2.5 * (1 - p) }, {
     onComplete: () => { mat.emissiveIntensity = 0 }
+  })
+  // Knockback recoil — push away from the fight, stagger the body
+  const x0 = unit.group.position.x
+  const dir = Math.sign(x0)  // player (-2.5) recoils left, enemy (+2.5) recoils right
+  timer.tween(0.07, p => {
+    unit.group.position.x = x0 + dir * 0.32 * p
+    unit.body.rotation.z   = dir * 0.18 * p
+  }, {
+    onComplete: () => {
+      timer.tween(0.2, p => {
+        unit.group.position.x = x0 + dir * 0.32 * (1 - p)
+        unit.body.rotation.z   = dir * 0.18 * (1 - p)
+      })
+    }
   })
 }
 
