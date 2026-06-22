@@ -38,6 +38,8 @@ export interface StatBlock<K extends string = string> {
   modify(key: K, delta: number): void
   /** Reset to max. No-op if the stat has no cap. */
   restore(key: K): void
+  /** Update the ceiling for a stat (useful for scaling HP between encounters). */
+  setMax(key: K, value: number): void
 
   // ── Modifiers ─────────────────────────────────────────────────────────────
   /** Add a named additive modifier — re-using the same id replaces the old one. */
