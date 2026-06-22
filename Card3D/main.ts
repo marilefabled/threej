@@ -144,6 +144,7 @@ function buildUnit(color: number, accent: number) {
 
   return { group, body, head, armL, armR, legL, legR }
 }
+type Unit = ReturnType<typeof buildUnit>
 
 const player = buildUnit(0x3b82f6, 0x60a5fa)
 player.group.position.set(-2.5, 0, 0)
