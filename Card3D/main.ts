@@ -305,26 +305,41 @@ function doMerge(card: GameCard) {
   renderHand()
 }
 
+function toggleHold(card: GameCard) {
+  if (heldIds.has(card.id)) {
+    heldIds.delete(card.id)
+  } else {
+    if (heldIds.size >= MAX_HOLDS) return
+    heldIds.add(card.id)
+  }
+  renderHand()
+}
+
 // ── Render hand of cards ──────────────────────────────────────────────────
 function renderHand() {
   $hand.innerHTML = ''
   const isPlayerTurn = gameState.is('player_turn')
+  const canHoldMore = heldIds.size < MAX_HOLDS
+
   for (const card of deck.hand) {
-    const def = cards.require(card.cardId)
-    const val = scaledValue(def, card.tier)
-    const hasMerge = card.tier < MAX_TIER && !!findMergeTarget(card)
+    const def   = cards.require(card.cardId)
+    const val   = scaledValue(def, card.tier)
+    const isHeld    = heldIds.has(card.id)
+    const hasMerge  = card.tier < MAX_TIER && !!findMergeTarget(card)
     const tierClass = card.tier > 1 ? ` tier-${card.tier}` : ''
     const mergeClass = hasMerge ? ' mergeable' : ''
+    const heldClass  = isHeld ? ' held' : ''
+    const disabled   = !isPlayerTurn || energy < def.cost || _animating
 
-    const descText = def.type === 'attack' ? `Deal ${val} damage`
+    const descText = def.type === 'attack' ? `Deal ${val} dmg`
                    : def.type === 'defend' ? `Gain ${val} block`
                    : `Restore ${val} HP`
 
     const el = document.createElement('div')
-    el.className = 'card' + tierClass + mergeClass +
-      ((!isPlayerTurn || energy < def.cost || _animating) ? ' disabled' : '')
+    el.className = 'card' + tierClass + mergeClass + heldClass + (disabled ? ' disabled' : '')
 
     el.innerHTML = `
+      ${isHeld ? '<span class="hold-badge">HELD</span>' : ''}
       <span class="tier-badge t${card.tier}">${TIER_ROMAN[card.tier]}</span>
       <div class="icon">${def.icon}</div>
       <div class="name">${def.name}</div>
@@ -332,17 +347,35 @@ function renderHand() {
       <div class="cost">⚡ ${def.cost}</div>
     `
 
-    if (hasMerge && isPlayerTurn && !_animating) {
-      const btn = document.createElement('button')
-      btn.className = 'merge-btn'
-      btn.textContent = '⬆ MERGE'
-      btn.addEventListener('click', e => { e.stopPropagation(); doMerge(card) })
-      el.appendChild(btn)
+    if (isPlayerTurn && !_animating) {
+      if (hasMerge) {
+        const btn = document.createElement('button')
+        btn.className = 'merge-btn'
+        btn.textContent = '⬆ MERGE'
+        btn.addEventListener('click', e => { e.stopPropagation(); doMerge(card) })
+        el.appendChild(btn)
+      }
+      if (!isHeld && canHoldMore || isHeld) {
+        const hbtn = document.createElement('button')
+        hbtn.className = 'hold-btn'
+        hbtn.textContent = isHeld ? '📌 RELEASE' : '📌 HOLD'
+        hbtn.addEventListener('click', e => { e.stopPropagation(); toggleHold(card) })
+        el.appendChild(hbtn)
+      }
     }
 
-    el.addEventListener('click', () => playCard(card))
+    el.addEventListener('click', () => { if (!disabled) playCard(card) })
     $hand.appendChild(el)
   }
+
+  // AP bonus preview: show +draw bonus for leftover energy
+  if (isPlayerTurn && energy > 0) {
+    $apBonus.textContent = `⚡${energy} left → +${energy} card${energy > 1 ? 's' : ''} next turn`
+    $apBonus.classList.add('show')
+  } else {
+    $apBonus.classList.remove('show')
+  }
+
   updateHUD()
 }
 
