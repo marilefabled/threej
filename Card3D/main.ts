@@ -595,7 +595,7 @@ function playCard(card: GameCard) {
     })
   } else if (def.type === 'defend') {
     animBlock(player, () => {
-      dealBlock(playerStats, val, playerHeadPos)
+      dealAbsorb(playerStats, val, playerHeadPos)
       updateHUD()
       timer.after(0.12, () => { safety.cancel(); done() })
     })
