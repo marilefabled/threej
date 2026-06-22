@@ -317,12 +317,9 @@ function doMerge(card: GameCard) {
 }
 
 function toggleHold(card: GameCard) {
-  if (heldIds.has(card.id)) {
-    heldIds.delete(card.id)
-  } else {
-    if (heldIds.size >= MAX_HOLDS) return
-    heldIds.add(card.id)
-  }
+  if (heldIds.has(card.id)) heldIds.delete(card.id)
+  else if (heldIds.size < MAX_HOLDS) heldIds.add(card.id)
+  else return
   renderHand()
 }
 
