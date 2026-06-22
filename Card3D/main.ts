@@ -463,26 +463,27 @@ function animBlock(unit: Unit, onDone: () => void) {
 }
 
 function animHeal(unit: Unit, onDone: () => void) {
-  const pos = unit.group.position.clone()
+  const base = unit.group.position.clone()
+  const _sp = new THREE.Vector3()
+  let elapsed = 0
+  const stream = timer.every(0.04, () => {
+    elapsed += 0.04
+    _sp.copy(base)
+    _sp.y += 0.5 + elapsed * 1.5
+    _sp.x += (Math.random() - 0.5) * 0.8
+    _sp.z += (Math.random() - 0.5) * 0.8
+    vfx.burst(_sp, 2, { speed: 0.3, spread: 0.2, up: 1.5, life: 0.45, size: 0.1, color: 0x22c55e })
+  })
   timer.tween(0.32, p => {
     unit.body.position.y = 1.0 + Math.sin(p * Math.PI) * 0.2
     ;(unit.body.material as THREE.MeshStandardMaterial).emissive.setHex(0x22c55e)
     ;(unit.body.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.sin(p * Math.PI) * 1.5
   }, {
     onComplete: () => {
+      stream.cancel()
       ;(unit.body.material as THREE.MeshStandardMaterial).emissiveIntensity = 0
       onDone()
     }
-  })
-  let acc = 0
-  const stream = timer.every(0.04, () => {
-    acc += 0.04
-    const p = pos.clone()
-    p.y += 0.5 + acc * 1.5
-    p.x += (Math.random() - 0.5) * 0.8
-    p.z += (Math.random() - 0.5) * 0.8
-    vfx.burst(p, 2, { speed: 0.3, spread: 0.2, up: 1.5, life: 0.45, size: 0.1, color: 0x22c55e })
-    if (acc >= 0.28) stream.cancel()
   })
 }
 
