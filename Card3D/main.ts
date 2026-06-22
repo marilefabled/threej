@@ -147,11 +147,12 @@ function buildUnit(color: number, accent: number) {
 
 const player = buildUnit(0x3b82f6, 0x60a5fa)
 player.group.position.set(-2.5, 0, 0)
+player.group.rotation.y = -Math.PI / 2
 scene.add(player.group)
 
 const enemy = buildUnit(0xef4444, 0xfca5a5)
 enemy.group.position.set(2.5, 0, 0)
-enemy.group.rotation.y = Math.PI
+enemy.group.rotation.y = Math.PI / 2
 scene.add(enemy.group)
 
 // ── Engine systems ────────────────────────────────────────────────────────
