@@ -225,7 +225,26 @@ const $goTitle = document.getElementById('go-title')!
 const $goSub = document.getElementById('go-sub')!
 const $goRestart = document.getElementById('go-restart')!
 
+// ── Floating damage / heal numbers ────────────────────────────────────────
+function worldToScreen(pos: THREE.Vector3): { x: number; y: number } {
+  const v = pos.clone().project(camera)
+  return { x: (v.x + 1) / 2 * innerWidth, y: (-v.y + 1) / 2 * innerHeight }
+}
+
+function showFloatingNumber(worldPos: THREE.Vector3, text: string, color: string) {
+  const { x, y } = worldToScreen(worldPos)
+  const el = document.createElement('div')
+  el.className = 'dmg-float'
+  el.textContent = text
+  el.style.color = color
+  el.style.left = `${x - 20}px`
+  el.style.top  = `${y - 40}px`
+  document.body.appendChild(el)
+  setTimeout(() => el.remove(), 950)
+}
+
 // ── HUD updates ───────────────────────────────────────────────────────────
+let _lastEnergy = MAX_ENERGY
 function updateHUD() {
   const php = playerStats.get('hp'), phMax = playerStats.getMax('hp')!
   const ehp = enemyStats.get('hp'),  ehMax = enemyStats.getMax('hp')!
@@ -241,6 +260,12 @@ function updateHUD() {
   $blockEnemy.classList.toggle('show', eb > 0)
 
   $energy.textContent = `⚡ ${energy} / ${MAX_ENERGY}`
+  if (energy !== _lastEnergy) {
+    $energy.style.transform = 'translateX(-50%) scale(1.3)'
+    setTimeout(() => { $energy.style.transform = 'translateX(-50%) scale(1)' }, 200)
+    _lastEnergy = energy
+  }
+  $energy.style.transition = 'transform .15s ease'
 }
 
 // ── Merge logic ───────────────────────────────────────────────────────────
