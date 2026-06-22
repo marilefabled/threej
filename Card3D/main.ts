@@ -582,10 +582,13 @@ function playCard(card: GameCard) {
   // Safety: force-clear animation if callback chain breaks
   const safety = timer.after(3.0, () => { if (_animating) done() })
 
+  const enemyHeadPos = enemy.group.position.clone(); enemyHeadPos.y += 2.2
+  const playerHeadPos = player.group.position.clone(); playerHeadPos.y += 2.2
+
   if (def.type === 'attack') {
     const anim = val >= 8 ? animFireball : animStrike
     anim(player, targetPos, () => {
-      dealDamage(enemyStats, val)
+      dealDamage(enemyStats, val, enemyHeadPos)
       shake.addTrauma(0.3)
       animHit(enemy)
       vfx.burst(targetPos, 12, { speed: 1.8, spread: 0.8, up: 0.3, life: 0.4, size: 0.12, color: def.color })
@@ -594,13 +597,13 @@ function playCard(card: GameCard) {
     })
   } else if (def.type === 'defend') {
     animBlock(player, () => {
-      playerStats.modify('block', val)
+      dealBlock(playerStats, val, playerHeadPos)
       updateHUD()
       timer.after(0.2, () => { safety.cancel(); done() })
     })
   } else {
     animHeal(player, () => {
-      playerStats.modify('hp', val)
+      dealHeal(playerStats, val, playerHeadPos)
       updateHUD()
       timer.after(0.2, () => { safety.cancel(); done() })
     })
