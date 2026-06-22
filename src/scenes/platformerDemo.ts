@@ -348,18 +348,20 @@ export function createPlatformerScene(ctx: DemoCtx) {
         }
 
         // ── 4. Enemy patrol + shoot ──────────────────────────────────────────
-        enemyMesh.position.x += enemyDir * 2.5 * dt
-        if (Math.abs(enemyMesh.position.x) > 9) enemyDir *= -1
-        _enemyShootTimer -= dt
-        if (_enemyShootTimer <= 0) {
-          _enemyShootTimer = 2.5
-          const dx = playerMesh.position.x - enemyMesh.position.x
-          const dy = playerMesh.position.y - enemyMesh.position.y
-          const len = Math.sqrt(dx * dx + dy * dy) || 1
-          bullets.spawn(enemyMesh.position, { x: dx / len, y: dy / len, z: 0 }, {
-            speed: 7, lifetime: 3, radius: 0.15,
-            tracking: { target: playerMesh, force: 2 },
-          })
+        if (_enemyAlive) {
+          enemyMesh.position.x += enemyDir * 2.5 * dt
+          if (Math.abs(enemyMesh.position.x) > 9) enemyDir *= -1
+          _enemyShootTimer -= dt
+          if (_enemyShootTimer <= 0) {
+            _enemyShootTimer = 2.5
+            const dx = playerMesh.position.x - enemyMesh.position.x
+            const dy = playerMesh.position.y - enemyMesh.position.y
+            const len = Math.sqrt(dx * dx + dy * dy) || 1
+            bullets.spawn(enemyMesh.position, { x: dx / len, y: dy / len, z: 0 }, {
+              speed: 7, lifetime: 3, radius: 0.15,
+              tracking: { target: playerMesh, force: 2 },
+            })
+          }
         }
 
         // ── 5. Projectiles ───────────────────────────────────────────────────
@@ -376,15 +378,42 @@ export function createPlatformerScene(ctx: DemoCtx) {
         pa.forEach((p, i) => { _mat.setPosition(p.position.x, p.position.y, p.position.z); pBulletMesh.setMatrixAt(i, _mat) })
         pBulletMesh.instanceMatrix.needsUpdate = true
 
-        bullets.check([{ position: playerMesh.position, radius: 0.28 }])
+        // Enemy hit by player bullets
+        if (_enemyAlive) {
+          playerBullets.check([{ position: enemyMesh.position, radius: 0.32 }])
+        }
+        // Player hit by enemy bullets (skip during invincibility)
+        if (_iframes <= 0) {
+          bullets.check([{ position: playerMesh.position, radius: 0.28 }])
+        }
       })
 
       bullets.on('hit', () => {
+        if (_iframes > 0) return
         _lives = Math.max(0, _lives - 1)
+        _iframes = 1.2
         ctx.shake.addTrauma(0.35)
         updateHUD()
-        if (_lives === 0) ctx.toast('☠ Game over — reset to try again')
+        if (_lives === 0) ctx.toast('☠ Game over — press Reset')
         else ctx.toast(`Hit! Lives: ${_lives}`)
+      })
+
+      playerBullets.on('hit', () => {
+        if (!_enemyAlive) return
+        _enemyHP--
+        ;(enemyMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.5
+        ctx.timer.tween(0.15, () => {}).then(() => {
+          if (_enemyAlive) (enemyMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35
+        })
+        if (_enemyHP <= 0) {
+          _enemyAlive = false
+          _kills++
+          enemyMesh.visible = false
+          _enemyRespawnTimer = 4.0
+          ctx.shake.addTrauma(0.3)
+          ctx.toast(`Enemy down! Kills: ${_kills} — respawns in 4 s`)
+          updateHUD()
+        }
       })
     },
     exit() {
