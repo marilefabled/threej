@@ -103,13 +103,15 @@ export function createPlatformerScene(ctx: DemoCtx) {
   ]
 
   // HUD
-  const livesLabel = ctx.hud.text({ anchor: 'bottom-right', x: 20, y: 90, className: 'hud-text', style: 'font:13px monospace;color:#ffe055;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
+  const livesLabel = ctx.hud.text({ anchor: 'bottom-right', x: 20, y: 90, style: 'font:13px monospace;color:#ffe055;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
+  const killsLabel = ctx.hud.text({ anchor: 'bottom-right', x: 20, y: 120, style: 'font:13px monospace;color:#44ff88;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
   const infoLabel  = ctx.hud.text({ anchor: 'top-center', y: 100, style: 'font:11px monospace;color:#aabbff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:4px' })
-  livesLabel.hide(); infoLabel.hide()
+  livesLabel.hide(); killsLabel.hide(); infoLabel.hide()
 
   function updateHUD() {
-    livesLabel.set(`Lives: ${'♥'.repeat(_lives)}`)
-    infoLabel.set(`WASD/Arrows: move | W/Up/Space: jump | Shift: dash | F: shoot | Air jump: double-jump`)
+    livesLabel.set(`Lives: ${'♥'.repeat(Math.max(0, _lives))}`)
+    killsLabel.set(`Kills: ${_kills}`)
+    infoLabel.set(`WASD/Arrows: move  |  W/Space: jump (double-jump in air)  |  Shift: dash  |  F: shoot`)
   }
 
   // ── VISUAL ENVIRONMENT ─────────────────────────────────────────────────────
