@@ -427,13 +427,13 @@ function playCard(card: GameCard) {
     animBlock(player, () => {
       playerStats.modify('block', def.value)
       updateHUD()
-      timer.after(0.2, () => { safety(); done() })
+      timer.after(0.2, () => { safety.cancel(); done() })
     })
   } else {
     animHeal(player, () => {
       playerStats.modify('hp', def.value)
       updateHUD()
-      timer.after(0.2, () => { safety(); done() })
+      timer.after(0.2, () => { safety.cancel(); done() })
     })
   }
 }
