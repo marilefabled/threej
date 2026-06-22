@@ -718,18 +718,22 @@ $endTurn.addEventListener('click', () => {
 function checkDeath(): boolean {
   if (enemyStats.get('hp') <= 0) {
     gameState.set('game_over')
-    $goTitle.textContent = 'VICTORY'
-    $goTitle.style.color = '#22d3ee'
-    $goSub.textContent = `Won in ${turnCount} turns`
-    $gameOver.classList.add('show')
+    timer.after(0.65, () => {
+      $goTitle.textContent = 'VICTORY'
+      $goTitle.style.color = '#22d3ee'
+      $goSub.textContent = `Won in ${turnCount} turns`
+      $gameOver.classList.add('show')
+    })
     return true
   }
   if (playerStats.get('hp') <= 0) {
     gameState.set('game_over')
-    $goTitle.textContent = 'DEFEATED'
-    $goTitle.style.color = '#ef4444'
-    $goSub.textContent = 'Better luck next time'
-    $gameOver.classList.add('show')
+    timer.after(0.65, () => {
+      $goTitle.textContent = 'DEFEATED'
+      $goTitle.style.color = '#ef4444'
+      $goSub.textContent = 'Better luck next time'
+      $gameOver.classList.add('show')
+    })
     return true
   }
   return false
