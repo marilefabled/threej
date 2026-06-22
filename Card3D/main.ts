@@ -382,10 +382,13 @@ function renderHand() {
 }
 
 // ── Banner flash ──────────────────────────────────────────────────────────
+let _flashHandle: { cancel(): void } | null = null
+
 function flash(text: string, duration = 0.8) {
+  _flashHandle?.cancel()
   $banner.textContent = text
   $banner.classList.add('show')
-  timer.after(duration, () => $banner.classList.remove('show'))
+  _flashHandle = timer.after(duration, () => { $banner.classList.remove('show'); _flashHandle = null })
 }
 
 // ── Animations ────────────────────────────────────────────────────────────
