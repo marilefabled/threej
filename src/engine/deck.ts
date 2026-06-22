@@ -48,6 +48,8 @@ export interface Deck<T extends CardBase = CardBase> {
   reshuffle(): void
   /** Move ALL cards back to the draw pile and shuffle — full reset. */
   reset(): void
+  /** Replace the deck's entire contents with a new set of cards (e.g. on game restart). */
+  reinit(cards: T[]): void
   /** Push a card directly onto the top of the draw pile (e.g. after a merge). */
   inject(card: T): void
   /** Push a card directly into the discard pile so it cycles back naturally. */
