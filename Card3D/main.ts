@@ -437,14 +437,28 @@ const _wp = new THREE.Vector3()
 function animStrike(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
   const startX = unit.group.position.x
   const dir = Math.sign(targetPos.x - startX)
-  timer.tween(0.11, p => {
-    unit.group.position.x = startX + dir * p * 1.4
-    unit.armR.rotation.x = -p * 1.8
+  // Windup — step back, raise arm behind
+  timer.tween(0.09, p => {
+    unit.group.position.x = startX - dir * 0.28 * p
+    unit.armR.rotation.x = 1.5 * p
+    unit.body.rotation.z = -dir * 0.1 * p
   }, {
     onComplete: () => {
-      onHit()
-      timer.tween(0.07, p => { unit.armR.rotation.x = -1.8 + p * 1.8 })
-      timer.tween(0.18, p => { unit.group.position.x = startX + dir * 1.4 * (1 - p) })
+      // Lunge — rush forward, arm swings down hard
+      timer.tween(0.12, p => {
+        unit.group.position.x = startX - dir * 0.28 + dir * 1.72 * p
+        unit.armR.rotation.x = 1.5 - 3.1 * p
+        unit.body.rotation.z = -dir * 0.1 * (1 - p)
+      }, {
+        onComplete: () => {
+          onHit()
+          const peakX = startX + dir * 1.44
+          timer.tween(0.22, p => {
+            unit.group.position.x = peakX + (startX - peakX) * p
+            unit.armR.rotation.x = -1.6 * (1 - p)
+          })
+        }
+      })
     }
   })
 }
