@@ -620,7 +620,7 @@ function pickEnemyIntent() {
   enemyNextMove = ENEMY_MOVES[Math.floor(Math.random() * ENEMY_MOVES.length)]
   const label = enemyNextMove.type === 'attack'
     ? `${enemyNextMove.icon} ${enemyNextMove.name} · ${enemyNextMove.value} dmg`
-    : `${enemyNextMove.icon} ${enemyNextMove.name} · +${enemyNextMove.value} block`
+    : `${enemyNextMove.icon} ${enemyNextMove.name} · +${enemyNextMove.value} absorb`
   $intentText.textContent = label
   $enemyIntent.classList.add('show')
 }
