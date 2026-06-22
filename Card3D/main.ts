@@ -727,6 +727,8 @@ $goRestart.addEventListener('click', () => {
   enemyStats.set('block', 0)
   energy = MAX_ENERGY
   turnCount = 0
+  bonusDraw = 0
+  heldIds.clear()
   deck.reset()
   deck.shuffle()
   startPlayerTurn()
