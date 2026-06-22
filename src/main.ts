@@ -63,6 +63,11 @@ import { createMapMarkerLayer } from './engine/mapMarkers.js';
 import { popIn, popOut, shake as shakeTween, flyIn, flyOut, fadeIn, fadeOut, runSequence as tweenSeq, createTimeline, pulse as tweenPulse, orbit as tweenOrbit, countUp as tweenCountUp } from './engine/tweens.js';
 import { createPortraitStore } from './engine/portraitStore.js';
 import { createDebugPanel, addBloomControls, addLightControls } from './engine/debugPanel.js';
+import { createRegistry } from './engine/registry.js';
+import { createSceneTransition } from './engine/sceneTransition.js';
+import { createGameState } from './engine/gameState.js';
+import { createDebugOverlay } from './engine/debugOverlay.js';
+import { createSpatialHash } from './engine/spatialHash.js';
 
 import { buildRobot } from './robot/robot.js';
 import { ANIMATIONS, ZOOM_TARGETS } from './robot/animations.js';
