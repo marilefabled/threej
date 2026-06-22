@@ -179,9 +179,9 @@ const startingDeck = [
   'heal', 'heal',
 ]
 
-interface GameCard { id: string; uid: string }
+interface GameCard { id: string; cardId: string }
 let uidCounter = 0
-function makeCard(id: string): GameCard { return { id, uid: `${id}_${uidCounter++}` } }
+function makeCard(cardId: string): GameCard { return { id: `${cardId}_${uidCounter++}`, cardId } }
 
 const deck = createDeck<GameCard>(startingDeck.map(makeCard))
 deck.shuffle()
