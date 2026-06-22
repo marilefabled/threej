@@ -17,5 +17,8 @@ export interface DemoCtx {
   controls: any
   physics:  any
   zoom:     { freeze(): void; unfreeze(): void; setDemo(px: number, py: number, pz: number, tx: number, ty: number, tz: number): void }
-  toast:    (msg: string) => void
+  toast:        (msg: string) => void
+  gameState:    any
+  transition:   any
+  debugOverlay: any
 }
