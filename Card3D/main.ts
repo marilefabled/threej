@@ -674,7 +674,7 @@ function enemyTurn() {
 function startPlayerTurn() {
   turnCount++
   energy = MAX_ENERGY
-  playerStats.set('block', 0)
+  playerStats.set('absorb', 0)
 
   // Held cards stay in hand; discard the rest, then draw to fill up to 4
   const handSnapshot = [...deck.hand]
@@ -734,7 +734,7 @@ function checkDeath(): boolean {
 $goRestart.addEventListener('click', () => {
   $gameOver.classList.remove('show')
   playerStats.set('hp', playerStats.getMax('hp')!)
-  playerStats.set('block', 0)
+  playerStats.set('absorb', 0)
   enemyStats.set('hp', enemyStats.getMax('hp')!)
   enemyStats.set('block', 0)
   energy = MAX_ENERGY
