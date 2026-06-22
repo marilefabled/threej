@@ -612,7 +612,7 @@ function playCard(card: GameCard) {
 const ENEMY_MOVES = [
   { name: 'Claw',  type: 'attack' as const, value: 5, color: 0xef4444, icon: '⚔️' },
   { name: 'Bite',  type: 'attack' as const, value: 8, color: 0xdc2626, icon: '🦷' },
-  { name: 'Guard', type: 'defend' as const, value: 4, color: 0x6366f1, icon: '🛡️' },
+  { name: 'Guard', type: 'defend' as const, value: 2, color: 0x6366f1, icon: '🔮' },
 ]
 let enemyNextMove = ENEMY_MOVES[0]
 
