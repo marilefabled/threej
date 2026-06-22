@@ -144,7 +144,7 @@ function buildUnit(color: number, accent: number) {
 
   return { group, body, head, armL, armR, legL, legR }
 }
-type Unit = ReturnType<typeof buildUnit>
+type Unit = Unit
 
 const player = buildUnit(0x3b82f6, 0x60a5fa)
 player.group.position.set(-2.5, 0, 0)
@@ -398,7 +398,7 @@ function flash(text: string, duration = 0.8) {
 // ── Animations ────────────────────────────────────────────────────────────
 const _wp = new THREE.Vector3()
 
-function animStrike(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vector3, onHit: () => void) {
+function animStrike(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
   const startX = unit.group.position.x
   const dir = Math.sign(targetPos.x - startX)
   timer.tween(0.11, p => {
@@ -413,7 +413,7 @@ function animStrike(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vector3
   })
 }
 
-function animFireball(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vector3, onHit: () => void) {
+function animFireball(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
   timer.tween(0.15, p => {
     unit.armL.rotation.x = -p * 2.2
     unit.armR.rotation.x = -p * 2.2
@@ -443,7 +443,7 @@ function animFireball(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vecto
   })
 }
 
-function animBlock(unit: ReturnType<typeof buildUnit>, _onDone: () => void) {
+function animBlock(unit: Unit, _onDone: () => void) {
   timer.tween(0.12, p => {
     unit.group.position.y = -p * 0.3
     unit.armL.rotation.x = -p * 1.5; unit.armR.rotation.x = -p * 1.5
@@ -462,7 +462,7 @@ function animBlock(unit: ReturnType<typeof buildUnit>, _onDone: () => void) {
   })
 }
 
-function animHeal(unit: ReturnType<typeof buildUnit>, onDone: () => void) {
+function animHeal(unit: Unit, onDone: () => void) {
   const pos = unit.group.position.clone()
   timer.tween(0.32, p => {
     unit.body.position.y = 1.0 + Math.sin(p * Math.PI) * 0.2
@@ -486,7 +486,7 @@ function animHeal(unit: ReturnType<typeof buildUnit>, onDone: () => void) {
   })
 }
 
-function animHit(unit: ReturnType<typeof buildUnit>) {
+function animHit(unit: Unit) {
   const mat = unit.body.material as THREE.MeshStandardMaterial
   mat.emissive.setHex(0xff0000); mat.emissiveIntensity = 2
   timer.tween(0.18, p => { mat.emissiveIntensity = 2 * (1 - p) }, {
@@ -742,7 +742,7 @@ $goRestart.addEventListener('click', () => {
 })
 
 // ── Idle animations ───────────────────────────────────────────────────────
-function idleBob(unit: ReturnType<typeof buildUnit>, t: number, offset: number) {
+function idleBob(unit: Unit, t: number, offset: number) {
   if (_animating) return
   unit.body.position.y = 1.0 + Math.sin(t * 2 + offset) * 0.04
   unit.head.position.y = 1.85 + Math.sin(t * 2 + offset) * 0.04
