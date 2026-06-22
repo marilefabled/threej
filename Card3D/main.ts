@@ -266,6 +266,7 @@ function updateHUD() {
     $hpEnemy.classList.remove('damaged'); void $hpEnemy.offsetWidth; $hpEnemy.classList.add('damaged')
   }
   _prevPhp = php; _prevEhp = ehp
+  $hpPlayerBg.classList.toggle('low-hp', php / phMax < 0.25)
 
   $hpPlayer.style.width = `${(php / phMax) * 100}%`
   $hpPlayerText.textContent = `${Math.ceil(php)} / ${phMax}`
