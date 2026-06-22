@@ -231,8 +231,8 @@ const $goRestart   = document.getElementById('go-restart')!
 
 // ── Floating damage / heal numbers ────────────────────────────────────────
 function worldToScreen(pos: THREE.Vector3): { x: number; y: number } {
-  const v = pos.clone().project(camera)
-  return { x: (v.x + 1) / 2 * innerWidth, y: (-v.y + 1) / 2 * innerHeight }
+  _wp.copy(pos).project(camera)
+  return { x: (_wp.x + 1) / 2 * innerWidth, y: (-_wp.y + 1) / 2 * innerHeight }
 }
 
 function showFloatingNumber(worldPos: THREE.Vector3, text: string, color: string) {
