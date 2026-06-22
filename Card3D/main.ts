@@ -732,6 +732,8 @@ function startEncounter(idx: number) {
   ;(enemy.body.material as THREE.MeshStandardMaterial).emissiveIntensity = 0
   ;(enemy.body.material as THREE.MeshStandardMaterial).color.setHex(def.bodyColor)  // arms+fists share this mat
   ;(enemy.head.material as THREE.MeshStandardMaterial).color.setHex(def.accentColor)
+  enemyRingMat.color.setHex(def.bodyColor)
+  enemyFloorLight.color.setHex(def.bodyColor)
 
   $enemyName.textContent = def.name
   $encounterInfo.textContent = `ENC ${idx + 1} / ${ENCOUNTERS.length}`
