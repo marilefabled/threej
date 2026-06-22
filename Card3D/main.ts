@@ -626,12 +626,22 @@ function playCard(card: GameCard) {
   }
 }
 
-// ── Enemy turn ────────────────────────────────────────────────────────────
+// ── Enemy intent + turn ───────────────────────────────────────────────────
 const ENEMY_MOVES = [
-  { name: 'Claw',   type: 'attack' as const, value: 5, color: 0xef4444 },
-  { name: 'Bite',   type: 'attack' as const, value: 8, color: 0xdc2626 },
-  { name: 'Guard',  type: 'defend' as const, value: 4, color: 0x6366f1 },
+  { name: 'Claw',  type: 'attack' as const, value: 5, color: 0xef4444, icon: '⚔️' },
+  { name: 'Bite',  type: 'attack' as const, value: 8, color: 0xdc2626, icon: '🦷' },
+  { name: 'Guard', type: 'defend' as const, value: 4, color: 0x6366f1, icon: '🛡️' },
 ]
+let enemyNextMove = ENEMY_MOVES[0]
+
+function pickEnemyIntent() {
+  enemyNextMove = ENEMY_MOVES[Math.floor(Math.random() * ENEMY_MOVES.length)]
+  const label = enemyNextMove.type === 'attack'
+    ? `${enemyNextMove.icon} ${enemyNextMove.name} · ${enemyNextMove.value} dmg`
+    : `${enemyNextMove.icon} ${enemyNextMove.name} · +${enemyNextMove.value} block`
+  $intentText.textContent = label
+  $enemyIntent.classList.add('show')
+}
 
 function enemyTurn() {
   gameState.set('enemy_turn')
