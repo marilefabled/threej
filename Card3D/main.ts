@@ -464,13 +464,15 @@ function animStrike(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
 }
 
 function animFireball(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
-  timer.tween(0.15, p => {
+  const dir = Math.sign(targetPos.x - unit.group.position.x)
+  timer.tween(0.18, p => {
     unit.armL.rotation.x = -p * 2.2
     unit.armR.rotation.x = -p * 2.2
-    unit.body.position.y = 1.0 + p * 0.15
+    unit.body.position.y = 1.05 + p * 0.18
+    unit.body.rotation.z = -dir * p * 0.1  // lean away from target during wind-up
   }, {
     onComplete: () => {
-      const origin = unit.group.position.clone(); origin.y += 1.5
+      const origin = unit.group.position.clone(); origin.y += 1.6
       const proj = origin.clone()
       const travelTime = targetPos.distanceTo(origin) / 20
       timer.tween(travelTime, p => {
@@ -482,10 +484,11 @@ function animFireball(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
           vfx.burst(targetPos, 25, { speed: 2.5, spread: 1.2, up: 0.8, life: 0.45, size: 0.18, color: 0xf97316 })
         }
       })
-      timer.tween(0.12, p => {
+      timer.tween(0.14, p => {
         unit.armL.rotation.x = -2.2 * (1 - p)
         unit.armR.rotation.x = -2.2 * (1 - p)
-        unit.body.position.y = 1.15 - p * 0.15
+        unit.body.position.y = 1.23 - p * 0.18
+        unit.body.rotation.z = -dir * 0.1 * (1 - p)
       })
     }
   })
