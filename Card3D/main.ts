@@ -421,16 +421,14 @@ function animFireball(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
   }, {
     onComplete: () => {
       const origin = unit.group.position.clone(); origin.y += 1.5
-      const dir = targetPos.clone().sub(origin)
-      const dist = dir.length(); dir.normalize()
       const proj = origin.clone()
-      let t = 0; const speed = 20
-      const interval = timer.every(0.016, () => {
-        t += 0.016
-        proj.addScaledVector(dir, speed * 0.016)
+      const travelTime = targetPos.distanceTo(origin) / 20
+      timer.tween(travelTime, p => {
+        proj.lerpVectors(origin, targetPos, p)
         vfx.burst(proj, 3, { speed: 0.4, spread: 0.3, up: 0.1, life: 0.25, size: 0.12, color: 0xf97316 })
-        if (t * speed >= dist) {
-          interval.cancel(); onHit()
+      }, {
+        onComplete: () => {
+          onHit()
           vfx.burst(targetPos, 25, { speed: 2.5, spread: 1.2, up: 0.8, life: 0.45, size: 0.18, color: 0xf97316 })
         }
       })
