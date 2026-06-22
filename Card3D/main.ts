@@ -497,13 +497,14 @@ function startPlayerTurn() {
   deck.draw(toDraw)
 
   gameState.set('player_turn')
+  setAnimating(false)
   flash(`TURN ${turnCount}`, 0.7)
   renderHand()
 }
 
 $endTurn.addEventListener('click', () => {
   if (!gameState.is('player_turn') || _animating) return
-  // Discard remaining hand
+  $endTurn.classList.add('disabled')
   for (const c of [...deck.hand]) deck.discard(c.id)
   $hand.innerHTML = ''
   enemyTurn()
