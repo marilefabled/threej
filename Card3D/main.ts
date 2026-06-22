@@ -248,8 +248,8 @@ function showFloatingNumber(worldPos: THREE.Vector3, text: string, color: string
 }
 
 // ── HUD updates ───────────────────────────────────────────────────────────
-let _lastEnergy = MAX_ENERGY
 function updateHUD() {
+  // HP bars
   const php = playerStats.get('hp'), phMax = playerStats.getMax('hp')!
   const ehp = enemyStats.get('hp'),  ehMax = enemyStats.getMax('hp')!
   $hpPlayer.style.width = `${(php / phMax) * 100}%`
@@ -257,19 +257,31 @@ function updateHUD() {
   $hpEnemy.style.width = `${(ehp / ehMax) * 100}%`
   $hpEnemyText.textContent = `${Math.ceil(ehp)} / ${ehMax}`
 
+  // Block badges
   const pb = playerStats.get('block'), eb = enemyStats.get('block')
   $blockPlayer.textContent = `🛡 ${pb}`
   $blockPlayer.classList.toggle('show', pb > 0)
   $blockEnemy.textContent = `🛡 ${eb}`
   $blockEnemy.classList.toggle('show', eb > 0)
 
-  $energy.textContent = `⚡ ${energy} / ${MAX_ENERGY}`
-  if (energy !== _lastEnergy) {
-    $energy.style.transform = 'translateX(-50%) scale(1.3)'
-    setTimeout(() => { $energy.style.transform = 'translateX(-50%) scale(1)' }, 200)
-    _lastEnergy = energy
+  // Energy pips
+  $energy.innerHTML = ''
+  for (let i = 0; i < MAX_ENERGY; i++) {
+    const pip = document.createElement('div')
+    pip.className = 'energy-pip' + (i >= energy ? ' spent' : '')
+    $energy.appendChild(pip)
   }
-  $energy.style.transition = 'transform .15s ease'
+  const label = document.createElement('div')
+  label.id = 'energy-label'
+  label.textContent = `AP`
+  $energy.appendChild(label)
+
+  // Deck / discard count
+  $deckInfo.innerHTML =
+    `<span>DRAW</span> ${deck.drawPile.length} &nbsp; <span>DISC</span> ${deck.discardPile.length}`
+
+  // Turn counter
+  $turnCounter.textContent = `TURN ${turnCount}`
 }
 
 // ── Merge logic ───────────────────────────────────────────────────────────
