@@ -147,6 +147,11 @@ export function createDeck<T extends CardBase>(cards: T[]): Deck<T> {
       fire('shuffle', [..._draw])
     },
 
+    reinit(cards) {
+      _draw.length = 0; _hand.length = 0; _discard.length = 0
+      _draw.push(...cards)
+    },
+
     inject(card) {
       _draw.push(card)
     },
