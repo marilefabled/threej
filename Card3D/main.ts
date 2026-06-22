@@ -675,6 +675,7 @@ function startPlayerTurn() {
   turnCount++
   energy = MAX_ENERGY
   playerStats.set('absorb', 0)
+  enemyStats.set('absorb', 0)
 
   // Held cards stay in hand; discard the rest, then draw to fill up to 4
   const handSnapshot = [...deck.hand]
