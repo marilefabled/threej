@@ -736,6 +736,8 @@ $goRestart.addEventListener('click', () => {
   turnCount = 0
   bonusDraw = 0
   heldIds.clear()
+  $hand.classList.remove('dimmed')
+  $enemyIntent.classList.remove('show')
   deck.reset()
   deck.shuffle()
   startPlayerTurn()
