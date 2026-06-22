@@ -567,8 +567,8 @@ requestAnimationFrame(frame)
   get animating() { return _animating },
   get state() { return gameState.get() },
   get energy() { return energy },
-  deck, playerStats, enemyStats, gameState, cards,
-  playCard,
+  deck, playerStats, enemyStats, gameState, cards, timer, vfx, shake,
+  playCard, renderHand, updateHUD,
 }
 
 // ── Kick off ──────────────────────────────────────────────────────────────
