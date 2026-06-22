@@ -749,7 +749,7 @@ $goRestart.addEventListener('click', () => {
   heldIds.clear()
   $hand.classList.remove('dimmed')
   $enemyIntent.classList.remove('show')
-  deck.reset()
+  deck.reinit(startingDeck.map(id => makeCard(id)))
   deck.shuffle()
   startPlayerTurn()
 })
