@@ -231,7 +231,9 @@ const $blockEnemy  = document.getElementById('block-enemy')!
 const $gameOver    = document.getElementById('game-over')!
 const $goTitle     = document.getElementById('go-title')!
 const $goSub       = document.getElementById('go-sub')!
-const $goRestart   = document.getElementById('go-restart')!
+const $goRestart     = document.getElementById('go-restart')!
+const $enemyName     = document.getElementById('enemy-name')!
+const $encounterInfo = document.getElementById('encounter-info')!
 
 // ── Floating damage / heal numbers ────────────────────────────────────────
 function worldToScreen(pos: THREE.Vector3): { x: number; y: number } {
