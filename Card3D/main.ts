@@ -251,9 +251,8 @@ function doMerge(card: GameCard) {
   deck.play(target.id, false)
   const merged = makeCard(card.cardId, card.tier + 1)
 
-  // deck.hand is readonly — inject by adding to discard then drawing 1
-  deck['_discard' as any].push(merged)
-  deck.reshuffle()
+  // Push merged card to the top of the draw pile then draw it into hand
+  ;(deck.drawPile as GameCard[]).push(merged)
   deck.draw(1)
 
   // Pop animation hint via emissive flash on both units
