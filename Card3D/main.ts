@@ -385,6 +385,11 @@ function dealDamage(target: ReturnType<typeof createStatBlock>, amount: number):
 // ── Play a card ───────────────────────────────────────────────────────────
 let _animating = false
 
+function setAnimating(v: boolean) {
+  _animating = v
+  $endTurn.classList.toggle('disabled', v || !gameState.is('player_turn'))
+}
+
 function playCard(card: GameCard) {
   if (_animating || !gameState.is('player_turn')) return
   const def = cards.require(card.cardId)
@@ -392,35 +397,43 @@ function playCard(card: GameCard) {
 
   energy -= def.cost
   deck.play(card.id, true)
-  _animating = true
+  setAnimating(true)
+  renderHand()
 
   const targetPos = enemy.group.position.clone()
   targetPos.y += 1
 
   function done() {
-    _animating = false
+    setAnimating(false)
     updateHUD()
     renderHand()
     checkDeath()
   }
 
+  // Safety: force-clear animation if callback chain breaks
+  const safety = timer.after(3.0, () => { if (_animating) done() })
+
   if (def.type === 'attack') {
     const anim = def.value >= 8 ? animFireball : animStrike
     anim(player, targetPos, () => {
-      const dmg = dealDamage(enemyStats, def.value)
-      if (dmg > 0) { shake.addTrauma(0.3); animHit(enemy) }
+      dealDamage(enemyStats, def.value)
+      shake.addTrauma(0.3)
+      animHit(enemy)
       vfx.burst(targetPos, 12, { speed: 1.8, spread: 0.8, up: 0.3, life: 0.4, size: 0.12, color: def.color })
-      timer.after(0.35, done)
+      updateHUD()
+      timer.after(0.35, () => { safety(); done() })
     })
   } else if (def.type === 'defend') {
     animBlock(player, () => {
       playerStats.modify('block', def.value)
-      timer.after(0.2, done)
+      updateHUD()
+      timer.after(0.2, () => { safety(); done() })
     })
   } else {
     animHeal(player, () => {
       playerStats.modify('hp', def.value)
-      timer.after(0.2, done)
+      updateHUD()
+      timer.after(0.2, () => { safety(); done() })
     })
   }
 }
