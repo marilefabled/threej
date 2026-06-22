@@ -876,10 +876,16 @@ $goRestart.addEventListener('click', () => {
 // ── Idle animations ───────────────────────────────────────────────────────
 function idleBob(unit: Unit, t: number, offset: number) {
   if (_animating) return
-  unit.body.position.y = 1.0 + Math.sin(t * 2 + offset) * 0.04
-  unit.head.position.y = 1.85 + Math.sin(t * 2 + offset) * 0.04
-  unit.armL.rotation.x = Math.sin(t * 1.5 + offset) * 0.15
-  unit.armR.rotation.x = Math.sin(t * 1.5 + offset + 1) * 0.15
+  const s  = Math.sin(t * 2 + offset)       // breathe / weight-shift cycle
+  const sw = Math.sin(t * 1.6 + offset)     // arm/leg swing cycle (slightly different rate)
+  unit.body.position.y = 1.05 + s * 0.04
+  unit.head.position.y = 1.87 + s * 0.04
+  unit.head.rotation.z = s * 0.03           // subtle head sway
+  // Natural walk-cycle: arms and opposite legs move together
+  unit.armL.rotation.x =  sw * 0.14
+  unit.armR.rotation.x = -sw * 0.14
+  unit.legL.rotation.x = -sw * 0.13
+  unit.legR.rotation.x =  sw * 0.13
 }
 
 // ── Render loop ───────────────────────────────────────────────────────────
