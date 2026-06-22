@@ -9,181 +9,195 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a12; }
     canvas { display: block; }
 
-    /* ── HUD ─────────────────────────────────────────────────── */
+    /* ── HUD rows ────────────────────────────────────────────── */
     #hud { position: fixed; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 10; }
 
     .hp-row {
       display: flex; align-items: center; gap: 10px;
-      padding: 14px 24px; font: bold 14px/1 'Segoe UI', sans-serif;
+      padding: 12px 20px; font: bold 13px/1 'Segoe UI', sans-serif;
       color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
     }
     .hp-row.enemy { justify-content: flex-end; }
+
     .hp-bar-bg {
-      width: 220px; height: 14px; background: #1a1a2e; border-radius: 7px;
-      border: 1px solid rgba(255,255,255,.15); overflow: hidden;
+      width: 200px; height: 13px; background: #1a1a2e; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,.12); overflow: hidden;
     }
-    .hp-bar {
-      height: 100%; border-radius: 7px; transition: width .35s ease;
-    }
+    .hp-bar { height: 100%; border-radius: 7px; transition: width .3s ease; }
     .hp-bar.player { background: linear-gradient(90deg, #22d3ee, #3b82f6); }
     .hp-bar.enemy  { background: linear-gradient(90deg, #f43f5e, #ef4444); }
-    .hp-text { min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
+    .hp-text {
+      min-width: 56px; font-variant-numeric: tabular-nums; font-size: 12px;
+      text-align: right; color: #cbd5e1;
+    }
     .hp-row.enemy .hp-text { text-align: left; }
 
     .block-badge {
-      display: inline-block; background: #a78bfa; color: #fff; font-size: 11px;
-      padding: 1px 7px; border-radius: 10px; margin-left: 6px; opacity: 0;
-      transition: opacity .2s;
+      display: inline-block; background: #7c3aed; color: #e9d5ff; font-size: 11px;
+      padding: 2px 7px; border-radius: 10px; opacity: 0; transition: opacity .2s;
     }
     .block-badge.show { opacity: 1; }
+
+    /* ── Enemy intent ────────────────────────────────────────── */
+    #enemy-intent {
+      position: fixed; top: 48px; right: 20px; z-index: 10; pointer-events: none;
+      font: bold 12px/1.4 'Segoe UI', sans-serif; color: #fca5a5;
+      text-align: right; opacity: 0; transition: opacity .3s;
+      text-shadow: 0 0 8px rgba(239,68,68,.5);
+    }
+    #enemy-intent.show { opacity: 1; }
+    #enemy-intent .intent-label { font-size: 9px; color: #6b7280; letter-spacing: 1px; margin-bottom: 2px; }
 
     /* ── Turn banner ─────────────────────────────────────────── */
     #banner {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      font: bold 28px/1 'Segoe UI', sans-serif; color: #fff;
+      font: bold 26px/1 'Segoe UI', sans-serif; color: #fff;
       text-shadow: 0 0 20px rgba(99,102,241,.8); opacity: 0;
-      pointer-events: none; z-index: 20; transition: opacity .3s;
+      pointer-events: none; z-index: 20; transition: opacity .25s;
     }
     #banner.show { opacity: 1; }
 
     /* ── Card hand ───────────────────────────────────────────── */
     #hand {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 14px; z-index: 10; perspective: 600px;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; z-index: 10; perspective: 600px;
+      transition: opacity .25s;
     }
+    #hand.dimmed { opacity: .2; pointer-events: none; }
+
     .card {
-      width: 120px; padding: 14px 10px; background: linear-gradient(135deg, #1e1b4b, #312e81);
-      border: 2px solid #6366f1; border-radius: 12px; color: #e0e7ff;
+      width: 112px; padding: 12px 9px 10px;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 2px solid #6366f1; border-radius: 11px; color: #e0e7ff;
       text-align: center; cursor: pointer; user-select: none;
-      font-family: 'Segoe UI', sans-serif;
-      transition: transform .18s, box-shadow .18s, border-color .18s;
-      transform: translateY(0) rotateX(0);
+      font-family: 'Segoe UI', sans-serif; position: relative;
+      transition: transform .15s, box-shadow .15s, border-color .15s;
     }
     .card:hover {
-      transform: translateY(-14px) rotateX(-4deg);
-      box-shadow: 0 10px 30px rgba(99,102,241,.45);
-      border-color: #a5b4fc;
+      transform: translateY(-13px) rotateX(-4deg);
+      box-shadow: 0 10px 28px rgba(99,102,241,.45); border-color: #a5b4fc;
     }
-    .card:active { transform: translateY(-6px) scale(.97); }
-    .card.disabled { opacity: .35; pointer-events: none; }
-    .card .icon { font-size: 30px; margin-bottom: 6px; }
-    .card .name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
-    .card .desc { font-size: 11px; color: #a5b4fc; line-height: 1.3; }
-    .card .cost { font-size: 10px; color: #818cf8; margin-top: 6px; }
+    .card:active { transform: translateY(-5px) scale(.97); }
+    .card.disabled { opacity: .3; pointer-events: none; }
+    .card .icon  { font-size: 26px; margin-bottom: 5px; }
+    .card .name  { font-weight: 700; font-size: 12px; margin-bottom: 3px; }
+    .card .desc  { font-size: 11px; color: #a5b4fc; line-height: 1.3; }
+    .card .cost  { font-size: 10px; color: #818cf8; margin-top: 5px; }
 
     /* ── Tier styling ─────────────────────────────────────────── */
-    .card.tier-2 {
-      border-color: #f59e0b;
-      background: linear-gradient(135deg, #1c1a0e, #292210);
-    }
-    .card.tier-2:hover { box-shadow: 0 10px 30px rgba(245,158,11,.5); border-color: #fcd34d; }
-
-    .card.tier-3 {
-      border-color: #ef4444;
-      background: linear-gradient(135deg, #1c0e0e, #291010);
-    }
-    .card.tier-3:hover { box-shadow: 0 10px 30px rgba(239,68,68,.6); border-color: #fca5a5; }
-    .card.tier-3 { animation: tier3pulse 2s ease-in-out infinite; }
+    .card.tier-2 { border-color: #f59e0b; background: linear-gradient(135deg, #1c1a0e, #292210); }
+    .card.tier-2:hover { box-shadow: 0 10px 28px rgba(245,158,11,.5); border-color: #fcd34d; }
+    .card.tier-3 { border-color: #ef4444; background: linear-gradient(135deg, #1c0e0e, #291010);
+                   animation: tier3pulse 2s ease-in-out infinite; }
+    .card.tier-3:hover { box-shadow: 0 10px 28px rgba(239,68,68,.6); border-color: #fca5a5; }
     @keyframes tier3pulse {
-      0%, 100% { box-shadow: 0 0 8px rgba(239,68,68,.3); }
-      50%       { box-shadow: 0 0 20px rgba(239,68,68,.7); }
+      0%,100% { box-shadow: 0 0 8px rgba(239,68,68,.3); }
+      50%     { box-shadow: 0 0 18px rgba(239,68,68,.7); }
     }
-
-    .card .tier-badge {
-      position: absolute; top: 6px; right: 8px;
-      font-size: 10px; font-weight: 900; letter-spacing: 1px;
-    }
-    .card { position: relative; }
+    .tier-badge { position: absolute; top: 5px; right: 7px; font-size: 10px; font-weight: 900; letter-spacing: 1px; }
     .tier-badge.t1 { color: #818cf8; }
     .tier-badge.t2 { color: #f59e0b; }
     .tier-badge.t3 { color: #ef4444; }
 
-    /* ── Merge button ─────────────────────────────────────────── */
-    .merge-btn {
-      margin-top: 6px; width: 100%; padding: 4px 0;
-      background: rgba(245,158,11,.15); border: 1px solid #f59e0b;
-      border-radius: 6px; color: #fcd34d; font: bold 10px/1 'Segoe UI', sans-serif;
-      cursor: pointer; letter-spacing: 1px; transition: background .15s;
+    /* ── Merge + hold buttons ─────────────────────────────────── */
+    .merge-btn, .hold-btn {
+      margin-top: 5px; width: 100%; padding: 4px 0; border-radius: 6px;
+      font: bold 9px/1 'Segoe UI', sans-serif; cursor: pointer; letter-spacing: 1px;
+      transition: background .12s;
     }
+    .merge-btn { background: rgba(245,158,11,.15); border: 1px solid #f59e0b; color: #fcd34d; }
     .merge-btn:hover { background: rgba(245,158,11,.35); }
-    .card.mergeable { box-shadow: 0 0 12px rgba(245,158,11,.4); }
+    .card.mergeable { box-shadow: 0 0 10px rgba(245,158,11,.4); }
 
-    /* ── Hold button ──────────────────────────────────────────── */
-    .hold-btn {
-      margin-top: 4px; width: 100%; padding: 4px 0;
-      background: rgba(99,102,241,.1); border: 1px solid #6366f1;
-      border-radius: 6px; color: #a5b4fc; font: bold 10px/1 'Segoe UI', sans-serif;
-      cursor: pointer; letter-spacing: 1px; transition: background .15s;
-    }
+    .hold-btn { background: rgba(99,102,241,.1); border: 1px solid #6366f1; color: #a5b4fc; }
     .hold-btn:hover { background: rgba(99,102,241,.3); }
+
     .card.held {
-      border-color: #a78bfa;
-      background: linear-gradient(135deg, #1a1040, #22145a);
-      box-shadow: 0 0 14px rgba(167,139,250,.5);
+      border-color: #a78bfa; background: linear-gradient(135deg, #1a1040, #22145a);
+      box-shadow: 0 0 12px rgba(167,139,250,.5);
     }
-    .card.held .hold-btn {
-      background: rgba(167,139,250,.25); color: #c4b5fd; border-color: #a78bfa;
+    .card.held .hold-btn { background: rgba(167,139,250,.25); color: #c4b5fd; border-color: #a78bfa; }
+    .hold-badge { position: absolute; top: 5px; left: 7px; font-size: 9px; font-weight: 900; color: #a78bfa; letter-spacing: 1px; }
+
+    /* ── Energy pips ──────────────────────────────────────────── */
+    #energy {
+      position: fixed; bottom: 168px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px; z-index: 10;
     }
-    .hold-badge {
-      position: absolute; top: 6px; left: 8px;
-      font-size: 9px; font-weight: 900; color: #a78bfa; letter-spacing: 1px;
+    .energy-pip {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #a78bfa; box-shadow: 0 0 6px rgba(167,139,250,.6);
+      transition: background .2s, box-shadow .2s, transform .2s;
     }
+    .energy-pip.spent {
+      background: #2d2a4e; box-shadow: none; transform: scale(.7);
+    }
+    #energy-label {
+      font: bold 11px/1 'Segoe UI', sans-serif; color: #6b7280; letter-spacing: 1px;
+    }
+
+    /* ── AP bonus indicator ───────────────────────────────────── */
+    #ap-bonus {
+      position: fixed; bottom: 154px; left: 50%; transform: translateX(-50%);
+      font: bold 11px/1 'Segoe UI', sans-serif; color: #6ee7b7; z-index: 10;
+      opacity: 0; transition: opacity .3s; white-space: nowrap;
+    }
+    #ap-bonus.show { opacity: 1; }
+
+    /* ── Deck info (bottom-left) ─────────────────────────────── */
+    #deck-info {
+      position: fixed; bottom: 28px; left: 26px; z-index: 10; pointer-events: none;
+      font: 12px/1.6 'Segoe UI', sans-serif; color: #4b5563;
+    }
+    #deck-info span { color: #6b7280; }
+
+    /* ── End turn ─────────────────────────────────────────────── */
+    #end-turn {
+      position: fixed; bottom: 26px; right: 26px; z-index: 10;
+      padding: 10px 22px; font: bold 13px/1 'Segoe UI', sans-serif;
+      background: #4f46e5; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; transition: background .12s, opacity .2s;
+    }
+    #end-turn:hover { background: #6366f1; }
+    #end-turn.disabled { opacity: .3; pointer-events: none; }
 
     /* ── Floating damage numbers ──────────────────────────────── */
     .dmg-float {
       position: fixed; pointer-events: none; z-index: 50;
       font: bold 22px/1 'Segoe UI', sans-serif;
       text-shadow: 0 2px 6px rgba(0,0,0,.8);
-      animation: dmgrise 0.9s ease-out forwards;
+      animation: dmgrise .85s ease-out forwards;
     }
     @keyframes dmgrise {
-      0%   { transform: translateY(0)   scale(1.2); opacity: 1; }
-      60%  { transform: translateY(-52px) scale(1);   opacity: 1; }
-      100% { transform: translateY(-80px) scale(0.8); opacity: 0; }
+      0%   { transform: translateY(0)    scale(1.2); opacity: 1; }
+      55%  { transform: translateY(-48px) scale(1);  opacity: 1; }
+      100% { transform: translateY(-72px) scale(.8); opacity: 0; }
     }
 
-    /* ── AP bonus indicator ───────────────────────────────────── */
-    #ap-bonus {
-      position: fixed; bottom: 158px; left: 50%; transform: translateX(-50%);
-      font: bold 12px/1 'Segoe UI', sans-serif; color: #6ee7b7; z-index: 10;
-      opacity: 0; transition: opacity .3s;
+    /* ── Turn counter (top-center) ───────────────────────────── */
+    #turn-counter {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      font: bold 11px/1 'Segoe UI', sans-serif; color: #4b5563; z-index: 10;
+      pointer-events: none; letter-spacing: 2px;
     }
-    #ap-bonus.show { opacity: 1; }
-
-    /* ── Energy ───────────────────────────────────────────────── */
-    #energy {
-      position: fixed; bottom: 170px; left: 50%; transform: translateX(-50%);
-      font: bold 16px/1 'Segoe UI', sans-serif; color: #a78bfa; z-index: 10;
-      text-shadow: 0 0 8px rgba(167,139,250,.5);
-    }
-
-    /* ── End turn ─────────────────────────────────────────────── */
-    #end-turn {
-      position: fixed; bottom: 28px; right: 30px; z-index: 10;
-      padding: 10px 22px; font: bold 13px/1 'Segoe UI', sans-serif;
-      background: #4f46e5; color: #fff; border: none; border-radius: 8px;
-      cursor: pointer; transition: background .15s;
-    }
-    #end-turn:hover { background: #6366f1; }
-    #end-turn.disabled { opacity: .35; pointer-events: none; }
 
     /* ── Game over ────────────────────────────────────────────── */
     #game-over {
       position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; z-index: 30;
-      background: rgba(0,0,0,.7); opacity: 0; pointer-events: none;
-      transition: opacity .4s; font-family: 'Segoe UI', sans-serif; color: #fff;
+      background: rgba(0,0,0,.72); opacity: 0; pointer-events: none;
+      transition: opacity .35s; font-family: 'Segoe UI', sans-serif; color: #fff;
     }
     #game-over.show { opacity: 1; pointer-events: all; }
-    #game-over h1 { font-size: 48px; margin-bottom: 16px; }
+    #game-over h1 { font-size: 48px; margin-bottom: 12px; }
+    #game-over p  { font-size: 16px; color: #9ca3af; }
     #game-over button {
-      margin-top: 20px; padding: 12px 32px; font-size: 16px; font-weight: 700;
+      margin-top: 22px; padding: 12px 32px; font-size: 15px; font-weight: 700;
       background: #4f46e5; color: #fff; border: none; border-radius: 8px; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <!-- HUD -->
   <div id="hud">
     <div class="hp-row player">
       <span>YOU</span>
@@ -199,10 +213,15 @@
     </div>
   </div>
 
+  <div id="enemy-intent"><div class="intent-label">FOE PLANS</div><div id="intent-text"></div></div>
+  <div id="turn-counter"></div>
   <div id="banner"></div>
+
   <div id="energy"></div>
   <div id="ap-bonus"></div>
   <div id="hand"></div>
+  <div id="deck-info"></div>
+
   <button id="end-turn">END TURN</button>
 
   <div id="game-over">
