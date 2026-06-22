@@ -572,7 +572,6 @@ function playCard(card: GameCard) {
 
   function done() {
     setAnimating(false)
-    updateHUD()
     renderHand()
     checkDeath()
   }
