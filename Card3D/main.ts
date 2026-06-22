@@ -209,21 +209,25 @@ const heldIds = new Set<string>()
 let bonusDraw = 0
 
 // ── DOM refs ──────────────────────────────────────────────────────────────
-const $hand = document.getElementById('hand')!
-const $energy = document.getElementById('energy')!
-const $apBonus = document.getElementById('ap-bonus')!
-const $banner = document.getElementById('banner')!
-const $endTurn = document.getElementById('end-turn')!
-const $hpPlayer = document.getElementById('hp-player') as HTMLDivElement
-const $hpPlayerText = document.getElementById('hp-player-text')!
-const $hpEnemy = document.getElementById('hp-enemy') as HTMLDivElement
+const $hand        = document.getElementById('hand')!
+const $energy      = document.getElementById('energy')!
+const $apBonus     = document.getElementById('ap-bonus')!
+const $banner      = document.getElementById('banner')!
+const $endTurn     = document.getElementById('end-turn')!
+const $deckInfo    = document.getElementById('deck-info')!
+const $turnCounter = document.getElementById('turn-counter')!
+const $enemyIntent = document.getElementById('enemy-intent')!
+const $intentText  = document.getElementById('intent-text')!
+const $hpPlayer    = document.getElementById('hp-player') as HTMLDivElement
+const $hpPlayerText= document.getElementById('hp-player-text')!
+const $hpEnemy     = document.getElementById('hp-enemy') as HTMLDivElement
 const $hpEnemyText = document.getElementById('hp-enemy-text')!
 const $blockPlayer = document.getElementById('block-player')!
-const $blockEnemy = document.getElementById('block-enemy')!
-const $gameOver = document.getElementById('game-over')!
-const $goTitle = document.getElementById('go-title')!
-const $goSub = document.getElementById('go-sub')!
-const $goRestart = document.getElementById('go-restart')!
+const $blockEnemy  = document.getElementById('block-enemy')!
+const $gameOver    = document.getElementById('game-over')!
+const $goTitle     = document.getElementById('go-title')!
+const $goSub       = document.getElementById('go-sub')!
+const $goRestart   = document.getElementById('go-restart')!
 
 // ── Floating damage / heal numbers ────────────────────────────────────────
 function worldToScreen(pos: THREE.Vector3): { x: number; y: number } {
