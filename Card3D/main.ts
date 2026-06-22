@@ -323,7 +323,7 @@ function doMerge(card: GameCard) {
   pos.y += 0.4
   showFloatingNumber(pos, `${def.name} ${TIER_ROMAN[newTier]}  ${oldVal}→${newVal}`, '#fcd34d')
 
-  renderHand()
+  renderHand(true)
 }
 
 function toggleHold(card: GameCard) {
