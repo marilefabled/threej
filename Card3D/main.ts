@@ -314,14 +314,13 @@ function doMerge(card: GameCard) {
 
   deck.play(card.id, false)
   deck.play(target.id, false)
-  deck.inject(makeCard(card.cardId, newTier))
-  deck.draw(1)
+  deck.shelve(makeCard(card.cardId, newTier))
 
   const pos = player.group.position.clone()
   pos.y += 2.4
   vfx.burst(pos, 24, { speed: 2.0, spread: 0.9, up: 1.4, life: 0.7, size: 0.15, color: 0xf59e0b })
   pos.y += 0.4
-  showFloatingNumber(pos, `${def.name} ${TIER_ROMAN[newTier]}  ${oldVal}→${newVal}`, '#fcd34d')
+  showFloatingNumber(pos, `${def.name} ${TIER_ROMAN[newTier]}  ${oldVal}→${newVal}  ↓ DISC`, '#fcd34d')
 
   renderHand(true)
 }
