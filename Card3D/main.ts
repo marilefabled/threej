@@ -930,6 +930,11 @@ function frame() {
   // Subtle rim light pulse
   rim.intensity = 2 + Math.sin(t * 0.8) * 0.5
 
+  // Platform ring pulse
+  const ringPulse = 0.18 + Math.sin(t * 1.4) * 0.07
+  playerRingMat.opacity = ringPulse
+  enemyRingMat.opacity  = ringPulse
+
   renderer.render(scene, camera)
 }
 
