@@ -643,7 +643,7 @@ function enemyTurn() {
     function done() {
       setAnimating(false)
       updateHUD()
-      if (!checkDeath()) startPlayerTurn()
+      if (!checkDeath()) timer.after(0.3, startPlayerTurn)
     }
 
     const safety = timer.after(3.0, () => { if (_animating) done() })
