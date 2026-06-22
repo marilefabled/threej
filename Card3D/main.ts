@@ -421,34 +421,27 @@ function animStrike(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vector3
 }
 
 function animFireball(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vector3, onHit: () => void) {
-  // Raise arms
-  timer.tween(0.25, p => {
+  timer.tween(0.15, p => {
     unit.armL.rotation.x = -p * 2.2
     unit.armR.rotation.x = -p * 2.2
     unit.body.position.y = 1.0 + p * 0.15
   }, {
     onComplete: () => {
-      // Projectile as particle stream
-      const origin = unit.group.position.clone()
-      origin.y += 1.5
+      const origin = unit.group.position.clone(); origin.y += 1.5
       const dir = targetPos.clone().sub(origin)
-      const dist = dir.length()
-      dir.normalize()
+      const dist = dir.length(); dir.normalize()
       const proj = origin.clone()
-      let t = 0
-      const speed = 12
+      let t = 0; const speed = 20
       const interval = timer.every(0.016, () => {
         t += 0.016
         proj.addScaledVector(dir, speed * 0.016)
-        vfx.burst(proj, 3, { speed: 0.4, spread: 0.3, up: 0.1, life: 0.3, size: 0.12, color: 0xf97316 })
+        vfx.burst(proj, 3, { speed: 0.4, spread: 0.3, up: 0.1, life: 0.25, size: 0.12, color: 0xf97316 })
         if (t * speed >= dist) {
-          interval()
-          onHit()
-          vfx.burst(targetPos, 25, { speed: 2.5, spread: 1.2, up: 0.8, life: 0.5, size: 0.18, color: 0xf97316 })
+          interval(); onHit()
+          vfx.burst(targetPos, 25, { speed: 2.5, spread: 1.2, up: 0.8, life: 0.45, size: 0.18, color: 0xf97316 })
         }
       })
-      // Lower arms
-      timer.tween(0.2, p => {
+      timer.tween(0.12, p => {
         unit.armL.rotation.x = -2.2 * (1 - p)
         unit.armR.rotation.x = -2.2 * (1 - p)
         unit.body.position.y = 1.15 - p * 0.15
