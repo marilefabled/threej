@@ -662,7 +662,7 @@ function enemyTurn() {
     } else {
       animBlock(enemy, () => {
         dealAbsorb(enemyStats, move.value, enemyHeadPos)
-        flash(`${move.name}!`, 0.5)
+        flash(`${move.name}! ✦`, 0.5)
         updateHUD()
         timer.after(0.18, () => { safety.cancel(); done() })
       })
