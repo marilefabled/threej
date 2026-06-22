@@ -488,13 +488,13 @@ function playCard(card: GameCard) {
     })
   } else if (def.type === 'defend') {
     animBlock(player, () => {
-      playerStats.modify('block', def.value)
+      playerStats.modify('block', val)
       updateHUD()
       timer.after(0.2, () => { safety.cancel(); done() })
     })
   } else {
     animHeal(player, () => {
-      playerStats.modify('hp', def.value)
+      playerStats.modify('hp', val)
       updateHUD()
       timer.after(0.2, () => { safety.cancel(); done() })
     })
