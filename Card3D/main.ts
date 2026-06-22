@@ -203,9 +203,15 @@ function scaledValue(def: CardDef, tier: number): number {
 const deck = createDeck<GameCard>(startingDeck.map(id => makeCard(id)))
 deck.shuffle()
 
+// ── Hold system ───────────────────────────────────────────────────────────
+const MAX_HOLDS = 1
+const heldIds = new Set<string>()
+let bonusDraw = 0
+
 // ── DOM refs ──────────────────────────────────────────────────────────────
 const $hand = document.getElementById('hand')!
 const $energy = document.getElementById('energy')!
+const $apBonus = document.getElementById('ap-bonus')!
 const $banner = document.getElementById('banner')!
 const $endTurn = document.getElementById('end-turn')!
 const $hpPlayer = document.getElementById('hp-player') as HTMLDivElement
