@@ -627,6 +627,7 @@ function pickEnemyIntent() {
 function enemyTurn() {
   gameState.set('enemy_turn')
   setAnimating(true)
+  $energyPips.forEach(p => p.classList.add('spent'))
   $hand.classList.add('dimmed')
   $enemyIntent.classList.remove('show')
   flash('FOE\'S TURN')
