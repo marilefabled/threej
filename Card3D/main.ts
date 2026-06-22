@@ -200,7 +200,7 @@ function scaledValue(def: CardDef, tier: number): number {
 //   return card.tier >= (enemy.armorTier ?? 1)
 // }
 
-const deck = createDeck<GameCard>(startingDeck.map(makeCard))
+const deck = createDeck<GameCard>(startingDeck.map(id => makeCard(id)))
 deck.shuffle()
 
 // ── DOM refs ──────────────────────────────────────────────────────────────
