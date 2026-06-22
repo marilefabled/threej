@@ -479,7 +479,7 @@ function enemyTurn() {
         enemyStats.modify('block', move.value)
         flash(`${move.name}! +${move.value} block`, 0.6)
         updateHUD()
-        timer.after(0.3, () => { safety(); done() })
+        timer.after(0.3, () => { safety.cancel(); done() })
       })
     }
   })
