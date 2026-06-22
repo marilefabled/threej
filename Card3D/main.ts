@@ -180,9 +180,25 @@ const startingDeck = [
   'heal', 'heal',
 ]
 
-interface GameCard { id: string; cardId: string }
+const TIER_ROMAN = ['', 'I', 'II', 'III'] as const
+const MAX_TIER = 3
+
+interface GameCard { id: string; cardId: string; tier: number }
 let uidCounter = 0
-function makeCard(cardId: string): GameCard { return { id: `${cardId}_${uidCounter++}`, cardId } }
+function makeCard(cardId: string, tier = 1): GameCard {
+  return { id: `${cardId}_${tier}_${uidCounter++}`, cardId, tier }
+}
+
+// Tier scaling: II ≈ 2.2×, III ≈ 4.5×
+function scaledValue(def: CardDef, tier: number): number {
+  const mult = [1, 1, 2.2, 4.5][tier] ?? 1
+  return Math.round(def.value * mult)
+}
+
+// Future hook: enemy armorTier blocks cards below that tier (deal 0 dmg)
+// function penetrates(card: GameCard, enemy: { armorTier?: number }): boolean {
+//   return card.tier >= (enemy.armorTier ?? 1)
+// }
 
 const deck = createDeck<GameCard>(startingDeck.map(makeCard))
 deck.shuffle()
