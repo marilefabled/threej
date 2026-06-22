@@ -485,7 +485,7 @@ function startPlayerTurn() {
 $endTurn.addEventListener('click', () => {
   if (!gameState.is('player_turn') || _animating) return
   // Discard remaining hand
-  for (const c of [...deck.hand]) deck.discard(c.uid)
+  for (const c of [...deck.hand]) deck.discard(c.id)
   $hand.innerHTML = ''
   enemyTurn()
 })
