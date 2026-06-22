@@ -386,11 +386,11 @@ let _animating = false
 
 function playCard(card: GameCard) {
   if (_animating || !gameState.is('player_turn')) return
-  const def = cards.require(card.id)
+  const def = cards.require(card.cardId)
   if (energy < def.cost) return
 
   energy -= def.cost
-  deck.play(card.uid, true)
+  deck.play(card.id, true)
   _animating = true
 
   const targetPos = enemy.group.position.clone()
