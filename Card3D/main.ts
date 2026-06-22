@@ -615,14 +615,63 @@ function playCard(card: GameCard) {
   }
 }
 
-// ── Enemy intent + turn ───────────────────────────────────────────────────
-const ENEMY_MOVES = [
-  { name: 'Claw',  type: 'attack' as const, value: 5, color: 0xef4444, label: '⚔️ Claw · 5 dmg' },
-  { name: 'Bite',  type: 'attack' as const, value: 8, color: 0xdc2626, label: '🦷 Bite · 8 dmg' },
-  { name: 'Guard', type: 'defend' as const, value: 2, color: 0x6366f1, label: '🔮 Guard · +2 absorb' },
-]
-let enemyNextMove = ENEMY_MOVES[0]
+// ── Encounter roster ─────────────────────────────────────────────────────
+interface EnemyMove { name: string; type: 'attack' | 'defend' | 'heal'; value: number; color: number; label: string }
+interface EnemyDef  { name: string; bodyColor: number; accentColor: number; hp: number; moves: EnemyMove[] }
 
+const ENCOUNTERS: EnemyDef[] = [
+  {
+    name: 'Whelp', bodyColor: 0xb45309, accentColor: 0xd97706, hp: 35,
+    moves: [
+      { name: 'Scratch', type: 'attack', value: 4, color: 0xef4444, label: '🐾 Scratch · 4 dmg' },
+      { name: 'Claw',    type: 'attack', value: 6, color: 0xdc2626, label: '⚔️ Claw · 6 dmg' },
+    ],
+  },
+  {
+    name: 'Brute', bodyColor: 0x7f1d1d, accentColor: 0xb91c1c, hp: 70,
+    moves: [
+      { name: 'Slam',  type: 'attack', value: 8,  color: 0xef4444, label: '💥 Slam · 8 dmg' },
+      { name: 'Bite',  type: 'attack', value: 11, color: 0xdc2626, label: '🦷 Bite · 11 dmg' },
+      { name: 'Guard', type: 'defend', value: 3,  color: 0x6366f1, label: '🔮 Guard · +3 absorb' },
+    ],
+  },
+  {
+    name: 'CORE', bodyColor: 0x1e1b4b, accentColor: 0x4338ca, hp: 120,
+    moves: [
+      { name: 'Crush',    type: 'attack', value: 10, color: 0xef4444, label: '⚡ Crush · 10 dmg' },
+      { name: 'Surge',    type: 'attack', value: 15, color: 0xdc2626, label: '💀 Surge · 15 dmg' },
+      { name: 'Fortify',  type: 'defend', value: 5,  color: 0x6366f1, label: '🔮 Fortify · +5 absorb' },
+      { name: 'Recharge', type: 'heal',   value: 8,  color: 0x22c55e, label: '💚 Recharge · +8 HP' },
+    ],
+  },
+]
+
+let ENEMY_MOVES: EnemyMove[] = []
+let encounterIdx = 0
+let enemyNextMove: EnemyMove = ENCOUNTERS[0].moves[0]
+
+function startEncounter(idx: number) {
+  const def = ENCOUNTERS[idx]
+  encounterIdx = idx
+  ENEMY_MOVES = def.moves
+  enemyNextMove = def.moves[0]
+
+  enemyStats.setMax('hp', def.hp)
+  enemyStats.set('hp', def.hp)
+  enemyStats.set('absorb', 0)
+  ;(enemy.body.material as THREE.MeshStandardMaterial).emissiveIntensity = 0
+  ;(enemy.body.material as THREE.MeshStandardMaterial).color.setHex(def.bodyColor)
+  ;(enemy.head.material as THREE.MeshStandardMaterial).color.setHex(def.accentColor)
+  ;(enemy.armL.material as THREE.MeshStandardMaterial).color.setHex(def.bodyColor)
+
+  $enemyName.textContent = def.name
+  $encounterInfo.textContent = `ENC ${idx + 1} / ${ENCOUNTERS.length}`
+
+  updateHUD()
+  startPlayerTurn()
+}
+
+// ── Enemy intent + turn ───────────────────────────────────────────────────
 function pickEnemyIntent() {
   enemyNextMove = ENEMY_MOVES[Math.floor(Math.random() * ENEMY_MOVES.length)]
   $intentText.textContent = enemyNextMove.label
