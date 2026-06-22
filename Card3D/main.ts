@@ -646,10 +646,12 @@ function pickEnemyIntent() {
 function enemyTurn() {
   gameState.set('enemy_turn')
   setAnimating(true)
+  $hand.classList.add('dimmed')
+  $enemyIntent.classList.remove('show')
   flash('FOE\'S TURN')
 
-  timer.after(0.7, () => {
-    const move = ENEMY_MOVES[Math.floor(Math.random() * ENEMY_MOVES.length)]
+  timer.after(0.4, () => {
+    const move = enemyNextMove
     const targetPos = player.group.position.clone()
     targetPos.y += 1
 
