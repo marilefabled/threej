@@ -704,7 +704,6 @@ $endTurn.addEventListener('click', () => {
 
   // Bank leftover AP as bonus draw cards (cap at 2)
   bonusDraw = Math.min(energy, 2)
-  if (bonusDraw > 0) flash(`+${bonusDraw} draw bonus!`, 0.7)
 
   $hand.innerHTML = ''
   $apBonus.classList.remove('show')
