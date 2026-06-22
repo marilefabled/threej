@@ -635,21 +635,24 @@ function enemyTurn() {
 
     const safety = timer.after(3.0, () => { if (_animating) done() })
 
+    const playerHeadPos = player.group.position.clone(); playerHeadPos.y += 2.2
+    const enemyHeadPos  = enemy.group.position.clone();  enemyHeadPos.y += 2.2
+
     if (move.type === 'attack') {
       const anim = move.value >= 7 ? animFireball : animStrike
       anim(enemy, targetPos, () => {
-        dealDamage(playerStats, move.value)
+        dealDamage(playerStats, move.value, playerHeadPos)
         shake.addTrauma(0.35)
         animHit(player)
         vfx.burst(targetPos, 10, { speed: 1.5, spread: 0.7, up: 0.3, life: 0.4, size: 0.11, color: move.color })
-        flash(`${move.name}! −${move.value}`, 0.6)
+        flash(`${move.name}!`, 0.6)
         updateHUD()
         timer.after(0.5, () => { safety.cancel(); done() })
       })
     } else {
       animBlock(enemy, () => {
-        enemyStats.modify('block', move.value)
-        flash(`${move.name}! +${move.value} block`, 0.6)
+        dealBlock(enemyStats, move.value, enemyHeadPos)
+        flash(`${move.name}!`, 0.6)
         updateHUD()
         timer.after(0.3, () => { safety.cancel(); done() })
       })
