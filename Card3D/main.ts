@@ -496,7 +496,7 @@ function animHit(unit: Unit) {
 
 // ── Damage resolution ─────────────────────────────────────────────────────
 function dealDamage(
-  target: ReturnType<typeof createStatBlock>,
+  target: StatBlock,
   amount: number,
   worldPos?: THREE.Vector3,
 ): number {
@@ -519,7 +519,7 @@ function dealDamage(
 }
 
 function dealHeal(
-  target: ReturnType<typeof createStatBlock>,
+  target: StatBlock,
   amount: number,
   worldPos?: THREE.Vector3,
 ) {
@@ -528,7 +528,7 @@ function dealHeal(
 }
 
 function dealAbsorb(
-  target: ReturnType<typeof createStatBlock>,
+  target: StatBlock,
   amount: number,
   worldPos?: THREE.Vector3,
 ) {
