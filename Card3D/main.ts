@@ -693,8 +693,9 @@ function startPlayerTurn() {
   setAnimating(false)
   $hand.classList.remove('dimmed')
   pickEnemyIntent()
+  timer.after(0.45, () => $enemyIntent.classList.add('show'))
   flash(`TURN ${turnCount}`, 0.6)
-  renderHand()
+  renderHand(true)
 }
 
 $endTurn.addEventListener('click', () => {
