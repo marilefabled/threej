@@ -131,6 +131,12 @@ export function createStatBlock<K extends string = string>(
       s.base = s.max; commit(key, s)
     },
 
+    setMax(key, value) {
+      const s = stats.get(key); if (!s) return
+      s.max = value
+      if (s.base > value) { s.base = value; commit(key, s) }
+    },
+
     buff(key, id, delta) {
       const s = stats.get(key); if (!s) return
       s.mods.set(id, delta); commit(key, s)
