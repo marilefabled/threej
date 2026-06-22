@@ -225,7 +225,7 @@ function renderHand() {
   $hand.innerHTML = ''
   const isPlayerTurn = gameState.is('player_turn')
   for (const card of deck.hand) {
-    const def = cards.require(card.id)
+    const def = cards.require(card.cardId)
     const el = document.createElement('div')
     el.className = 'card' + ((!isPlayerTurn || energy < def.cost) ? ' disabled' : '')
     el.innerHTML = `
