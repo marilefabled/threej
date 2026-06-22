@@ -331,11 +331,12 @@ function toggleHold(card: GameCard) {
 }
 
 // ── Render hand of cards ──────────────────────────────────────────────────
-function renderHand() {
+function renderHand(deal = false) {
   $hand.innerHTML = ''
   const isPlayerTurn = gameState.is('player_turn')
   const canHoldMore = heldIds.size < MAX_HOLDS
 
+  let dealIdx = 0
   for (const card of deck.hand) {
     const def   = cards.require(card.cardId)
     const val   = scaledValue(def, card.tier)
@@ -350,6 +351,10 @@ function renderHand() {
 
     const el = document.createElement('div')
     el.className = 'card' + tierClass + mergeClass + heldClass + (disabled ? ' disabled' : '')
+    if (deal) {
+      el.style.animation = `cardDeal 0.22s ease-out ${dealIdx * 0.06}s both`
+      dealIdx++
+    }
 
     el.innerHTML = `
       ${isHeld ? '<span class="hold-badge">HELD</span>' : ''}
