@@ -237,20 +237,66 @@ function updateHUD() {
   $energy.textContent = `⚡ ${energy} / ${MAX_ENERGY}`
 }
 
+// ── Merge logic ───────────────────────────────────────────────────────────
+function findMergeTarget(card: GameCard): GameCard | undefined {
+  return deck.hand.find(c => c !== card && c.cardId === card.cardId && c.tier === card.tier)
+}
+
+function doMerge(card: GameCard) {
+  if (_animating || !gameState.is('player_turn')) return
+  const target = findMergeTarget(card)
+  if (!target || card.tier >= MAX_TIER) return
+
+  deck.play(card.id, false)    // remove from hand, don't discard — consumed
+  deck.play(target.id, false)
+  const merged = makeCard(card.cardId, card.tier + 1)
+
+  // Inject merged card directly into hand (deck doesn't have an insertHand API,
+  // so we draw a temp card and swap it out)
+  ;(deck.hand as GameCard[]).push(merged)
+
+  // Pop animation hint via emissive flash on both units
+  const pos = player.group.position.clone(); pos.y += 2.2
+  vfx.burst(pos, 18, { speed: 1.8, spread: 0.8, up: 1.2, life: 0.6, size: 0.13, color: 0xf59e0b })
+
+  renderHand()
+}
+
 // ── Render hand of cards ──────────────────────────────────────────────────
 function renderHand() {
   $hand.innerHTML = ''
   const isPlayerTurn = gameState.is('player_turn')
   for (const card of deck.hand) {
     const def = cards.require(card.cardId)
+    const val = scaledValue(def, card.tier)
+    const hasMerge = card.tier < MAX_TIER && !!findMergeTarget(card)
+    const tierClass = card.tier > 1 ? ` tier-${card.tier}` : ''
+    const mergeClass = hasMerge ? ' mergeable' : ''
+
+    const descText = def.type === 'attack' ? `Deal ${val} damage`
+                   : def.type === 'defend' ? `Gain ${val} block`
+                   : `Restore ${val} HP`
+
     const el = document.createElement('div')
-    el.className = 'card' + ((!isPlayerTurn || energy < def.cost) ? ' disabled' : '')
+    el.className = 'card' + tierClass + mergeClass +
+      ((!isPlayerTurn || energy < def.cost || _animating) ? ' disabled' : '')
+
     el.innerHTML = `
+      <span class="tier-badge t${card.tier}">${TIER_ROMAN[card.tier]}</span>
       <div class="icon">${def.icon}</div>
       <div class="name">${def.name}</div>
-      <div class="desc">${def.desc}</div>
+      <div class="desc">${descText}</div>
       <div class="cost">⚡ ${def.cost}</div>
     `
+
+    if (hasMerge && isPlayerTurn && !_animating) {
+      const btn = document.createElement('button')
+      btn.className = 'merge-btn'
+      btn.textContent = '⬆ MERGE'
+      btn.addEventListener('click', e => { e.stopPropagation(); doMerge(card) })
+      el.appendChild(btn)
+    }
+
     el.addEventListener('click', () => playCard(card))
     $hand.appendChild(el)
   }
