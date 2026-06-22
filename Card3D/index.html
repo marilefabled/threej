@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card3D — Battle Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a12; }
+    canvas { display: block; }
+
+    /* ── HUD ─────────────────────────────────────────────────── */
+    #hud { position: fixed; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 10; }
+
+    .hp-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 24px; font: bold 14px/1 'Segoe UI', sans-serif;
+      color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+    }
+    .hp-row.enemy { justify-content: flex-end; }
+    .hp-bar-bg {
+      width: 220px; height: 14px; background: #1a1a2e; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,.15); overflow: hidden;
+    }
+    .hp-bar {
+      height: 100%; border-radius: 7px; transition: width .35s ease;
+    }
+    .hp-bar.player { background: linear-gradient(90deg, #22d3ee, #3b82f6); }
+    .hp-bar.enemy  { background: linear-gradient(90deg, #f43f5e, #ef4444); }
+    .hp-text { min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
+    .hp-row.enemy .hp-text { text-align: left; }
+
+    .block-badge {
+      display: inline-block; background: #a78bfa; color: #fff; font-size: 11px;
+      padding: 1px 7px; border-radius: 10px; margin-left: 6px; opacity: 0;
+      transition: opacity .2s;
+    }
+    .block-badge.show { opacity: 1; }
+
+    /* ── Turn banner ─────────────────────────────────────────── */
+    #banner {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font: bold 28px/1 'Segoe UI', sans-serif; color: #fff;
+      text-shadow: 0 0 20px rgba(99,102,241,.8); opacity: 0;
+      pointer-events: none; z-index: 20; transition: opacity .3s;
+    }
+    #banner.show { opacity: 1; }
+
+    /* ── Card hand ───────────────────────────────────────────── */
+    #hand {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 14px; z-index: 10; perspective: 600px;
+    }
+    .card {
+      width: 120px; padding: 14px 10px; background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 2px solid #6366f1; border-radius: 12px; color: #e0e7ff;
+      text-align: center; cursor: pointer; user-select: none;
+      font-family: 'Segoe UI', sans-serif;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      transform: translateY(0) rotateX(0);
+    }
+    .card:hover {
+      transform: translateY(-14px) rotateX(-4deg);
+      box-shadow: 0 10px 30px rgba(99,102,241,.45);
+      border-color: #a5b4fc;
+    }
+    .card:active { transform: translateY(-6px) scale(.97); }
+    .card.disabled { opacity: .35; pointer-events: none; }
+    .card .icon { font-size: 30px; margin-bottom: 6px; }
+    .card .name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+    .card .desc { font-size: 11px; color: #a5b4fc; line-height: 1.3; }
+    .card .cost { font-size: 10px; color: #818cf8; margin-top: 6px; }
+
+    /* ── Energy ───────────────────────────────────────────────── */
+    #energy {
+      position: fixed; bottom: 170px; left: 50%; transform: translateX(-50%);
+      font: bold 16px/1 'Segoe UI', sans-serif; color: #a78bfa; z-index: 10;
+      text-shadow: 0 0 8px rgba(167,139,250,.5);
+    }
+
+    /* ── End turn ─────────────────────────────────────────────── */
+    #end-turn {
+      position: fixed; bottom: 28px; right: 30px; z-index: 10;
+      padding: 10px 22px; font: bold 13px/1 'Segoe UI', sans-serif;
+      background: #4f46e5; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; transition: background .15s;
+    }
+    #end-turn:hover { background: #6366f1; }
+    #end-turn.disabled { opacity: .35; pointer-events: none; }
+
+    /* ── Game over ────────────────────────────────────────────── */
+    #game-over {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 30;
+      background: rgba(0,0,0,.7); opacity: 0; pointer-events: none;
+      transition: opacity .4s; font-family: 'Segoe UI', sans-serif; color: #fff;
+    }
+    #game-over.show { opacity: 1; pointer-events: all; }
+    #game-over h1 { font-size: 48px; margin-bottom: 16px; }
+    #game-over button {
+      margin-top: 20px; padding: 12px 32px; font-size: 16px; font-weight: 700;
+      background: #4f46e5; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hp-row player">
+      <span>YOU</span>
+      <div class="hp-bar-bg"><div class="hp-bar player" id="hp-player"></div></div>
+      <span class="hp-text" id="hp-player-text"></span>
+      <span class="block-badge" id="block-player"></span>
+    </div>
+    <div class="hp-row enemy">
+      <span class="block-badge" id="block-enemy"></span>
+      <span class="hp-text" id="hp-enemy-text"></span>
+      <div class="hp-bar-bg"><div class="hp-bar enemy" id="hp-enemy"></div></div>
+      <span>FOE</span>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="energy"></div>
+  <div id="hand"></div>
+  <button id="end-turn">END TURN</button>
+
+  <div id="game-over">
+    <h1 id="go-title"></h1>
+    <p id="go-sub"></p>
+    <button id="go-restart">Play Again</button>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
