@@ -421,7 +421,7 @@ function playCard(card: GameCard) {
       animHit(enemy)
       vfx.burst(targetPos, 12, { speed: 1.8, spread: 0.8, up: 0.3, life: 0.4, size: 0.12, color: def.color })
       updateHUD()
-      timer.after(0.35, () => { safety(); done() })
+      timer.after(0.35, () => { safety.cancel(); done() })
     })
   } else if (def.type === 'defend') {
     animBlock(player, () => {
