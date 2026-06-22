@@ -534,13 +534,18 @@ function dealHeal(
   if (worldPos) showFloatingNumber(worldPos, `+${amount}`, '#4ade80')
 }
 
-function dealBlock(
+function dealAbsorb(
   target: ReturnType<typeof createStatBlock>,
   amount: number,
   worldPos?: THREE.Vector3,
 ) {
-  target.modify('block', amount)
-  if (worldPos) showFloatingNumber(worldPos, `🛡+${amount}`, '#a5b4fc')
+  target.modify('absorb', amount)
+  target.modify('hp', amount)
+  if (worldPos) {
+    showFloatingNumber(worldPos, `✦+${amount}`, '#a5b4fc')
+    const healPos = worldPos.clone(); healPos.x += 0.4
+    showFloatingNumber(healPos, `+${amount}`, '#4ade80')
+  }
 }
 
 // ── Play a card ───────────────────────────────────────────────────────────
