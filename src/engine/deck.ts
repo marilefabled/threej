@@ -149,6 +149,11 @@ export function createDeck<T extends CardBase>(cards: T[]): Deck<T> {
       _draw.push(card)
     },
 
+    shelve(card) {
+      _discard.push(card)
+      fire('discard', [card])
+    },
+
     get drawPile()    { return _draw    as readonly T[] },
     get hand()        { return _hand    as readonly T[] },
     get discardPile() { return _discard as readonly T[] },
