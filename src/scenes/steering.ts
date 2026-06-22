@@ -131,10 +131,18 @@ export function createSteeringScene(ctx: DemoCtx) {
   evadeRing.position.copy(evadePos).setY(0.04)
   group.add(evadeRing)
 
-  const state = { mode: 'wander' }
+  // Leader mesh — agent 0 is the leader in 'leader' mode (larger, gold)
+  ;(agents[0].mesh.material as THREE.MeshStandardMaterial).color.setHex(0xffdd00)
+  ;(agents[0].mesh.material as THREE.MeshStandardMaterial).emissive.setHex(0xffaa00)
+  ;(agents[0].mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.5
+  agents[0].mesh.scale.setScalar(1.5)
+
+  const state = { mode: 'wander', speed: 3.5 }
   let _active = false
+  const WALL = 13.5
 
   // Click-to-set-target: raycast against floor
+  // Left-click → seek/arrive target (gold ring). Shift+left-click → flee origin (red ring).
   const raycaster = new THREE.Raycaster()
   const _mouse = new THREE.Vector2()
   function _onPointerUp(e: PointerEvent) {
@@ -143,50 +151,82 @@ export function createSteeringScene(ctx: DemoCtx) {
     raycaster.setFromCamera(_mouse, ctx.camera)
     const hits = raycaster.intersectObject(floor)
     if (!hits.length) return
-    targetPos.copy(hits[0].point).sub(group.position)
-    targetPos.y = 0
-    targetRing.position.copy(targetPos).setY(0.04)
+    const pt = hits[0].point.sub(group.position)
+    pt.y = 0
+    if (e.shiftKey) {
+      evadePos.copy(pt)
+      evadeRing.position.copy(pt).setY(0.04)
+      ctx.toast('Flee origin moved (shift+click)')
+    } else {
+      targetPos.copy(pt)
+      targetRing.position.copy(pt).setY(0.04)
+    }
   }
+
   return {
     enter() {
       ctx.scene.add(group)
       _active = true
       ctx.renderer.domElement.addEventListener('pointerup', _onPointerUp)
 
-      // Camera top-down
-      ctx.zoom.setDemo(OFFSET_X, 12, 14, OFFSET_X, 0, 0)
+      ctx.zoom.setDemo(OFFSET_X, 16, 0, OFFSET_X, 0, 0)
 
       folder = ctx.gui.addFolder('Steering Demo')
       folder.add(state, 'mode', {
         'Wander': 'wander', 'Seek': 'seek', 'Flee': 'flee',
-        'Arrive': 'arrive', 'Flock': 'flock',
-      }).name('Behavior')
+        'Arrive': 'arrive', 'Flock': 'flock', 'Leader follow': 'leader',
+      }).name('Behavior').onChange((v: string) => {
+        ctx.toast(v === 'leader'
+          ? 'Gold agent leads — others pursue'
+          : v === 'flee'
+          ? 'Shift+click floor to move flee origin'
+          : 'Click floor to set target')
+      })
+      folder.add(state, 'speed', 1, 9, 0.5).name('Speed').onChange((v: number) => {
+        agents.forEach(a => { (a as any).maxSpeed = v })
+      })
       folder.add({ random() {
         targetPos.set((Math.random() - 0.5) * 22, 0, (Math.random() - 0.5) * 22)
         targetRing.position.copy(targetPos).setY(0.04)
-        ctx.toast('New target set')
-      } }, 'random').name('Random target (or click floor)')
+      } }, 'random').name('Random seek target')
       folder.add({ resetAgents() {
         agents.forEach((a, i) => {
           const angle = (i / COUNT) * Math.PI * 2
           a.position.set(Math.cos(angle) * 5, 0, Math.sin(angle) * 5)
           ;(a as any).velocity?.set(0, 0, 0)
         })
-        ctx.toast('Agents reset')
       } }, 'resetAgents').name('Reset positions')
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
 
       frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
         if (!_active) return
-        for (const a of agents) {
-          if (state.mode === 'wander')  a.wander({ radius: 2, distance: 3, jitter: 0.4 })
-          else if (state.mode === 'seek')   a.seek(targetPos)
-          else if (state.mode === 'flee')   a.flee(evadePos, 8)
-          else if (state.mode === 'arrive') a.arrive(targetPos, 3)
-          else if (state.mode === 'flock')  a.flock(agents, { radius: 6, weights: { separate: 1.8, cohesion: 0.9, align: 0.7, wander: 0.25 } })
+
+        // Leader wanders freely; others pursue the leader's position
+        const leaderPos = agents[0].position
+
+        for (let i = 0; i < agents.length; i++) {
+          const a = agents[i]
+          if (state.mode === 'wander') {
+            a.wander({ radius: 2, distance: 3, jitter: 0.4 })
+          } else if (state.mode === 'seek') {
+            a.seek(targetPos)
+          } else if (state.mode === 'flee') {
+            a.flee(evadePos, 8)
+          } else if (state.mode === 'arrive') {
+            a.arrive(targetPos, 3)
+          } else if (state.mode === 'flock') {
+            a.flock(agents, { radius: 6, weights: { separate: 1.8, cohesion: 0.9, align: 0.7, wander: 0.25 } })
+          } else if (state.mode === 'leader') {
+            if (i === 0) a.wander({ radius: 2.5, distance: 4, jitter: 0.5 })
+            else         a.arrive(leaderPos, 1.5)
+          }
           a.update(dt)
+
+          // Hard-clamp inside arena walls
+          a.position.x = Math.max(-WALL, Math.min(WALL, a.position.x))
+          a.position.z = Math.max(-WALL, Math.min(WALL, a.position.z))
+
           a.mesh.position.set(a.position.x, 0.35, a.position.z)
-          // Rotate to face velocity
           const v = (a as any).velocity
           if (v && (v.x * v.x + v.z * v.z) > 0.01) {
             a.mesh.rotation.y = Math.atan2(v.x, v.z)
