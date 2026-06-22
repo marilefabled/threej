@@ -211,6 +211,7 @@ let bonusDraw = 0
 // ── DOM refs ──────────────────────────────────────────────────────────────
 const $hand        = document.getElementById('hand')!
 const $energy      = document.getElementById('energy')!
+const $energyPips  = Array.from($energy.querySelectorAll<HTMLDivElement>('.energy-pip'))
 const $apBonus     = document.getElementById('ap-bonus')!
 const $banner      = document.getElementById('banner')!
 const $endTurn     = document.getElementById('end-turn')!
