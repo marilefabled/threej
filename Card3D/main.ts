@@ -562,5 +562,14 @@ function frame() {
 
 requestAnimationFrame(frame)
 
+// ── Debug access ──────────────────────────────────────────────────────────
+;(window as any).card3d = {
+  get animating() { return _animating },
+  get state() { return gameState.get() },
+  get energy() { return energy },
+  deck, playerStats, enemyStats, gameState, cards,
+  playCard,
+}
+
 // ── Kick off ──────────────────────────────────────────────────────────────
 startPlayerTurn()
