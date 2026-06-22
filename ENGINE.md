@@ -200,7 +200,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `quest.ts` | `createQuestLog()` | `{ add(def)→Quest, remove, get, all, active, completed, advance(qId, taskId, n?), complete(qId, taskId?), on(event, fn) }` |
 | `platformer.ts` | `createPlatformerController(opts?)` | `{ update(dt, isGrounded), jump(), releaseJump(), setVelocityX/Z, land(), velocity, grounded, jumping, on(event, fn) }` |
 | `projectile.ts` | `createProjectileSystem(capacity?)` | `{ spawn(pos, dir, def, data?)→Projectile\|null, update(dt), check(targets), active(), count, capacity, on(event, fn) }` |
-| `deck.ts` | `createDeck<T>(cards)` · `createLootTable<T>(entries)` | deck: `{ shuffle, draw(n), play(id, toDiscard?), discard(id), reshuffle, reset, drawPile, hand, discardPile, isEmpty, on }` · loot: `{ roll(n?, withReplacement?), add, remove, totalWeight }` |
+| `deck.ts` | `createDeck<T>(cards)` · `createLootTable<T>(entries)` | deck: `{ shuffle, draw(n), play(id, toDiscard?), discard(id), reshuffle, reset, reinit(cards), inject(card), shelve(card), drawPile, hand, discardPile, isEmpty, on }` · loot: `{ roll(n?, withReplacement?), add, remove, totalWeight }` |
 | `branchDialogue.ts` | `createDialogueRunner<C>()` | `{ start(conv, ctx), advance(choiceIdx?), goto(id), end(), setFlag, clearFlag, hasFlag, setFlags, flags, active, running, conversation, on('node'\|'end', fn) }` |
 | `dialogueBox.ts` | `createDialogueBox(runner, opts?)` | `{ show(), hide(), complete(), visible, on('open'\|'close', fn), dispose() }` · opts: `typewriterSpeed`, `container`, `position`, `width` |
 | `noise.ts` | `createNoise(seed?)` | `{ noise2(x,y), noise3(x,y,z), fbm(x,y,opts?), fbm3(x,y,z,opts?), heightmap(cols,rows,opts?), seed(n) }` |
