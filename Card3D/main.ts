@@ -472,7 +472,7 @@ function enemyTurn() {
         vfx.burst(targetPos, 10, { speed: 1.5, spread: 0.7, up: 0.3, life: 0.4, size: 0.11, color: move.color })
         flash(`${move.name}! −${move.value}`, 0.6)
         updateHUD()
-        timer.after(0.5, () => { safety(); done() })
+        timer.after(0.5, () => { safety.cancel(); done() })
       })
     } else {
       animBlock(enemy, () => {
