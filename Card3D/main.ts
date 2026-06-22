@@ -90,6 +90,25 @@ scene.add(new THREE.LineSegments(
   new THREE.LineBasicMaterial({ color: 0x2a2a4e, transparent: true, opacity: 0.4 }),
 ))
 
+// Platform rings — glowing circles on the floor beneath each unit
+const ringGeo = new THREE.RingGeometry(0.6, 0.85, 48)
+const playerRingMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+const enemyRingMat  = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+const playerRing = new THREE.Mesh(ringGeo, playerRingMat)
+playerRing.rotation.x = -Math.PI / 2; playerRing.position.set(-2.5, 0.015, 0)
+scene.add(playerRing)
+const enemyRing = new THREE.Mesh(ringGeo, enemyRingMat)
+enemyRing.rotation.x = -Math.PI / 2; enemyRing.position.set(2.5, 0.015, 0)
+scene.add(enemyRing)
+
+// Colored floor glow beneath each unit
+const playerFloorLight = new THREE.PointLight(0x3b82f6, 0.7, 3.5)
+playerFloorLight.position.set(-2.5, 0.1, 0)
+scene.add(playerFloorLight)
+const enemyFloorLight = new THREE.PointLight(0xef4444, 0.7, 3.5)
+enemyFloorLight.position.set(2.5, 0.1, 0)
+scene.add(enemyFloorLight)
+
 // ── Build a unit mesh ─────────────────────────────────────────────────────
 function buildUnit(color: number, accent: number) {
   const group = new THREE.Group()
