@@ -719,9 +719,7 @@ function checkDeath(): boolean {
 $goRestart.addEventListener('click', () => {
   $gameOver.classList.remove('show')
   playerStats.set('hp', playerStats.getMax('hp')!)
-  playerStats.set('absorb', 0)
   enemyStats.set('hp', enemyStats.getMax('hp')!)
-  enemyStats.set('absorb', 0)
   energy = MAX_ENERGY
   turnCount = 0
   bonusDraw = 0
