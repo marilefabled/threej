@@ -443,7 +443,7 @@ function animFireball(unit: Unit, targetPos: THREE.Vector3, onHit: () => void) {
   })
 }
 
-function animBlock(unit: Unit, _onDone: () => void) {
+function animBlock(unit: Unit, onDone: () => void) {
   timer.tween(0.12, p => {
     unit.group.position.y = -p * 0.3
     unit.armL.rotation.x = -p * 1.5; unit.armR.rotation.x = -p * 1.5
@@ -452,7 +452,7 @@ function animBlock(unit: Unit, _onDone: () => void) {
     onComplete: () => {
       const pos = unit.group.position.clone(); pos.y += 1.2
       vfx.burst(pos, 18, { speed: 1.5, spread: 1.0, up: 0.6, life: 0.5, size: 0.13, color: 0x818cf8 })
-      _onDone()
+      onDone()
       timer.tween(0.18, p => {
         unit.group.position.y   = -0.3 * (1 - p)
         unit.armL.rotation.x = -1.5 * (1 - p); unit.armR.rotation.x = -1.5 * (1 - p)
