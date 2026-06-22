@@ -402,9 +402,9 @@ export function createPlatformerScene(ctx: DemoCtx) {
         if (!_enemyAlive) return
         _enemyHP--
         ;(enemyMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.5
-        ctx.timer.tween(0.15, () => {}).then(() => {
+        ctx.timer.tween(0.15, () => {}, { onComplete: () => {
           if (_enemyAlive) (enemyMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35
-        })
+        } })
         if (_enemyHP <= 0) {
           _enemyAlive = false
           _kills++
