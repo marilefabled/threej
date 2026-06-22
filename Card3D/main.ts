@@ -437,7 +437,7 @@ function animFireball(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vecto
         proj.addScaledVector(dir, speed * 0.016)
         vfx.burst(proj, 3, { speed: 0.4, spread: 0.3, up: 0.1, life: 0.25, size: 0.12, color: 0xf97316 })
         if (t * speed >= dist) {
-          interval(); onHit()
+          interval.cancel(); onHit()
           vfx.burst(targetPos, 25, { speed: 2.5, spread: 1.2, up: 0.8, life: 0.45, size: 0.18, color: 0xf97316 })
         }
       })
