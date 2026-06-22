@@ -666,10 +666,17 @@ function startPlayerTurn() {
   energy = MAX_ENERGY
   playerStats.set('block', 0)
 
-  // Reshuffle if draw pile low
-  if (deck.drawPile.length < 4) deck.reshuffle()
-  const toDraw = Math.min(4, deck.drawPile.length)
-  deck.draw(toDraw)
+  // Held cards stay in hand; discard the rest, then draw to fill up to 4
+  const handSnapshot = [...deck.hand]
+  for (const c of handSnapshot) {
+    if (!heldIds.has(c.id)) deck.discard(c.id)
+  }
+  // heldIds cards are still in deck.hand; draw fills remaining slots
+  const heldCount = deck.hand.length
+  const slots = Math.max(0, 4 - heldCount + bonusDraw)
+  bonusDraw = 0
+  if (deck.drawPile.length < slots) deck.reshuffle()
+  deck.draw(Math.min(slots, deck.drawPile.length))
 
   gameState.set('player_turn')
   setAnimating(false)
@@ -680,8 +687,13 @@ function startPlayerTurn() {
 $endTurn.addEventListener('click', () => {
   if (!gameState.is('player_turn') || _animating) return
   $endTurn.classList.add('disabled')
-  for (const c of [...deck.hand]) deck.discard(c.id)
+
+  // Bank leftover AP as bonus draw cards (cap at 2)
+  bonusDraw = Math.min(energy, 2)
+  if (bonusDraw > 0) flash(`+${bonusDraw} draw bonus!`, 0.7)
+
   $hand.innerHTML = ''
+  $apBonus.classList.remove('show')
   enemyTurn()
 })
 
