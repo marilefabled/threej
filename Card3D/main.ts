@@ -871,4 +871,4 @@ requestAnimationFrame(frame)
 }
 
 // ── Kick off ──────────────────────────────────────────────────────────────
-startPlayerTurn()
+startEncounter(0)
