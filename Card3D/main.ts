@@ -812,7 +812,6 @@ function checkDeath(): boolean {
 $goRestart.addEventListener('click', () => {
   $gameOver.classList.remove('show')
   playerStats.set('hp', playerStats.getMax('hp')!)
-  enemyStats.set('hp', enemyStats.getMax('hp')!)
   energy = MAX_ENERGY
   turnCount = 0
   bonusDraw = 0
@@ -821,7 +820,7 @@ $goRestart.addEventListener('click', () => {
   $enemyIntent.classList.remove('show')
   deck.reinit(startingDeck.map(id => makeCard(id)))
   deck.shuffle()
-  startPlayerTurn()
+  startEncounter(0)
 })
 
 // ── Idle animations ───────────────────────────────────────────────────────
