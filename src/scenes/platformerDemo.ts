@@ -267,8 +267,32 @@ export function createPlatformerScene(ctx: DemoCtx) {
       folder.add(_state, 'CanDash').name('Can dash').listen()
       folder.add({ back: () => ctx.scenes.go('menu') }, 'back').name('← Back to menu')
 
-      frameOff = ctx.loop.onFrame((_t: number, dt: number) => {
+      frameOff = ctx.loop.onFrame((t: number, dt: number) => {
         if (!_active) return
+
+        // Lava pulse
+        lavaMat.emissiveIntensity = 0.7 + Math.sin(t * 2.8) * 0.35
+
+        // Invincibility flash
+        if (_iframes > 0) {
+          _iframes -= dt
+          ;(playerMesh.material as THREE.MeshStandardMaterial).opacity = Math.sin(t * 20) * 0.5 + 0.5
+          ;(playerMesh.material as THREE.MeshStandardMaterial).transparent = true
+        } else {
+          ;(playerMesh.material as THREE.MeshStandardMaterial).opacity = 1
+          ;(playerMesh.material as THREE.MeshStandardMaterial).transparent = false
+        }
+
+        // Enemy respawn countdown
+        if (!_enemyAlive) {
+          _enemyRespawnTimer -= dt
+          if (_enemyRespawnTimer <= 0) {
+            _enemyAlive = true; _enemyHP = 3
+            enemyMesh.visible = true
+            enemyMesh.position.set(6, GROUND_Y + 0.325, 0)
+            ;(enemyMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35
+          }
+        }
 
         // ── 1. Read input ────────────────────────────────────────────────────
         const moveX = (input.down('ArrowRight') || input.down('KeyD') ? 1 : 0)
