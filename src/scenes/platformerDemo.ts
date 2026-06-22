@@ -88,6 +88,11 @@ export function createPlatformerScene(ctx: DemoCtx) {
   const _mat = new THREE.Matrix4()
   let _enemyShootTimer = 0
   let _lives = 3
+  let _kills = 0
+  let _enemyHP = 3
+  let _iframes = 0          // player invincibility timer (seconds)
+  let _enemyRespawnTimer = 0
+  let _enemyAlive = true
 
   // Platform physical extents (matched to visual meshes, world-space)
   const platColliders = [
