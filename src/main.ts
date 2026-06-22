@@ -203,6 +203,15 @@ const events = createEvents<GameEvents>();
 // ── Timers ── game-loop-integrated; auto-pause when the loop stops.
 const timer = createTimers();
 
+// ── Game state ── PLAYING/PAUSED/GAME_OVER; frame callbacks should check state.is('playing').
+const gameState = createGameState('playing');
+
+// ── Scene transitions ── fade-to-black between scene swaps.
+const transition = createSceneTransition();
+
+// ── Debug overlay ── FPS + draw calls; toggle with backtick (`).
+const debugOverlay = createDebugOverlay(renderer);
+
 // ── Camera shake ── trauma model: addTrauma(0..1), decays over time.
 // update() is called LAST in the camera frame callback so it offsets on top.
 const shake = createShake(camera, { maxOffset: 0.18, maxRoll: 0.05, traumaDecay: 1.5 });
