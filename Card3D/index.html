@@ -174,6 +174,19 @@
       100% { transform: translateY(-72px) scale(.8); opacity: 0; }
     }
 
+    /* ── HP bar hit flash ────────────────────────────────────── */
+    @keyframes hpflash {
+      0%   { filter: brightness(2.8); }
+      100% { filter: brightness(1); }
+    }
+    .hp-bar.damaged { animation: hpflash 0.38s ease-out; }
+
+    /* ── Card deal slide-up ───────────────────────────────────── */
+    @keyframes cardDeal {
+      from { transform: translateY(28px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
     /* ── Turn counter (top-center) ───────────────────────────── */
     #turn-counter {
       position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
