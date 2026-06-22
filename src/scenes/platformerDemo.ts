@@ -244,8 +244,12 @@ export function createPlatformerScene(ctx: DemoCtx) {
       _rapierGrounded = true
       // ────────────────────────────────────────────────────────────────────────
 
+      _lives = 3; _kills = 0; _enemyHP = 3; _iframes = 0
+      _enemyAlive = true; _enemyRespawnTimer = 0
+      enemyMesh.visible = true
+      enemyMesh.position.set(6, GROUND_Y + 0.325, 0)
       ctx.zoom.setDemo(OFFSET_X, 4, 14, OFFSET_X, 2, 0)
-      livesLabel.show(); infoLabel.show(); updateHUD()
+      livesLabel.show(); killsLabel.show(); infoLabel.show(); updateHUD()
 
       folder = ctx.gui.addFolder('Platformer Demo')
       folder.add({ jump() { platCtrl.jump() } }, 'jump').name('Jump (or W/↑)')
