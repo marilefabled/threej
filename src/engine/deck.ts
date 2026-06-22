@@ -143,6 +143,10 @@ export function createDeck<T extends CardBase>(cards: T[]): Deck<T> {
       fire('shuffle', [..._draw])
     },
 
+    inject(card) {
+      _draw.push(card)
+    },
+
     get drawPile()    { return _draw    as readonly T[] },
     get hand()        { return _hand    as readonly T[] },
     get discardPile() { return _discard as readonly T[] },
