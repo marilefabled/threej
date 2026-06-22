@@ -11,16 +11,16 @@ import { createRegistry } from '../src/engine/registry.js'
 // ── Card data (loaded via registry — same pattern as JSON files) ──────────
 interface CardDef {
   name: string; icon: string; type: 'attack' | 'defend' | 'heal'
-  value: number; cost: number; desc: string; color: number
+  value: number; cost: number; desc(val: number): string; color: number
 }
 
 const CARD_DATA: Record<string, CardDef> = {
-  strike:   { name: 'Strike',   icon: '⚔️',  type: 'attack', value: 6,  cost: 1, desc: 'Deal 6 damage',    color: 0xef4444 },
-  fireball: { name: 'Fireball', icon: '🔥',  type: 'attack', value: 9,  cost: 2, desc: 'Deal 9 damage',    color: 0xf97316 },
-  slash:    { name: 'Slash',    icon: '🗡️',  type: 'attack', value: 4,  cost: 1, desc: 'Deal 4 damage',    color: 0xa855f7 },
-  block:    { name: 'Absorb',   icon: '🔮',  type: 'defend', value: 2,  cost: 1, desc: 'Gain 2 absorb + heal 2', color: 0x818cf8 },
-  barrier:  { name: 'Shell',    icon: '💠',  type: 'defend', value: 4,  cost: 2, desc: 'Gain 4 absorb + heal 4', color: 0x6366f1 },
-  heal:     { name: 'Heal',     icon: '💚',  type: 'heal',   value: 7,  cost: 1, desc: 'Restore 7 HP',     color: 0x22c55e },
+  strike:   { name: 'Strike',   icon: '⚔️',  type: 'attack', value: 6,  cost: 1, desc: v => `Deal ${v} dmg`,              color: 0xef4444 },
+  fireball: { name: 'Fireball', icon: '🔥',  type: 'attack', value: 9,  cost: 2, desc: v => `Deal ${v} dmg`,              color: 0xf97316 },
+  slash:    { name: 'Slash',    icon: '🗡️',  type: 'attack', value: 4,  cost: 1, desc: v => `Deal ${v} dmg`,              color: 0xa855f7 },
+  block:    { name: 'Absorb',   icon: '🔮',  type: 'defend', value: 2,  cost: 1, desc: v => `+${v} absorb · +${v} HP`,    color: 0x818cf8 },
+  barrier:  { name: 'Shell',    icon: '💠',  type: 'defend', value: 4,  cost: 2, desc: v => `+${v} absorb · +${v} HP`,    color: 0x6366f1 },
+  heal:     { name: 'Heal',     icon: '💚',  type: 'heal',   value: 7,  cost: 1, desc: v => `Restore ${v} HP`,            color: 0x22c55e },
 }
 
 const cards = createRegistry<CardDef>('cards')
