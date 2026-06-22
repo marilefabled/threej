@@ -774,21 +774,33 @@ $endTurn.addEventListener('click', () => {
 // ── Death check ───────────────────────────────────────────────────────────
 function checkDeath(): boolean {
   if (enemyStats.get('hp') <= 0) {
-    gameState.set('game_over')
+    gameState.set('resting')
     timer.after(0.65, () => {
-      $goTitle.textContent = 'VICTORY'
-      $goTitle.style.color = '#22d3ee'
-      $goSub.textContent = `Won in ${turnCount} turns`
-      $gameOver.classList.add('show')
+      if (encounterIdx < ENCOUNTERS.length - 1) {
+        const heal = Math.max(5, 25 - encounterIdx * 10)
+        playerStats.modify('hp', heal)
+        const healPos = player.group.position.clone(); healPos.y += 2.4
+        showFloatingNumber(healPos, `+${heal} HP`, '#4ade80')
+        flash(`ENC ${encounterIdx + 1} CLEARED! ⚡`, 1.3)
+        updateHUD()
+        timer.after(1.8, () => startEncounter(encounterIdx + 1))
+      } else {
+        gameState.set('game_over')
+        $goTitle.textContent = 'VICTORY'
+        $goTitle.style.color = '#22d3ee'
+        $goSub.textContent = `All ${ENCOUNTERS.length} encounters cleared in ${turnCount} turns`
+        $gameOver.classList.add('show')
+      }
     })
     return true
   }
   if (playerStats.get('hp') <= 0) {
-    gameState.set('game_over')
+    gameState.set('resting')
     timer.after(0.65, () => {
+      gameState.set('game_over')
       $goTitle.textContent = 'DEFEATED'
       $goTitle.style.color = '#ef4444'
-      $goSub.textContent = 'Better luck next time'
+      $goSub.textContent = `Fell in enc ${encounterIdx + 1} · turn ${turnCount}`
       $gameOver.classList.add('show')
     })
     return true
