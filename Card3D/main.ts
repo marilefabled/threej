@@ -258,10 +258,10 @@ function updateHUD() {
   $hpEnemyText.textContent = `${Math.ceil(ehp)} / ${ehMax}`
 
   // Block badges
-  const pb = playerStats.get('block'), eb = enemyStats.get('block')
-  $blockPlayer.textContent = `🛡 ${pb}`
+  const pb = playerStats.get('absorb'), eb = enemyStats.get('absorb')
+  $blockPlayer.textContent = `✦ ${pb}`
   $blockPlayer.classList.toggle('show', pb > 0)
-  $blockEnemy.textContent = `🛡 ${eb}`
+  $blockEnemy.textContent = `✦ ${eb}`
   $blockEnemy.classList.toggle('show', eb > 0)
 
   // Energy pips
