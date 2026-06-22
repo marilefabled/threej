@@ -507,11 +507,11 @@ function dealDamage(
   amount: number,
   worldPos?: THREE.Vector3,
 ): number {
-  const block = target.get('block')
+  const ab = target.get('absorb')
   let absorbed = 0
-  if (block > 0) {
-    absorbed = Math.min(block, amount)
-    target.modify('block', -absorbed)
+  if (ab > 0) {
+    absorbed = Math.min(ab, amount)
+    target.modify('absorb', -absorbed)
     amount -= absorbed
   }
   if (absorbed > 0 && worldPos) {
