@@ -173,9 +173,9 @@ let turnCount = 0
 
 // ── Deck ──────────────────────────────────────────────────────────────────
 const startingDeck = [
-  'strike', 'strike', 'strike',
+  'strike', 'strike', 'strike', 'strike',  // 4: two pairs → T2×2 → T3 over two cycles
   'slash', 'slash',
-  'fireball',
+  'fireball', 'fireball',
   'block', 'block',
   'barrier',
   'heal', 'heal',
