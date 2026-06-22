@@ -264,17 +264,10 @@ function updateHUD() {
   $blockEnemy.textContent = `✦ ${eb}`
   $blockEnemy.classList.toggle('show', eb > 0)
 
-  // Energy pips
-  $energy.innerHTML = ''
+  // Energy pips — toggle class on pre-created elements in HTML
   for (let i = 0; i < MAX_ENERGY; i++) {
-    const pip = document.createElement('div')
-    pip.className = 'energy-pip' + (i >= energy ? ' spent' : '')
-    $energy.appendChild(pip)
+    $energyPips[i].classList.toggle('spent', i >= energy)
   }
-  const label = document.createElement('div')
-  label.id = 'energy-label'
-  label.textContent = `AP`
-  $energy.appendChild(label)
 
   // Deck / discard count
   $deckInfo.innerHTML =
