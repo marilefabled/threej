@@ -447,7 +447,7 @@ const ENEMY_MOVES = [
 
 function enemyTurn() {
   gameState.set('enemy_turn')
-  _animating = true
+  setAnimating(true)
   flash('FOE\'S TURN')
 
   timer.after(0.7, () => {
@@ -456,25 +456,30 @@ function enemyTurn() {
     targetPos.y += 1
 
     function done() {
-      _animating = false
+      setAnimating(false)
       updateHUD()
       if (!checkDeath()) startPlayerTurn()
     }
 
+    const safety = timer.after(3.0, () => { if (_animating) done() })
+
     if (move.type === 'attack') {
       const anim = move.value >= 7 ? animFireball : animStrike
       anim(enemy, targetPos, () => {
-        const dmg = dealDamage(playerStats, move.value)
-        if (dmg > 0) { shake.addTrauma(0.35); animHit(player) }
+        dealDamage(playerStats, move.value)
+        shake.addTrauma(0.35)
+        animHit(player)
         vfx.burst(targetPos, 10, { speed: 1.5, spread: 0.7, up: 0.3, life: 0.4, size: 0.11, color: move.color })
         flash(`${move.name}! −${move.value}`, 0.6)
-        timer.after(0.5, done)
+        updateHUD()
+        timer.after(0.5, () => { safety(); done() })
       })
     } else {
       animBlock(enemy, () => {
         enemyStats.modify('block', move.value)
         flash(`${move.name}! +${move.value} block`, 0.6)
-        timer.after(0.3, done)
+        updateHUD()
+        timer.after(0.3, () => { safety(); done() })
       })
     }
   })
