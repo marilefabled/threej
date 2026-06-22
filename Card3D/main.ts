@@ -348,7 +348,7 @@ function renderHand() {
     const disabled   = !isPlayerTurn || energy < def.cost || _animating
 
     const descText = def.type === 'attack' ? `Deal ${val} dmg`
-                   : def.type === 'defend' ? `Gain ${val} block`
+                   : def.type === 'defend' ? `+${val} absorb · +${val} HP`
                    : `Restore ${val} HP`
 
     const el = document.createElement('div')
