@@ -651,7 +651,7 @@ requestAnimationFrame(frame)
   get state() { return gameState.get() },
   get energy() { return energy },
   deck, playerStats, enemyStats, gameState, cards, timer, vfx, shake,
-  playCard, renderHand, updateHUD,
+  playCard, renderHand, updateHUD, doMerge, findMergeTarget, scaledValue,
 }
 
 // ── Kick off ──────────────────────────────────────────────────────────────
