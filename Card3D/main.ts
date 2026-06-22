@@ -451,25 +451,19 @@ function animFireball(unit: ReturnType<typeof buildUnit>, targetPos: THREE.Vecto
 }
 
 function animBlock(unit: ReturnType<typeof buildUnit>, _onDone: () => void) {
-  // Crouch + arms up guard pose
-  timer.tween(0.2, p => {
+  timer.tween(0.12, p => {
     unit.group.position.y = -p * 0.3
-    unit.armL.rotation.x = -p * 1.5
-    unit.armR.rotation.x = -p * 1.5
-    unit.armL.rotation.z = p * 0.6
-    unit.armR.rotation.z = -p * 0.6
+    unit.armL.rotation.x = -p * 1.5; unit.armR.rotation.x = -p * 1.5
+    unit.armL.rotation.z =  p * 0.6; unit.armR.rotation.z = -p * 0.6
   }, {
     onComplete: () => {
-      // Shield flash particles
       const pos = unit.group.position.clone(); pos.y += 1.2
-      vfx.burst(pos, 20, { speed: 1.5, spread: 1.0, up: 0.6, life: 0.6, size: 0.14, color: 0x818cf8 })
+      vfx.burst(pos, 18, { speed: 1.5, spread: 1.0, up: 0.6, life: 0.5, size: 0.13, color: 0x818cf8 })
       _onDone()
-      timer.tween(0.3, p => {
-        unit.group.position.y = -0.3 * (1 - p)
-        unit.armL.rotation.x = -1.5 * (1 - p)
-        unit.armR.rotation.x = -1.5 * (1 - p)
-        unit.armL.rotation.z = 0.6 * (1 - p)
-        unit.armR.rotation.z = -0.6 * (1 - p)
+      timer.tween(0.18, p => {
+        unit.group.position.y   = -0.3 * (1 - p)
+        unit.armL.rotation.x = -1.5 * (1 - p); unit.armR.rotation.x = -1.5 * (1 - p)
+        unit.armL.rotation.z =  0.6 * (1 - p); unit.armR.rotation.z = -0.6 * (1 - p)
       })
     }
   })
