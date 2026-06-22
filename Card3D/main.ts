@@ -622,7 +622,6 @@ let enemyNextMove = ENEMY_MOVES[0]
 function pickEnemyIntent() {
   enemyNextMove = ENEMY_MOVES[Math.floor(Math.random() * ENEMY_MOVES.length)]
   $intentText.textContent = enemyNextMove.label
-  $enemyIntent.classList.add('show')
 }
 
 function enemyTurn() {
