@@ -79,16 +79,16 @@ floor.rotation.x = -Math.PI / 2
 floor.receiveShadow = true
 scene.add(floor)
 
-// Grid lines
-const gridMat = new THREE.LineBasicMaterial({ color: 0x2a2a4e, transparent: true, opacity: 0.4 })
-for (let i = -7; i <= 7; i++) {
-  const pts = [new THREE.Vector3(i, 0.01, -5), new THREE.Vector3(i, 0.01, 5)]
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat))
-}
-for (let i = -5; i <= 5; i++) {
-  const pts = [new THREE.Vector3(-7, 0.01, i), new THREE.Vector3(7, 0.01, i)]
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat))
-}
+// Grid lines — one LineSegments draw call
+const gridPts: THREE.Vector3[] = []
+for (let i = -7; i <= 7; i++)
+  gridPts.push(new THREE.Vector3(i, 0.01, -5), new THREE.Vector3(i, 0.01, 5))
+for (let i = -5; i <= 5; i++)
+  gridPts.push(new THREE.Vector3(-7, 0.01, i), new THREE.Vector3(7, 0.01, i))
+scene.add(new THREE.LineSegments(
+  new THREE.BufferGeometry().setFromPoints(gridPts),
+  new THREE.LineBasicMaterial({ color: 0x2a2a4e, transparent: true, opacity: 0.4 }),
+))
 
 // ── Build a unit mesh ─────────────────────────────────────────────────────
 function buildUnit(color: number, accent: number) {
