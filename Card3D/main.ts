@@ -713,6 +713,13 @@ function enemyTurn() {
         updateHUD()
         timer.after(0.28, () => { safety.cancel(); done() })
       })
+    } else if (move.type === 'heal') {
+      animHeal(enemy, () => {
+        dealHeal(enemyStats, move.value, enemyHeadPos)
+        flash(`${move.name}! ✦`, 0.5)
+        updateHUD()
+        timer.after(0.12, () => { safety.cancel(); done() })
+      })
     } else {
       animBlock(enemy, () => {
         dealAbsorb(enemyStats, move.value, enemyHeadPos)
