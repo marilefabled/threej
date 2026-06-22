@@ -1075,7 +1075,8 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/quest.ts`** ✓ done — multi-task objectives; `requires` prerequisites; `canStart`/`available`.
 - **`engine/grid.ts`** ✓ done — A* + weighted cells (`setWeight`) + `flowField` Dijkstra pre-computation.
 - **`engine/minimap.ts`** ✓ done — `MinimapMarkerHandle` returns `setColor/setLabel/remove` for live mutation.
-- **Demo polish** ✓ done — vertex-colour terrain in World; dialogue camera cuts (`cut()` helper + `onEnter` on every node); chest open/close animation + item pop + quest ceremony in Inventory; floating damage-number pool in Combat; exit tile + patrol enemies + fog-on-enter + victory detect in Navigation.
+- **Demo polish pass 1** ✓ done — vertex-colour terrain in World; dialogue camera cuts (`cut()` helper + `onEnter` on every node); chest open/close animation + item pop + quest ceremony in Inventory; floating damage-number pool in Combat; exit tile + patrol enemies + fog-on-enter + victory detect in Navigation.
+- **Demo polish pass 2** ✓ done — Steering: wall clamping, speed slider, shift+click for flee origin, leader-follow mode (agent 0 wanders, rest pursue). Platformer: player bullets now check enemy (`playerBullets.check` + `on('hit')`), enemy has 3 HP with flash on hit and 4 s respawn, kill counter HUD label, lava emissiveIntensity pulse in frame loop, 1.2 s invincibility frames after player hit (opacity flicker).
 - **Combat system** — `engine/combat.ts`: attack resolution pipeline using stats + status effects + abilities (damage formula, hit/miss, crits, resistances).
 - **Serialisation layer** — `engine/saveSys.ts`: world-state snapshot (stats, inventory, quests, dialogue) → JSON; versioned migration.
 - **Dialogue localisation** — locale map swapped at runtime; branchDialogue text resolver checks locale before falling back to raw string.
