@@ -655,8 +655,9 @@ function enemyTurn() {
       const anim = move.value >= 7 ? animFireball : animStrike
       anim(enemy, targetPos, () => {
         dealDamage(playerStats, move.value, playerHeadPos)
-        shake.addTrauma(0.35)
+        shake.addTrauma(0.2 + move.value / 28)
         animHit(player)
+        $hitVignette.classList.remove('flash'); void $hitVignette.offsetWidth; $hitVignette.classList.add('flash')
         vfx.burst(targetPos, 10, { speed: 1.5, spread: 0.7, up: 0.3, life: 0.4, size: 0.11, color: move.color })
         flash(`${move.name}!`, 0.6)
         updateHUD()
