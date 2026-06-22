@@ -708,7 +708,9 @@ function startPlayerTurn() {
 
   gameState.set('player_turn')
   setAnimating(false)
-  flash(`TURN ${turnCount}`, 0.7)
+  $hand.classList.remove('dimmed')
+  pickEnemyIntent()
+  flash(`TURN ${turnCount}`, 0.6)
   renderHand()
 }
 
