@@ -652,14 +652,14 @@ function enemyTurn() {
         vfx.burst(targetPos, 10, { speed: 1.5, spread: 0.7, up: 0.3, life: 0.4, size: 0.11, color: move.color })
         flash(`${move.name}!`, 0.6)
         updateHUD()
-        timer.after(0.5, () => { safety.cancel(); done() })
+        timer.after(0.28, () => { safety.cancel(); done() })
       })
     } else {
       animBlock(enemy, () => {
         dealBlock(enemyStats, move.value, enemyHeadPos)
-        flash(`${move.name}!`, 0.6)
+        flash(`${move.name}!`, 0.5)
         updateHUD()
-        timer.after(0.3, () => { safety.cancel(); done() })
+        timer.after(0.18, () => { safety.cancel(); done() })
       })
     }
   })
