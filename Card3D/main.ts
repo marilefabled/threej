@@ -489,7 +489,7 @@ function animHeal(unit: ReturnType<typeof buildUnit>, onDone: () => void) {
     p.x += (Math.random() - 0.5) * 0.8
     p.z += (Math.random() - 0.5) * 0.8
     vfx.burst(p, 2, { speed: 0.3, spread: 0.2, up: 1.5, life: 0.45, size: 0.1, color: 0x22c55e })
-    if (acc >= 0.28) stream()
+    if (acc >= 0.28) stream.cancel()
   })
 }
 
