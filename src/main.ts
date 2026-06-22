@@ -1747,6 +1747,9 @@ loop.onFrame((t) => postfx.update(t));
 // Scene manager: route update to the active scene each frame
 loop.onFrame((t, dt) => scenes.update(dt, t));
 
+// Debug overlay: FPS + draw calls + triangles. Toggle with backtick (`).
+loop.onFrame((_, dt) => debugOverlay.update(dt));
+
 // Bloom + minimap composite — bloom renders the scene with glow, then minimap
 // paints the top-down view into the canvas corner via scissor test.
 loop.setRender(() => { bloom.render(); minimap.render(); });
