@@ -495,9 +495,8 @@ function animHeal(unit: ReturnType<typeof buildUnit>, onDone: () => void) {
 
 function animHit(unit: ReturnType<typeof buildUnit>) {
   const mat = unit.body.material as THREE.MeshStandardMaterial
-  mat.emissive.setHex(0xff0000)
-  mat.emissiveIntensity = 2
-  timer.tween(0.3, p => { mat.emissiveIntensity = 2 * (1 - p) }, {
+  mat.emissive.setHex(0xff0000); mat.emissiveIntensity = 2
+  timer.tween(0.18, p => { mat.emissiveIntensity = 2 * (1 - p) }, {
     onComplete: () => { mat.emissiveIntensity = 0 }
   })
 }
