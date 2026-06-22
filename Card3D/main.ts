@@ -526,7 +526,7 @@ function animHeal(unit: Unit, onDone: () => void) {
     vfx.burst(_sp, 2, { speed: 0.3, spread: 0.2, up: 1.5, life: 0.45, size: 0.1, color: 0x22c55e })
   })
   timer.tween(0.32, p => {
-    unit.body.position.y = 1.0 + Math.sin(p * Math.PI) * 0.2
+    unit.body.position.y = 1.05 + Math.sin(p * Math.PI) * 0.2
     ;(unit.body.material as THREE.MeshStandardMaterial).emissive.setHex(0x22c55e)
     ;(unit.body.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.sin(p * Math.PI) * 1.5
   }, {
