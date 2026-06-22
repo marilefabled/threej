@@ -371,7 +371,7 @@ function renderHand() {
         btn.addEventListener('click', e => { e.stopPropagation(); doMerge(card) })
         el.appendChild(btn)
       }
-      if (!isHeld && canHoldMore || isHeld) {
+      if (isHeld || canHoldMore) {
         const hbtn = document.createElement('button')
         hbtn.className = 'hold-btn'
         hbtn.textContent = isHeld ? '📌 RELEASE' : '📌 HOLD'
