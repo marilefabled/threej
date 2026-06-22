@@ -250,10 +250,21 @@ function showFloatingNumber(worldPos: THREE.Vector3, text: string, color: string
 }
 
 // ── HUD updates ───────────────────────────────────────────────────────────
+let _prevPhp = -1, _prevEhp = -1
+
 function updateHUD() {
   // HP bars
   const php = playerStats.get('hp'), phMax = playerStats.getMax('hp')!
   const ehp = enemyStats.get('hp'),  ehMax = enemyStats.getMax('hp')!
+
+  if (_prevPhp >= 0 && php < _prevPhp) {
+    $hpPlayer.classList.remove('damaged'); void $hpPlayer.offsetWidth; $hpPlayer.classList.add('damaged')
+  }
+  if (_prevEhp >= 0 && ehp < _prevEhp) {
+    $hpEnemy.classList.remove('damaged'); void $hpEnemy.offsetWidth; $hpEnemy.classList.add('damaged')
+  }
+  _prevPhp = php; _prevEhp = ehp
+
   $hpPlayer.style.width = `${(php / phMax) * 100}%`
   $hpPlayerText.textContent = `${Math.ceil(php)} / ${phMax}`
   $hpEnemy.style.width = `${(ehp / ehMax) * 100}%`
