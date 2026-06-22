@@ -163,8 +163,8 @@ const debug = createDebugOverlay(renderer)
 const vfx = createParticles(scene, { max: 400, gravity: new THREE.Vector3(0, -3, 0), drag: 0.4 })
 
 // ── Stats ─────────────────────────────────────────────────────────────────
-const playerStats = createStatBlock({ hp: { base: 60, max: 60 }, block: { base: 0, max: 99 } })
-const enemyStats  = createStatBlock({ hp: { base: 50, max: 50 }, block: { base: 0, max: 99 } })
+const playerStats = createStatBlock({ hp: { base: 60, max: 60 }, absorb: { base: 0, max: 99 } })
+const enemyStats  = createStatBlock({ hp: { base: 50, max: 50 }, absorb: { base: 0, max: 99 } })
 
 const MAX_ENERGY = 3
 let energy = MAX_ENERGY
