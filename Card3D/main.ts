@@ -341,9 +341,7 @@ function renderHand() {
     const heldClass  = isHeld ? ' held' : ''
     const disabled   = !isPlayerTurn || energy < def.cost || _animating
 
-    const descText = def.type === 'attack' ? `Deal ${val} dmg`
-                   : def.type === 'defend' ? `+${val} absorb · +${val} HP`
-                   : `Restore ${val} HP`
+    const descText = def.desc(val)
 
     const el = document.createElement('div')
     el.className = 'card' + tierClass + mergeClass + heldClass + (disabled ? ' disabled' : '')
