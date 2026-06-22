@@ -278,17 +278,29 @@ function doMerge(card: GameCard) {
   const target = findMergeTarget(card)
   if (!target || card.tier >= MAX_TIER) return
 
-  deck.play(card.id, false)    // remove from hand, don't discard — consumed
-  deck.play(target.id, false)
-  const merged = makeCard(card.cardId, card.tier + 1)
+  const def = cards.require(card.cardId)
+  const oldVal = scaledValue(def, card.tier)
+  const newTier = card.tier + 1
+  const newVal  = scaledValue(def, newTier)
 
-  // Push merged card to the top of the draw pile then draw it into hand
+  // Remove both source cards from held tracking
+  heldIds.delete(card.id)
+  heldIds.delete(target.id)
+
+  deck.play(card.id, false)
+  deck.play(target.id, false)
+  const merged = makeCard(card.cardId, newTier)
+
   ;(deck.drawPile as GameCard[]).push(merged)
   deck.draw(1)
 
-  // Pop animation hint via emissive flash on both units
-  const pos = player.group.position.clone(); pos.y += 2.2
-  vfx.burst(pos, 18, { speed: 1.8, spread: 0.8, up: 1.2, life: 0.6, size: 0.13, color: 0xf59e0b })
+  // Particle burst above player
+  const pos = player.group.position.clone(); pos.y += 2.4
+  vfx.burst(pos, 24, { speed: 2.0, spread: 0.9, up: 1.4, life: 0.7, size: 0.15, color: 0xf59e0b })
+
+  // Show merge result as floating number
+  const screenPos = player.group.position.clone(); screenPos.y += 2.8
+  showFloatingNumber(screenPos, `${def.name} ${TIER_ROMAN[newTier]}  ${oldVal}→${newVal}`, '#fcd34d')
 
   renderHand()
 }
