@@ -50,6 +50,8 @@ export interface Deck<T extends CardBase = CardBase> {
   reset(): void
   /** Push a card directly onto the top of the draw pile (e.g. after a merge). */
   inject(card: T): void
+  /** Push a card directly into the discard pile so it cycles back naturally. */
+  shelve(card: T): void
 
   readonly drawPile:    readonly T[]
   readonly hand:        readonly T[]
