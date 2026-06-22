@@ -48,6 +48,8 @@ export interface Deck<T extends CardBase = CardBase> {
   reshuffle(): void
   /** Move ALL cards back to the draw pile and shuffle — full reset. */
   reset(): void
+  /** Push a card directly onto the top of the draw pile (e.g. after a merge). */
+  inject(card: T): void
 
   readonly drawPile:    readonly T[]
   readonly hand:        readonly T[]
