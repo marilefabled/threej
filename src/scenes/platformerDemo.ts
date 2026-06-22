@@ -420,7 +420,7 @@ export function createPlatformerScene(ctx: DemoCtx) {
       ctx.zoom.unfreeze()
       _active = false
       input.dispose()
-      livesLabel.hide(); infoLabel.hide()
+      livesLabel.hide(); killsLabel.hide(); infoLabel.hide()
 
       // Clean up Rapier bodies
       if (_charBody) {
