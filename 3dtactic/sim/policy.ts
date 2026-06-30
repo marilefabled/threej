@@ -180,10 +180,10 @@ export function perform(g: Game, a: Action): void {
 
 // Headless: run one full player turn synchronously (sims use a synchronous
 // scheduler, so busy clears within each call), then end the turn.
-export function playTurn(g: Game, arena: ArenaData): void {
+export function playTurn(g: Game, arena: ArenaData, mode: PolicyMode = 'skilled'): void {
   let guard = 0
   while (g.phase === 'player' && !g.busy && guard++ < 40) {
-    const a = decide(g, arena)
+    const a = decide(g, arena, mode)
     if (a.type === 'end') break
     const sig = `${g.player.col},${g.player.row}|${g.flow}|${g.chain}|${g.finishers}`
     perform(g, a)
