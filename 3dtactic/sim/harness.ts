@@ -103,17 +103,10 @@ export function createHarness() {
   }
 
   // ── Run loop (multi-wave + upgrade draft) ────────────────────────────────────
-  // 'skilled' picks upgrades by a simple priority (heal when low, else damage/utility);
+  // 'skilled' uses the shared auto-pick heuristic (heal when low, else damage/utility);
   // 'naive' picks randomly off the offered three — same gap-measuring idea as combat.
-  const SKILL_PRIORITY = ['brutality', 'momentum', 'adrenaline', 'vitality', 'second-wind']
   function pickUpgrade(mode: PolicyMode, options: UpgradeDef[], rng: () => number): UpgradeDef {
-    if (mode === 'naive') return options[Math.floor(rng() * options.length)]
-    if (player.hp <= player.maxHp * 0.5) {
-      const heal = options.find(o => o.id === 'second-wind') ?? options.find(o => o.id === 'vitality')
-      if (heal) return heal
-    }
-    for (const id of SKILL_PRIORITY) { const m = options.find(o => o.id === id); if (m) return m }
-    return options[0]
+    return mode === 'naive' ? options[Math.floor(rng() * options.length)] : pickUpgradeAuto(options, game)
   }
 
   function runFullRun(mode: PolicyMode, seed: number, maxWaves = 30): { wavesCleared: number; diedOnWave: number; picks: string[] } {
