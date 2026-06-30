@@ -668,6 +668,8 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     emberCells,
     strikeTargets, moveCells, dashOptions, finisherReady, finisherTargets,
     strike, moveTo, dash, useFinisher, endTurn,
+    heal, setModifiers, resetModifiers,
+    get modifiers() { return modifiers },
     // debug surface for headless verification (rAF-independent logic checks)
     debug: {
       reachable, enemyThreatCells, computeThreats, addStyle, key, spreadEmbers,
