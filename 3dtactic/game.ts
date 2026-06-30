@@ -498,11 +498,11 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
       let bestRisk = Infinity, bestDist = Infinity
       for (const [, path] of reach) {
         const cell = path[path.length - 1]
-        if (dist(cell, pc) !== 1) continue
+        if (!isAdjacent(cell, pc)) continue
         const risk = cellRisk(cell, pc), d = grid.distance(cell, pc)
         if (risk < bestRisk || (risk === bestRisk && d < bestDist)) { bestRisk = risk; bestDist = d; target = { cell, path } }
       }
-      if (!target && dist(here, pc) === 1) { attackPlayer(e); return delay(done, 260) }
+      if (!target && isAdjacent(here, pc)) { attackPlayer(e); return delay(done, 260) }
     }
     if (!target) {
       // advance: minimise distance, but a pit-trap / hazard cell counts as far worse
