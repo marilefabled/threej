@@ -237,8 +237,27 @@ export function makeHeroMesh(cls: HeroClass): THREE.Group {
   return g
 }
 
-export function makeEnemyMesh(): THREE.Group {
+export function makeEnemyMesh(kind: EnemyKind = 'rusher'): THREE.Group {
   const g = new THREE.Group()
+  if (kind === 'zoner') {
+    // ranged caster — a hovering magenta orb on a thin stalk, visually distinct from rushers
+    const stalk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.12, 0.7, 6),
+      new THREE.MeshStandardMaterial({ color: 0x2a0a26, emissive: 0x661155, emissiveIntensity: 0.5, roughness: 0.6 }),
+    )
+    stalk.position.y = 0.35; g.add(stalk)
+    const orb = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.34, 0),
+      new THREE.MeshStandardMaterial({ color: 0x3a0a3a, emissive: 0xff33cc, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.4 }),
+    )
+    orb.position.y = 1.0; orb.castShadow = true; g.add(orb)
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.035, 8, 22),
+      new THREE.MeshStandardMaterial({ color: 0xff88dd, emissive: 0xff55cc, emissiveIntensity: 1.3 }),
+    )
+    ring.rotation.x = Math.PI / 2; ring.position.y = 1.0; g.add(ring)
+    return g
+  }
   const body = new THREE.Mesh(
     new THREE.ConeGeometry(0.42, 1.2, 5),
     new THREE.MeshStandardMaterial({ color: 0x2a0808, emissive: 0xff3322, emissiveIntensity: 0.85, roughness: 0.5, metalness: 0.3 }),
