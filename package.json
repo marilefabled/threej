@@ -18,6 +18,7 @@
     "open:ios":       "npx cap open ios",
     "open:android":   "npx cap open android",
 
+    "sim":            "node tools/sim.mjs",
     "unpack":         "node tools/unpack-unitypackage.mjs",
     "vendor:manifest":"node tools/build-vendor-manifest.mjs"
   },
