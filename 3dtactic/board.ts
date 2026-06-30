@@ -79,6 +79,25 @@ export interface ArenaData {
   emberStarts: Cell[]
 }
 
+/**
+ * Random enemy spawns in the far half (rows ≥ 3): distinct, non-blocked, never the
+ * player's cell. Shared by the live game (replayability) and the sim harness (so the
+ * tuned difficulty matches what ships). `rng` defaults to Math.random.
+ */
+export function randomEnemySpawns(arena: ArenaData, count: number, rng: () => number = Math.random): Cell[] {
+  const cells: Cell[] = []
+  let tries = 0
+  while (cells.length < count && tries++ < 400) {
+    const col = Math.floor(rng() * arena.cols)
+    const row = 3 + Math.floor(rng() * (arena.rows - 3))
+    if (TILE_DEFS[arena.tileAt(col, row)].blocks) continue
+    if (col === arena.playerStart.col && row === arena.playerStart.row) continue
+    if (cells.some(c => c.col === col && c.row === row)) continue
+    cells.push({ col, row })
+  }
+  return cells
+}
+
 export function parseArena(): ArenaData {
   const rows = LAYOUT.length
   const cols = LAYOUT[0].length
