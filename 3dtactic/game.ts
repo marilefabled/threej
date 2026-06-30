@@ -642,7 +642,11 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   // ── Run-loop hooks (upgrades) ────────────────────────────────────────────────
   function heal(amount: number) {
     if (!player.alive) return
-    player.hp = Math.min(player.maxHp, player.hp + amount)
+    // recompute from source-of-truth (not the cached field) so a maxHp-boosting
+    // upgrade applied earlier in the same pick is reflected immediately
+    const effectiveMax = TUNE.playerHp + modifiers.maxHpBonus
+    player.maxHp = effectiveMax
+    player.hp = Math.min(effectiveMax, player.hp + amount)
     fx.onState()
   }
   function setModifiers(delta: Partial<Modifiers>) { modifiers = { ...modifiers, ...delta } }
