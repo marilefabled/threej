@@ -561,6 +561,8 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     get phase()     { return phase },
     get flow()      { return flow },
     get armed()     { return armed },
+    get moved()     { return moved },
+    canMove,
     get chain()     { return chain },
     get busy()      { return busy },
     get style()     { return style },
