@@ -61,11 +61,13 @@ const player: Unit = {
 }
 place(playerMesh, player.col, player.row)
 
-// last foe is a zoner (ranged); rest are rushers
+// encounter composition (positions randomise each run; kinds are fixed here)
+const LIVE_KINDS: EnemyKind[] = ['rusher', 'rusher', 'zoner', 'bruiser']
 const enemies: Unit[] = arena.enemyStarts.map((c, i) => {
-  const kind: EnemyKind = i === arena.enemyStarts.length - 1 ? 'zoner' : 'rusher'
+  const kind = LIVE_KINDS[i] ?? 'rusher'
   const m = makeEnemyMesh(kind); scene.add(m); place(m, c.col, c.row)
-  return { id: `enemy${i}`, team: 'enemy' as const, kind, col: c.col, row: c.row, hp: TUNE.enemyHp, maxHp: TUNE.enemyHp, mesh: m, alive: true }
+  const hp = TUNE.enemy[kind].hp
+  return { id: `enemy${i}`, team: 'enemy' as const, kind, col: c.col, row: c.row, hp, maxHp: hp, mesh: m, alive: true }
 })
 
 // ── Movers (animate units along a path) ────────────────────────────────────────
