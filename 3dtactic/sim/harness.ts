@@ -314,8 +314,46 @@ export function formatVariants(rows: VariantRow[], games: number, seed: number):
   return lines.join('\n')
 }
 
-// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners] [bruisers]` · `… sweep …` · `… variants …`
+// ── run-loop batch — how deep does a skilled vs naive player get? ────────────────
+export interface RunBatchReport {
+  games: number; seed: number
+  skilledAvgWaves: number; skilledMaxWaves: number; skilledMinWaves: number
+  naiveAvgWaves: number;   naiveMaxWaves: number
+}
+
+export function runRunBatch(games: number, seed = 1): RunBatchReport {
+  const h = createHarness()
+  const skilled: number[] = [], naive: number[] = []
+  for (let i = 0; i < games; i++) {
+    skilled.push(h.runFullRun('skilled', seed + i * 2654435761).wavesCleared)
+    naive.push(h.runFullRun('naive', seed + i * 2654435761 + 999983).wavesCleared)
+  }
+  const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+  return {
+    games, seed,
+    skilledAvgWaves: +avg(skilled).toFixed(2), skilledMaxWaves: Math.max(...skilled), skilledMinWaves: Math.min(...skilled),
+    naiveAvgWaves: +avg(naive).toFixed(2), naiveMaxWaves: Math.max(...naive),
+  }
+}
+
+export function formatRunBatch(r: RunBatchReport): string {
+  const lines: string[] = []
+  lines.push(`\n3dtactic RUN LOOP — ${r.games} runs/policy, seed ${r.seed}\n`)
+  lines.push(`waves cleared (skilled)   avg ${r.skilledAvgWaves.toFixed(2).padStart(5)}   min ${r.skilledMinWaves}   max ${r.skilledMaxWaves}`)
+  lines.push(`waves cleared (naive)     avg ${r.naiveAvgWaves.toFixed(2).padStart(5)}`)
+  lines.push(`▶ DEPTH GAP (skilled − naive): ${(r.skilledAvgWaves - r.naiveAvgWaves).toFixed(2)} waves`)
+  return lines.join('\n')
+}
+
+// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners] [bruisers]` · `… sweep …` · `… variants …` · `… runs …`
 export function runCli(argv: string[]): void {
+  if (argv[0] === 'runs') {
+    const games = parseInt(argv[1] ?? '300', 10)
+    const seed = parseInt(argv[2] ?? '1', 10)
+    // eslint-disable-next-line no-console
+    console.log(formatRunBatch(runRunBatch(games, seed)))
+    return
+  }
   if (argv[0] === 'sweep') {
     const games = parseInt(argv[1] ?? '150', 10)
     const seed = parseInt(argv[2] ?? '1', 10)
