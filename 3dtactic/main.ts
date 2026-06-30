@@ -136,27 +136,27 @@ function updateHud() {
   hud.pips.innerHTML = Array.from({ length: TUNE.finisherCap }, (_, i) => `<span class="pip${i < game.finishers ? ' on' : ''}">◆</span>`).join('')
   hud.chain.textContent = game.chain > 0 ? `STRING ×${game.chain}` : ''
   hud.enemies.textContent = `FOES ${enemies.filter(e => e.alive).length}`
-  hud.classTag.textContent = game.heroClass === 'striker' ? 'STRIKER' : 'LANCER'
 
-  const ready = game.finisherReady()
-  hud.finBtn.classList.toggle('ready', ready)
-  hud.finBtn.disabled = !ready || game.phase !== 'player' || game.busy
-  hud.finBtn.textContent = game.heroClass === 'striker' ? '★ CLEAVE  [F]' : '★ COMET  [F]'
-  hud.endBtn.disabled = game.phase !== 'player' || game.busy
+  const idle = game.phase === 'player' && !game.busy
+  const finReady = game.finisherReady()
+  hud.finBtn.classList.toggle('ready', finReady)
+  hud.finBtn.disabled = !finReady || !idle
+  const dashReady = game.canDash()
+  hud.dashBtn.classList.toggle('ready', dashReady)
+  hud.dashBtn.disabled = !dashReady || !idle
+  hud.dashBtn.textContent = dashReady ? '⟶ DASH  [D]' : `⟶ DASH  ${game.dashCd}`
+  hud.endBtn.disabled = !idle
 
   if (game.phase === 'player') {
     const danger = game.threatAt(player.col, player.row) > 0
     if (danger) { hud.status.textContent = '⚠ DANGER — you are in a threatened tile, move off!'; hud.status.style.color = '#ff6a5a' }
-    else if (game.heroClass === 'striker') {
+    else {
       hud.status.textContent = !game.armed
         ? '↪ SPENT — move to re-arm, or end turn'
         : game.vaultLoaded ? '↟ VAULT LOADED — your next strike is free'
         : game.moved ? '⚔ ARMED — strike a foe, or end turn (moved)'
-        : '⚔ ARMED — strike a foe, or move'
+        : '⚔ ARMED — strike, move, or DASH'
       hud.status.style.color = game.armed ? '#9fe7ff' : '#ffcc88'
-    } else {
-      hud.status.textContent = '⟶ DASH through foes — multi-pierce refunds flow'
-      hud.status.style.color = '#c4b0ff'
     }
   } else if (game.phase === 'enemy') { hud.status.textContent = '… foes acting'; hud.status.style.color = '#ff8888' }
 }
