@@ -464,6 +464,7 @@ loop.onFrame((t, dt) => {
   timer.update(dt)
   autoStep(dt)
   updateMovers(dt)
+  updateEnemyTags()
   board.pulse(t)
   emberMat.emissiveIntensity = 0.9 + Math.sin(t * 6) * 0.4
   // pulse the hero's ring when a finisher is banked
