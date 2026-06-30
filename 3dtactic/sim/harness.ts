@@ -5,7 +5,7 @@
 // from the shipped rules.
 
 import { createGrid } from '../../src/engine/grid.js'
-import { parseArena, applyArenaBlocking, randomEnemySpawns, type Unit, type HeroClass } from '../board.js'
+import { parseArena, applyArenaBlocking, randomEnemySpawns, type Unit } from '../board.js'
 import { createGame, TUNE, type Game } from '../game.js'
 import { playTurn, type PolicyMode } from './policy.js'
 import type { Cell } from '../../src/engine/index.js'
