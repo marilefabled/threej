@@ -88,9 +88,10 @@ export function createHarness() {
     return randomEnemySpawns(arena, foes ?? (3 + (rng() < 0.5 ? 0 : 1)), rng)
   }
 
-  function runGame(enemyCells: Cell[], mode: PolicyMode = 'skilled', zoners = 0, maxTurns = 40): GameResult {
+  function runGame(enemyCells: Cell[], mode: PolicyMode = 'skilled', comp: Comp = {}, maxTurns = 40): GameResult {
     M = freshMetrics()
-    enemies.forEach((e, i) => { e.kind = i < zoners ? 'zoner' : 'rusher' })
+    const bruisers = comp.bruisers ?? 0, zoners = comp.zoners ?? 0
+    enemies.forEach((e, i) => { e.kind = i < bruisers ? 'bruiser' : i < bruisers + zoners ? 'zoner' : 'rusher' })
     game.reset({ enemyCells })
     let turns = 0
     while (game.phase === 'player' && turns < maxTurns) { turns++; playTurn(game, arena, mode) }
