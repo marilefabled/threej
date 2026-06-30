@@ -244,6 +244,25 @@ export function makeEnemyMesh(kind: EnemyKind = 'rusher'): THREE.Group {
     ring.rotation.x = Math.PI / 2; ring.position.y = 1.0; g.add(ring)
     return g
   }
+  if (kind === 'bruiser') {
+    // tanky heavy-hitter — a big armored slab, dark amber, visibly heavier than rushers
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 1.25, 0.7),
+      new THREE.MeshStandardMaterial({ color: 0x3a1c06, emissive: 0xc25a12, emissiveIntensity: 0.7, roughness: 0.6, metalness: 0.4 }),
+    )
+    body.position.y = 0.7; body.castShadow = true; g.add(body)
+    const pauldron = new THREE.Mesh(
+      new THREE.BoxGeometry(1.0, 0.28, 0.86),
+      new THREE.MeshStandardMaterial({ color: 0x4a2408, emissive: 0xe07820, emissiveIntensity: 0.9, roughness: 0.55, metalness: 0.45 }),
+    )
+    pauldron.position.y = 1.18; pauldron.castShadow = true; g.add(pauldron)
+    const eye = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.09, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0xffcc55, emissive: 0xffaa22, emissiveIntensity: 1.8 }),
+    )
+    eye.position.set(0, 0.95, 0.36); g.add(eye)
+    return g
+  }
   const body = new THREE.Mesh(
     new THREE.ConeGeometry(0.42, 1.2, 5),
     new THREE.MeshStandardMaterial({ color: 0x2a0808, emissive: 0xff3322, emissiveIntensity: 0.85, roughness: 0.5, metalness: 0.3 }),
