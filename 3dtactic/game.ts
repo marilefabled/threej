@@ -377,10 +377,10 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     const opt = dashOptions().find(o => o.dest.col === dest.col && o.dest.row === dest.row)
     if (!opt) return false
 
-    const dmg = Math.max(1, Math.round(TUNE.baseDamage * (flow / TUNE.flowMax)))
+    const dmg = Math.max(1, Math.round(TUNE.baseDamage * (flow / TUNE.flowMax) * modifiers.damageMult))
     const from = { col: player.col, row: player.row }
     chain++
-    dashCd = TUNE.dashCooldown
+    dashCd = Math.max(1, TUNE.dashCooldown - modifiers.dashCdBonus)
     moved = true; armed = true          // the dash IS your move — re-arms the strike
 
     busy = true
