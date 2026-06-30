@@ -138,10 +138,11 @@
     <div id="chain"></div>
   </div>
 
-  <div id="status">⚔ ARMED — strike a foe, or move</div>
-  <div id="log">Choose your fighter.</div>
+  <div id="status">⚔ ARMED — strike, move, or DASH</div>
+  <div id="log">Strike, then move to re-arm.</div>
 
   <div id="buttons">
+    <button id="dash" class="act" disabled>⟶ DASH  [D]</button>
     <button id="finisher" class="act" disabled>★ CLEAVE  [F]</button>
     <button id="end-turn" class="act">END TURN</button>
   </div>
@@ -151,23 +152,15 @@
 
   <div id="class-select" class="show">
     <h1>3DTACTIC</h1>
-    <div class="sub">CHOOSE YOUR FIGHTER</div>
-    <div class="class-row">
-      <div class="class-card striker" id="pick-striker">
-        <h2>STRIKER</h2>
-        <div class="verb">VERB · STRIKE + KNOCKBACK</div>
-        <p>Hit one foe, shove it back into pits and spikes. Strike disarms you — <b>move to re-arm</b> and keep the string alive. Finisher: <b>CLEAVE</b> everything around you.</p>
-      </div>
-      <div class="class-card lancer" id="pick-lancer">
-        <h2>LANCER</h2>
-        <div class="verb">VERB · DASH-PIERCE</div>
-        <p>Dash in a line straight <b>through</b> foes, hitting every one you pass. Line them up — multi-pierce <b>refunds flow</b> so the chain feeds itself. Finisher: <b>COMET</b>, a full-length empowered dash.</p>
-      </div>
+    <div class="sub">CLOSE-QUARTERS TACTICS</div>
+    <div class="howto">
+      <p><b>STRIKE</b> an adjacent foe (knocks it back — into pits & spikes). A strike disarms you: <b>MOVE</b> to re-arm and keep the string alive.</p>
+      <p><b>DASH</b> [D] — lunge through a line of foes, cleaving on landing. Short cooldown; use it to engage a cluster or escape.</p>
+      <p>Build <b>STYLE</b> to bank a <b>CLEAVE</b> [F] finisher. Red tiles are telegraphed threats — don't end your turn on them. Watch the ⚡⚑ ranged foe; hide behind pillars.</p>
     </div>
-    <div class="watch-row">
-      <span class="lbl">OR WATCH THE AI:</span>
-      <button class="watch-btn" id="watch-striker">▶ STRIKER</button>
-      <button class="watch-btn" id="watch-lancer">▶ LANCER</button>
+    <div class="start-row">
+      <button class="start-btn" id="pick-start">▶ PLAY</button>
+      <button class="watch-btn" id="pick-watch">◍ WATCH AI</button>
     </div>
   </div>
 
