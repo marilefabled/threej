@@ -14,6 +14,9 @@ android/
 *.log
 .claude/settings.local.json
 
+# 3dtactic headless-sim scratch (esbuild bundle output; auto-cleaned per run)
+.tactic-sim-*/
+
 # Extracted Unity assets (can be huge) + raw asset dumps. Never commit purchased
 # vendor assets to the repo.
 extracted/
