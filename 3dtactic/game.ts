@@ -83,12 +83,12 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
   const units: Unit[] = []
   let player!: Unit
-  let heroClass: HeroClass = 'striker'
 
   let phase: GamePhase = 'player'
   let flow = TUNE.flowMax
-  let armed = true     // a strike is available (Striker)
+  let armed = true     // a strike is available
   let moved = false    // moved since the last strike — enforces strict move↔strike alternation
+  let dashCd = 0       // turns until the dash skill is ready again
   let chain = 0
   let busy = false
 
