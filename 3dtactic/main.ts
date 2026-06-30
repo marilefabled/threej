@@ -145,9 +145,11 @@ function updateHud() {
     const danger = game.threatAt(player.col, player.row) > 0
     if (danger) { hud.status.textContent = '⚠ DANGER — you are in a threatened tile, move off!'; hud.status.style.color = '#ff6a5a' }
     else if (game.heroClass === 'striker') {
-      hud.status.textContent = game.armed
-        ? (game.vaultLoaded ? '↟ VAULT LOADED — your next strike is free' : '⚔ ARMED — strike a foe, or move')
-        : '↪ SPENT — move to re-arm, or end turn'
+      hud.status.textContent = !game.armed
+        ? '↪ SPENT — move to re-arm, or end turn'
+        : game.vaultLoaded ? '↟ VAULT LOADED — your next strike is free'
+        : game.moved ? '⚔ ARMED — strike a foe, or end turn (moved)'
+        : '⚔ ARMED — strike a foe, or move'
       hud.status.style.color = game.armed ? '#9fe7ff' : '#ffcc88'
     } else {
       hud.status.textContent = '⟶ DASH through foes — multi-pierce refunds flow'
