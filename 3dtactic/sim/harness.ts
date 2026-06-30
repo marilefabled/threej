@@ -151,25 +151,34 @@ function aggregate(rs: GameResult[]): ClassStats {
   }
 }
 
+const winRate = (rs: GameResult[]) => rs.filter(r => r.outcome === 'win').length / (rs.length || 1)
+
+export interface ClassReport { skilled: ClassStats; naiveWin: number }
 export interface BatchReport {
   games: number
   seed: number
   foes: string
-  striker: ClassStats
-  lancer: ClassStats
+  striker: ClassReport
+  lancer: ClassReport
 }
 
-// Same scenarios are played by BOTH classes → a fair head-to-head comparison.
-// `foes` fixes the spawn count for difficulty stress tests (default 3–4).
+// Same scenarios are played by both classes AND both policies (skilled vs naive) →
+// the skilled−naive win gap is the game's skill expression.
 export function runBatch(games: number, seed = 1, foes?: number): BatchReport {
   const h = createHarness()
-  const striker: GameResult[] = [], lancer: GameResult[] = []
+  const ss: GameResult[] = [], sn: GameResult[] = [], ls: GameResult[] = [], ln: GameResult[] = []
   for (let i = 0; i < games; i++) {
     const sc = h.scenario(mulberry32(seed + i * 2654435761), foes)
-    striker.push(h.runGame('striker', sc))
-    lancer.push(h.runGame('lancer', sc))
+    ss.push(h.runGame('striker', sc, 'skilled'))
+    sn.push(h.runGame('striker', sc, 'naive'))
+    ls.push(h.runGame('lancer', sc, 'skilled'))
+    ln.push(h.runGame('lancer', sc, 'naive'))
   }
-  return { games, seed, foes: foes ? `${foes}` : '3–4', striker: aggregate(striker), lancer: aggregate(lancer) }
+  return {
+    games, seed, foes: foes ? `${foes}` : '3–4',
+    striker: { skilled: aggregate(ss), naiveWin: winRate(sn) },
+    lancer: { skilled: aggregate(ls), naiveWin: winRate(ln) },
+  }
 }
 
 // ── text report ───────────────────────────────────────────────────────────────
