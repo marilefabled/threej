@@ -514,7 +514,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
       }
     }
     if (!target) {
-      if (dist(here, pc) === 1) { attackPlayer(e); return delay(done, 260) }
+      if (isAdjacent(here, pc)) { attackPlayer(e); return delay(done, 260) }
       return delay(done, 100)
     }
 
@@ -523,7 +523,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     e.col = target.cell.col; e.row = target.cell.row
     fx.onMove(e, target.path, () => {
       busy = false
-      if (dist({ col: e.col, row: e.row }, pc) === 1 && willHit) attackPlayer(e)
+      if (isAdjacent({ col: e.col, row: e.row }, pc) && willHit) attackPlayer(e)
       else if (willHit) fx.onEnemyAct(e, 'whiff')
       delay(done, 180)
     })
