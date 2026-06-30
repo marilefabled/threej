@@ -255,8 +255,8 @@ game.addUnit(player)
 for (const e of enemies) game.addUnit(e)
 
 function onPhase(p: GamePhase) {
-  if (p === 'won') { banner('CLEARED', '#7fffd4'); hud.status.textContent = 'All foes down.' }
-  else if (p === 'lost') { banner('YOU FELL', '#ff5544'); hud.status.textContent = 'Defeated.' }
+  if (p === 'won') { banner('CLEARED', '#7fffd4'); hud.status.textContent = 'All foes down.'; if (auto) { wins++; streak++; el('auto-intent').textContent = '✓ CLEARED'; syncAutoUI() } }
+  else if (p === 'lost') { banner('YOU FELL', '#ff5544'); hud.status.textContent = 'Defeated.'; if (auto) { losses++; streak = 0; el('auto-intent').textContent = '✕ DEFEATED'; syncAutoUI() } }
   else if (p === 'enemy') { hud.banner.classList.remove('show') }
   else if (p === 'player' && started) { audio.play('reset') }
   updateHud()
