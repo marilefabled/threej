@@ -376,6 +376,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
         if (t.alive) shove(t, dc, dr)
       }
       armed = true            // finisher keeps you in the fight
+      moved = false           // …and re-opens your move
       setFlow(TUNE.flowMax)
       chain++
       fx.onLog(`★ CLEAVE — ${dmg} to all around you!`)
