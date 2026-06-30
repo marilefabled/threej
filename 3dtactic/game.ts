@@ -58,6 +58,17 @@ export const TUNE = {
 
 export type GamePhase = 'player' | 'enemy' | 'won' | 'lost'
 
+// Run-time deltas the upgrade draft (run.ts) layers on top of TUNE. Neutral defaults
+// mean a single encounter (no run) behaves exactly as before — additive/opt-in only.
+export interface Modifiers {
+  maxHpBonus:      number  // added to TUNE.playerHp
+  dashCdBonus:     number  // subtracted from TUNE.dashCooldown (floor 1)
+  moveRefundBonus: number  // added to the flow refund on every move
+  damageMult:      number  // multiplies strike/dash/finisher damage
+  styleMult:       number  // multiplies all style gains
+}
+export const DEFAULT_MODIFIERS: Modifiers = { maxHpBonus: 0, dashCdBonus: 0, moveRefundBonus: 0, damageMult: 1, styleMult: 1 }
+
 export interface FxHooks {
   onLog(msg: string): void
   onDamage(unit: Unit, amount: number, kind: 'strike' | 'spike' | 'collide' | 'enemy' | 'ember' | 'dash'): void
