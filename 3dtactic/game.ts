@@ -53,7 +53,7 @@ export const TUNE = {
     rusher:  { hp: 20, dmg: 10, move: 3 },
     zoner:   { hp: 12, dmg: 8,  move: 2, range: 3 },
     bruiser: { hp: 40, dmg: 15, move: 2 },
-  } as Record<string, { hp: number; dmg: number; move: number; range: number }>,
+  } as Record<string, { hp: number; dmg: number; move: number; range?: number }>,
 }
 
 export type GamePhase = 'player' | 'enemy' | 'won' | 'lost'
