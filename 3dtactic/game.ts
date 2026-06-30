@@ -468,7 +468,47 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return r
   }
 
+  // Zoner: keep distance and shoot. Fire if it has line-of-sight + range from where it
+  // stands; otherwise reposition to a cell that gets a shot (preferring ~fire-range away,
+  // low risk); if none, edge closer to gain LoS. Never feeds itself into melee/pits.
+  function zonerAct(e: Unit, done: () => void) {
+    const pc = { col: player.col, row: player.row }
+    const here = { col: e.col, row: e.row }
+    const R = TUNE.zonerRange
+    const canFire = (c: Cell) => grid.distance(c, pc, 'chebyshev') <= R && grid.lineOfSight(c, pc)
+
+    if (canFire(here)) { fireZoner(e); return delay(done, 260) }
+
+    const reach = reachable(e, TUNE.zonerMove, false)
+    let shot: { cell: Cell; path: Cell[] } | null = null, shotScore = -Infinity
+    let creep: { cell: Cell; path: Cell[] } | null = null, creepCost = grid.distance(here, pc) * 10 + cellRisk(here, pc)
+    for (const [, path] of reach) {
+      const cell = path[path.length - 1]
+      if (canFire(cell)) {
+        const s = -Math.abs(grid.distance(cell, pc, 'chebyshev') - R) * 2 - cellRisk(cell, pc)
+        if (s > shotScore) { shotScore = s; shot = { cell, path } }
+      }
+      const cost = grid.distance(cell, pc) * 10 + cellRisk(cell, pc)   // edge toward a future shot
+      if (cost < creepCost) { creepCost = cost; creep = { cell, path } }
+    }
+
+    const target = shot ?? creep
+    if (!target) { if (canFire(here)) { fireZoner(e); return delay(done, 260) } return delay(done, 100) }
+
+    busy = true
+    fx.onEnemyAct(e, 'move')
+    e.col = target.cell.col; e.row = target.cell.row
+    fx.onMove(e, target.path, () => {
+      busy = false
+      if (canFire({ col: e.col, row: e.row })) fireZoner(e)
+      else if (enemyThreatCells(e).has(key(pc.col, pc.row))) fx.onEnemyAct(e, 'whiff')
+      delay(done, 180)
+    })
+  }
+  function fireZoner(e: Unit) { fx.onEnemyAct(e, 'attack'); damage(player, TUNE.zonerDamage, 'enemy') }
+
   function enemyAct(e: Unit, done: () => void) {
+    if (e.kind === 'zoner') return zonerAct(e, done)
     const pc = { col: player.col, row: player.row }
     const willHit = enemyThreatCells(e).has(key(pc.col, pc.row))
     const reach = reachable(e, TUNE.enemyMove, false)
