@@ -75,6 +75,19 @@ export function draftThree(rng: () => number = Math.random): UpgradeDef[] {
   return out
 }
 
+// Shared "good player" upgrade choice — heal when hurt, otherwise damage/utility first.
+// Used by both live autoplay (watch-the-AI) and the headless sim's skilled policy, so
+// what you watch is exactly what gets balance-tested.
+const AUTO_PRIORITY = ['brutality', 'momentum', 'adrenaline', 'vitality', 'second-wind']
+export function pickUpgradeAuto(options: UpgradeDef[], game: Game): UpgradeDef {
+  if (game.player.hp <= game.player.maxHp * 0.5) {
+    const heal = options.find(o => o.id === 'second-wind') ?? options.find(o => o.id === 'vitality')
+    if (heal) return heal
+  }
+  for (const id of AUTO_PRIORITY) { const m = options.find(o => o.id === id); if (m) return m }
+  return options[0]
+}
+
 // ── Live run controller ───────────────────────────────────────────────────────
 export type RunPhase = 'wave' | 'draft' | 'over'
 
