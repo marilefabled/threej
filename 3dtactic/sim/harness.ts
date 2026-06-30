@@ -189,7 +189,7 @@ export function formatReport(r: BatchReport): string {
   ]
   const w = 20
   const lines: string[] = []
-  lines.push(`\n3dtactic balance — ${r.games} games/policy, seed ${r.seed}, foes ${r.foes} (${r.zoners} zoner)\n`)
+  lines.push(`\n3dtactic balance — ${r.games} games/policy, seed ${r.seed}, foes ${r.foes} (${r.comp})\n`)
   lines.push(`${'metric'.padEnd(w)}${'VALUE'.padStart(12)}`)
   lines.push('─'.repeat(w + 12))
   for (const [label, v] of rows) lines.push(`${label.padEnd(w)}${v.padStart(12)}`)
