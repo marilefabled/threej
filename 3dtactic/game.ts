@@ -619,14 +619,14 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
   // ── Public surface ──────────────────────────────────────────────────────────
   return {
-    units, addUnit, setPlayer, setClass, reset,
+    units, addUnit, setPlayer, reset,
     get player()    { return player },
-    get heroClass() { return heroClass },
     get phase()     { return phase },
     get flow()      { return flow },
     get armed()     { return armed },
     get moved()     { return moved },
-    canMove,
+    canMove, canDash,
+    get dashCd()    { return dashCd },
     get chain()     { return chain },
     get busy()      { return busy },
     get style()     { return style },
