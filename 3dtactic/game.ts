@@ -106,6 +106,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
   const key = (c: number, r: number) => `${c}:${r}`
   const tileAt = (c: number, r: number) => arena.tileAt(c, r) as TileType
+  const eStats = (e: Unit) => TUNE.enemy[e.kind ?? 'rusher']
 
   // ── Occupancy ────────────────────────────────────────────────────────────
   function unitAt(col: number, row: number): Unit | null {
