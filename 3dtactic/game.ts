@@ -601,10 +601,13 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function addUnit(u: Unit) { units.push(u) }
   function setPlayer(u: Unit) { player = u }
 
-  function reset(setup: { playerCell?: Cell; enemyCells?: Cell[]; emberCells?: Cell[] } = {}) {
+  function reset(setup: { playerCell?: Cell; enemyCells?: Cell[]; emberCells?: Cell[]; carryHp?: number } = {}) {
     const pStart = setup.playerCell ?? arena.playerStart
     player.col = pStart.col; player.row = pStart.row
-    player.hp = TUNE.playerHp; player.maxHp = TUNE.playerHp; player.alive = true
+    const maxHp = TUNE.playerHp + modifiers.maxHpBonus
+    player.maxHp = maxHp
+    player.hp = setup.carryHp != null ? Math.max(1, Math.min(setup.carryHp, maxHp)) : maxHp
+    player.alive = true
     if (player.mesh) player.mesh.visible = true
 
     const spawns = setup.enemyCells ?? arena.enemyStarts
