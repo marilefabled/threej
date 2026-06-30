@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-30 (`3dtactic/` → single fighter + dash skill + zoner enemy + autoplay spectator layer; rule-variant sim tooling found movement is the difficulty dial → shipped move-range 2: skilled 79% / 21% loss / 70-pt skill gap)
+**Last updated:** 2026-06-30 (`3dtactic/` → wave run loop with a pick-1-of-3 upgrade draft + a tanky Bruiser archetype; HP carries over between waves so a run has stakes; `npm run sim -- runs` measures depth, not just win-rate)
 
 ---
 
