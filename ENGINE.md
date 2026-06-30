@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-30 (`3dtactic/` → ONE character (dash folded in as a cooldown skill) + ranged zoner enemy + a watchable autoplay spectator layer: pause/speed/intent-captions/streak)
+**Last updated:** 2026-06-30 (`3dtactic/` → single fighter + dash skill + zoner enemy + autoplay spectator layer; rule-variant sim tooling found movement is the difficulty dial → shipped move-range 2: skilled 79% / 21% loss / 70-pt skill gap)
 
 ---
 
