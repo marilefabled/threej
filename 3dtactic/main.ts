@@ -344,9 +344,9 @@ loop.onFrame((t, dt) => {
   updateMovers(dt)
   board.pulse(t)
   emberMat.emissiveIntensity = 0.9 + Math.sin(t * 6) * 0.4
-  // pulse the player when a finisher is banked
-  const tip = (player.mesh.children[player.mesh.children.length - 1] as THREE.Mesh)
-  if (tip && started) tip.position.y = (game.heroClass === 'lancer' ? 1.6 : 1.05) + (game.finishers > 0 ? Math.sin(t * 8) * 0.06 : 0)
+  // pulse the hero's ring when a finisher is banked
+  const ring = player.mesh.children[1] as THREE.Mesh
+  if (ring && started) ring.position.y = 1.05 + (game.finishers > 0 ? Math.sin(t * 8) * 0.06 : 0)
   controls.update()
   shake.update(dt)
 })
