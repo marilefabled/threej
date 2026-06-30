@@ -100,12 +100,12 @@ export function createHarness() {
     return cells
   }
 
-  function runGame(heroClass: HeroClass, enemyCells: Cell[], maxTurns = 40): GameResult {
+  function runGame(heroClass: HeroClass, enemyCells: Cell[], mode: PolicyMode = 'skilled', maxTurns = 40): GameResult {
     M = freshMetrics()
     game.setClass(heroClass)
     game.reset({ enemyCells })
     let turns = 0
-    while (game.phase === 'player' && turns < maxTurns) { turns++; playTurn(game, arena) }
+    while (game.phase === 'player' && turns < maxTurns) { turns++; playTurn(game, arena, mode) }
     const outcome = game.phase === 'won' ? 'win' : game.phase === 'lost' ? 'loss' : 'timeout'
     return { outcome, turns, hpLeft: player.alive ? player.hp : 0, foeCount: enemyCells.length, ...M }
   }
