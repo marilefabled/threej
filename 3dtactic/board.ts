@@ -7,26 +7,37 @@ import type { Grid, Cell } from '../src/engine/index.js'
 
 // ── Tile types ──────────────────────────────────────────────────────────────
 
-export type TileType = 'floor' | 'conduit' | 'spike' | 'pillar' | 'pit' | 'slick'
+export type TileType =
+  | 'floor' | 'conduit' | 'spike' | 'pillar' | 'pit' | 'slick'
+  | 'vault' | 'spring' | 'hook'
 
 export interface TileDef {
   label:   string
   glyph:   string
-  color:   number   // pad tint (0 = no pad, plain floor)
+  color:   number   // pad / legend tint
   blocks:  boolean  // impassable to stand on / path through
+  pad:     boolean  // draws an emissive floor pad
   desc:    string
 }
 
 export const TILE_DEFS: Record<TileType, TileDef> = {
-  floor:   { label: 'Floor',   glyph: '·', color: 0x000000, blocks: false, desc: 'Plain ground.' },
-  conduit: { label: 'Conduit', glyph: '⚡', color: 0x33e0ff, blocks: false, desc: 'Strike from here: ×1.7 damage, cheap flow.' },
-  spike:   { label: 'Spikes',  glyph: '▲', color: 0xff5533, blocks: false, desc: 'Anything standing here takes damage each round.' },
-  pillar:  { label: 'Pillar',  glyph: '▮', color: 0x6a6a7a, blocks: true,  desc: 'Cover. Blocks movement and strikes.' },
-  pit:     { label: 'Pit',     glyph: '✖', color: 0xc24a7a, blocks: true,  desc: 'Knock an enemy in for an instant kill.' },
-  slick:   { label: 'Slick',   glyph: '≈', color: 0x55ffcc, blocks: false, desc: 'Moving onto it slides you one extra tile.' },
+  floor:   { label: 'Floor',   glyph: '·', color: 0x556080, blocks: false, pad: false, desc: 'Plain ground.' },
+  conduit: { label: 'Conduit', glyph: '⚡', color: 0x33e0ff, blocks: false, pad: true,  desc: 'Strike from here: ×1.7 damage, cheap flow.' },
+  spike:   { label: 'Spikes',  glyph: '▲', color: 0xff5533, blocks: false, pad: true,  desc: 'Anything standing here takes damage each round.' },
+  pillar:  { label: 'Pillar',  glyph: '▮', color: 0x8a8aa0, blocks: true,  pad: false, desc: 'Cover. Blocks movement, strikes and dashes.' },
+  pit:     { label: 'Pit',     glyph: '✖', color: 0xc24a7a, blocks: true,  pad: false, desc: 'Knock a foe in for an instant kill.' },
+  slick:   { label: 'Slick',   glyph: '≈', color: 0x55ffcc, blocks: false, pad: true,  desc: 'Moving onto it slides you one extra tile.' },
+  vault:   { label: 'Vault',   glyph: '↟', color: 0xffd24a, blocks: false, pad: true,  desc: 'Step on to load — your next strike costs no flow.' },
+  spring:  { label: 'Spring',  glyph: '➤', color: 0x9b8cff, blocks: false, pad: true,  desc: 'Flings a shoved foe an extra tile (combo into hazards).' },
+  hook:    { label: 'Hook',    glyph: '↩', color: 0x44ddaa, blocks: false, pad: true,  desc: 'Strike from here PULLS the foe toward you.' },
 }
 
+// Ember is a *dynamic* hazard (not a static tile) — colour used for its mesh/legend.
+export const EMBER_COLOR = 0xff7a1a
+
 // ── Units ────────────────────────────────────────────────────────────────────
+
+export type HeroClass = 'striker' | 'lancer'
 
 export interface Unit {
   id:     string
@@ -40,30 +51,32 @@ export interface Unit {
 }
 
 // ── Arena layout ──────────────────────────────────────────────────────────────
-// 7×7. Authored top-down: string row 0 is the FAR side (high row index), the
-// last string row is the NEAR side (player). Converted to grid rows below.
+// 7×7. Authored top-down: string row 0 is the FAR side (high grid row), the last
+// string row is the NEAR side (player). Enemy spawns are fixed below.
 
 const LAYOUT = [
-  '..S.C..',
-  '.#...#.',
-  '..C.P..',
-  '...P...',
-  '..P.C..',
-  '.#.S.#.',
-  '...@...',
+  '...C...',  // row6 (far): centre conduit
+  '.#...#.',  // row5: corner pillars (cover near the foes)
+  'FS.P.SF',  // row4: ember/spike … pit … spike/ember
+  '.>H.H>.',  // row3: spring · hook … hook · spring
+  'C..P..C',  // row2: side conduits … centre pit
+  '.#.V.#.',  // row1: pillars + a Vault right above the player
+  '...@...',  // row0 (near): player
 ]
+
+const GLYPH_TO_TILE: Record<string, TileType> = {
+  '.': 'floor', 'S': 'spike', 'C': 'conduit', '#': 'pillar', 'P': 'pit',
+  '~': 'slick', 'V': 'vault', '>': 'spring', 'H': 'hook',
+}
 
 export interface ArenaData {
   cols: number
   rows: number
-  tiles: TileType[][]              // tiles[row][col]
+  tiles: TileType[][]                       // tiles[row][col]
   tileAt(col: number, row: number): TileType
   playerStart: Cell
   enemyStarts: Cell[]
-}
-
-const GLYPH_TO_TILE: Record<string, TileType> = {
-  '.': 'floor', 'S': 'spike', 'C': 'conduit', '#': 'pillar', 'P': 'pit', '~': 'slick',
+  emberStarts: Cell[]
 }
 
 export function parseArena(): ArenaData {
@@ -71,28 +84,25 @@ export function parseArena(): ArenaData {
   const cols = LAYOUT[0].length
   const tiles: TileType[][] = Array.from({ length: rows }, () => Array(cols).fill('floor' as TileType))
   let playerStart: Cell = { col: 3, row: 0 }
-  const enemyStarts: Cell[] = []
+  const emberStarts: Cell[] = []
 
   for (let r = 0; r < rows; r++) {
-    // string row 0 → grid row (rows-1); last string row → grid row 0 (near player)
     const gridRow = rows - 1 - r
     const line = LAYOUT[r]
     for (let c = 0; c < cols; c++) {
       const ch = line[c]
-      if (ch === '@') { playerStart = { col: c, row: gridRow }; tiles[gridRow][c] = 'floor' }
-      else if (ch === 'E') { enemyStarts.push({ col: c, row: gridRow }); tiles[gridRow][c] = 'floor' }
+      if (ch === '@') { playerStart = { col: c, row: gridRow } }
+      else if (ch === 'F') { tiles[gridRow][c] = 'floor'; emberStarts.push({ col: c, row: gridRow }) }
       else tiles[gridRow][c] = GLYPH_TO_TILE[ch] ?? 'floor'
     }
   }
 
-  // Fixed enemy spawns (kept off special tiles, spread across the far half)
-  enemyStarts.push({ col: 1, row: 6 }, { col: 5, row: 6 }, { col: 3, row: 5 })
+  const enemyStarts: Cell[] = [{ col: 1, row: 6 }, { col: 5, row: 6 }, { col: 3, row: 5 }]
 
   return {
     cols, rows, tiles,
     tileAt: (col, row) => (tiles[row]?.[col] ?? 'floor'),
-    playerStart,
-    enemyStarts,
+    playerStart, enemyStarts, emberStarts,
   }
 }
 
@@ -100,7 +110,7 @@ export function parseArena(): ArenaData {
 
 export interface BoardVisuals {
   group: THREE.Group
-  flashTile(col: number, row: number, color: number): void
+  pulse(t: number): void
 }
 
 export function buildBoard(scene: THREE.Scene, grid: Grid, arena: ArenaData): BoardVisuals {
@@ -117,94 +127,81 @@ export function buildBoard(scene: THREE.Scene, grid: Grid, arena: ArenaData): Bo
   slab.receiveShadow = true
   group.add(slab)
 
-  // Shared materials per tile type (engine principle: share materials)
-  const padMats: Partial<Record<TileType, THREE.MeshStandardMaterial>> = {}
-  for (const t of ['conduit', 'spike', 'slick'] as TileType[]) {
-    padMats[t] = new THREE.MeshStandardMaterial({
-      color: TILE_DEFS[t].color, roughness: 0.5, metalness: 0.2,
-      emissive: new THREE.Color(TILE_DEFS[t].color), emissiveIntensity: 0.55,
-    })
-  }
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5a5a70, roughness: 0.8, metalness: 0.25 })
-  const padGeo = new THREE.BoxGeometry(cs * 0.88, 0.06, cs * 0.88)
-
-  const flashMats: { mat: THREE.MeshStandardMaterial; t: number; base: number }[] = []
+  const padGeo = new THREE.BoxGeometry(cs * 0.86, 0.06, cs * 0.86)
+  const pulseMats: { mat: THREE.MeshStandardMaterial; base: number; phase: number }[] = []
 
   for (let row = 0; row < arena.rows; row++) {
     for (let col = 0; col < arena.cols; col++) {
       const tile = arena.tileAt(col, row)
+      const def = TILE_DEFS[tile]
       const p = grid.cellToWorld(col, row)
 
       if (tile === 'pillar') {
         grid.setBlocked(col, row, true)
         const m = new THREE.Mesh(new THREE.BoxGeometry(cs * 0.8, 1.5, cs * 0.8), pillarMat)
-        m.position.set(p.x, 0.75, p.z)
-        m.castShadow = true; m.receiveShadow = true
+        m.position.set(p.x, 0.75, p.z); m.castShadow = true; m.receiveShadow = true
         group.add(m)
       } else if (tile === 'pit') {
         grid.setBlocked(col, row, true)
-        const m = new THREE.Mesh(
+        const hole = new THREE.Mesh(
           new THREE.BoxGeometry(cs * 0.92, 0.8, cs * 0.92),
           new THREE.MeshStandardMaterial({ color: 0x05050a, roughness: 1 }),
         )
-        m.position.set(p.x, -0.45, p.z)
-        group.add(m)
-        // faint rim
+        hole.position.set(p.x, -0.45, p.z); group.add(hole)
         const rim = new THREE.Mesh(
           new THREE.BoxGeometry(cs * 0.96, 0.05, cs * 0.96),
-          new THREE.MeshStandardMaterial({ color: 0x221122, emissive: 0x551133, emissiveIntensity: 0.4 }),
+          new THREE.MeshStandardMaterial({ color: 0x2a1224, emissive: 0xc24a7a, emissiveIntensity: 0.5 }),
         )
-        rim.position.set(p.x, 0.02, p.z)
-        group.add(rim)
-      } else if (padMats[tile]) {
-        const mat = padMats[tile]!.clone()
+        rim.position.set(p.x, 0.02, p.z); group.add(rim)
+      } else if (def.pad) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: def.color, roughness: 0.5, metalness: 0.2,
+          emissive: new THREE.Color(def.color), emissiveIntensity: 0.5,
+        })
         const m = new THREE.Mesh(padGeo, mat)
-        m.position.set(p.x, 0.03, p.z)
-        m.receiveShadow = true
+        m.position.set(p.x, 0.03, p.z); m.receiveShadow = true
         group.add(m)
-        flashMats.push({ mat, t: 0, base: 0.55 })
+        pulseMats.push({ mat, base: 0.5, phase: (col * 7 + row * 13) % 7 })
       }
     }
   }
 
-  // Gentle pulse on special pads + flash decay handled by caller via frame hook
-  const _pulseMats = flashMats.slice()
-
-  function flashTile(col: number, row: number, color: number) {
-    // find a pad mat near this cell — cheap: rebuild map not needed for slice
-    // (no-op fallback; flashes are driven through particles in main instead)
+  function pulse(t: number) {
+    for (const pm of pulseMats) pm.mat.emissiveIntensity = pm.base + Math.sin(t * 2.2 + pm.phase) * 0.16
   }
 
-  // expose pulse update via userData on group for the loop
-  ;(group.userData as any).pulse = (t: number) => {
-    for (const fm of _pulseMats) fm.mat.emissiveIntensity = fm.base + Math.sin(t * 2.2) * 0.18
-  }
-
-  return { group, flashTile }
+  return { group, pulse }
 }
 
 // ── Unit meshes ────────────────────────────────────────────────────────────────
 
-export function makePlayerMesh(): THREE.Group {
+export function makeHeroMesh(cls: HeroClass): THREE.Group {
   const g = new THREE.Group()
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.32, 0.7, 6, 14),
-    new THREE.MeshStandardMaterial({
-      color: 0x0a1430, emissive: 0x3b82f6, emissiveIntensity: 0.9,
-      roughness: 0.35, metalness: 0.4,
-    }),
-  )
-  body.position.y = 0.75
-  body.castShadow = true
-  g.add(body)
-  // visor ring
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.34, 0.05, 8, 20),
-    new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x66bbff, emissiveIntensity: 1.2 }),
-  )
-  ring.rotation.x = Math.PI / 2
-  ring.position.y = 1.05
-  g.add(ring)
+  if (cls === 'striker') {
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.32, 0.7, 6, 14),
+      new THREE.MeshStandardMaterial({ color: 0x0a1430, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.4 }),
+    )
+    body.position.y = 0.75; body.castShadow = true; g.add(body)
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.34, 0.05, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x66bbff, emissiveIntensity: 1.2 }),
+    )
+    ring.rotation.x = Math.PI / 2; ring.position.y = 1.05; g.add(ring)
+  } else {
+    // Lancer — taller, angular, violet-cyan with a glowing tip
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.34, 1.5, 4),
+      new THREE.MeshStandardMaterial({ color: 0x140a30, emissive: 0x7b5cff, emissiveIntensity: 0.95, roughness: 0.3, metalness: 0.45 }),
+    )
+    body.rotation.y = Math.PI / 4; body.position.y = 0.78; body.castShadow = true; g.add(body)
+    const tip = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16),
+      new THREE.MeshStandardMaterial({ color: 0xaad8ff, emissive: 0x66ddff, emissiveIntensity: 1.6 }),
+    )
+    tip.position.y = 1.6; g.add(tip)
+  }
   return g
 }
 
@@ -212,19 +209,13 @@ export function makeEnemyMesh(): THREE.Group {
   const g = new THREE.Group()
   const body = new THREE.Mesh(
     new THREE.ConeGeometry(0.42, 1.2, 5),
-    new THREE.MeshStandardMaterial({
-      color: 0x2a0808, emissive: 0xff3322, emissiveIntensity: 0.85,
-      roughness: 0.5, metalness: 0.3,
-    }),
+    new THREE.MeshStandardMaterial({ color: 0x2a0808, emissive: 0xff3322, emissiveIntensity: 0.85, roughness: 0.5, metalness: 0.3 }),
   )
-  body.position.y = 0.62
-  body.castShadow = true
-  g.add(body)
+  body.position.y = 0.62; body.castShadow = true; g.add(body)
   const eye = new THREE.Mesh(
     new THREE.SphereGeometry(0.1, 10, 10),
     new THREE.MeshStandardMaterial({ color: 0xffee88, emissive: 0xffcc33, emissiveIntensity: 1.6 }),
   )
-  eye.position.set(0, 0.95, 0.3)
-  g.add(eye)
+  eye.position.set(0, 0.95, 0.3); g.add(eye)
   return g
 }
