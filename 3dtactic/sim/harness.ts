@@ -83,21 +83,9 @@ export function createHarness() {
   game.addUnit(player)
   enemies.forEach(e => game.addUnit(e))
 
-  // random distinct non-blocked cells in the far half (rows ≥ 3).
-  // `foes` fixes the count (stress tests); otherwise 3–4.
+  // `foes` fixes the count (stress tests); otherwise 3–4. Same generator the live game uses.
   function scenario(rng: () => number, foes?: number): Cell[] {
-    const n = foes ?? (3 + (rng() < 0.5 ? 0 : 1))
-    const cells: Cell[] = []
-    let tries = 0
-    while (cells.length < n && tries++ < 300) {
-      const col = Math.floor(rng() * arena.cols)
-      const row = 3 + Math.floor(rng() * (arena.rows - 3))
-      if (TILE_DEFS[arena.tileAt(col, row)].blocks) continue
-      if (col === arena.playerStart.col && row === arena.playerStart.row) continue
-      if (cells.some(c => c.col === col && c.row === row)) continue
-      cells.push({ col, row })
-    }
-    return cells
+    return randomEnemySpawns(arena, foes ?? (3 + (rng() < 0.5 ? 0 : 1)), rng)
   }
 
   function runGame(heroClass: HeroClass, enemyCells: Cell[], mode: PolicyMode = 'skilled', maxTurns = 40): GameResult {
