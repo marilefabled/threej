@@ -548,7 +548,10 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks) {
     strikeTargets, moveCells, dashOptions, finisherReady, finisherTargets,
     strike, moveTo, dash, useFinisher, endTurn,
     // debug surface for headless verification (rAF-independent logic checks)
-    debug: { reachable, enemyThreatCells, computeThreats, addStyle, key },
+    debug: {
+      reachable, enemyThreatCells, computeThreats, addStyle, key, spreadEmbers,
+      setVaultLoaded: (v: boolean) => { vaultLoaded = v },
+    },
   }
 }
 
