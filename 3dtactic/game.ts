@@ -242,17 +242,11 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     if (style > TUNE.styleMax) style = TUNE.styleMax
   }
 
+  // Finisher = CLEAVE: every foe adjacent to you.
   function finisherReady() { return finishers > 0 && finisherTargets().length > 0 }
   function finisherTargets(): Unit[] {
-    if (heroClass === 'striker') {
-      return units.filter(u => u.alive && u.team === 'enemy' &&
-        grid.distance({ col: player.col, row: player.row }, { col: u.col, row: u.row }, 'chebyshev') === 1)
-    }
-    // lancer: any dash line containing ≥1 foe
-    const opts = dashOptions().filter(o => o.hits.length)
-    const seen = new Set<string>(); const out: Unit[] = []
-    for (const o of opts) for (const h of o.hits) if (!seen.has(h.id)) { seen.add(h.id); out.push(h) }
-    return out
+    return units.filter(u => u.alive && u.team === 'enemy' &&
+      grid.distance({ col: player.col, row: player.row }, { col: u.col, row: u.row }, 'chebyshev') === 1)
   }
 
   // ── Damage / death ─────────────────────────────────────────────────────────
