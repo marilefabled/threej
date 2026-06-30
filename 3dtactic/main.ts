@@ -264,41 +264,44 @@ function onPhase(p: GamePhase) {
 
 // ── Input ────────────────────────────────────────────────────────────────────────
 let downX = 0, downY = 0, started = false
+function dashBest() {
+  const opts = game.dashOptions().filter(o => o.hits.length).sort((a, b) => b.hits.length - a.hits.length)
+  if (opts.length) game.dash(opts[0].dest)
+}
 renderer.domElement.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY })
 renderer.domElement.addEventListener('pointerup', e => {
   if (!started || Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return
   if (game.phase !== 'player' || game.busy) return
   const cell = grid.pick(e, camera, renderer)
   if (!cell) return
-  if (game.heroClass === 'striker') {
-    const enemy = game.strikeTargets().find(u => u.col === cell.col && u.row === cell.row)
-    if (enemy) game.strike(enemy); else game.moveTo(cell)
-  } else {
-    game.dash(cell)
-  }
+  // priority: strike adjacent foe > dash through (violet) > move
+  const enemy = game.strikeTargets().find(u => u.col === cell.col && u.row === cell.row)
+  if (enemy) { game.strike(enemy); return }
+  if (game.canDash() && game.dashOptions().some(o => o.hits.length && o.dest.col === cell.col && o.dest.row === cell.row)) { game.dash(cell); return }
+  game.moveTo(cell)
 })
 hud.endBtn.addEventListener('click', () => game.endTurn())
 hud.finBtn.addEventListener('click', () => game.useFinisher())
-addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') game.useFinisher() })
+hud.dashBtn.addEventListener('click', () => dashBest())
+addEventListener('keydown', e => {
+  if (!started || game.phase !== 'player' || game.busy) return
+  if (e.key === 'f' || e.key === 'F') game.useFinisher()
+  if (e.key === 'd' || e.key === 'D') dashBest()
+})
 
-// ── Class selection ────────────────────────────────────────────────────────────────
+// ── Start / encounters ──────────────────────────────────────────────────────────────
 let auto = false
 // Fresh randomised encounter — every fight is a new layout (replayable + matches the
 // sweep-tuned difficulty, which averages over spawn positions).
 function newEncounter() { game.reset({ enemyCells: randomEnemySpawns(arena, enemies.length) }) }
-function startWithClass(cls: HeroClass, autoplay = false) {
-  scene.remove(playerMesh)
-  playerMesh = makeHeroMesh(cls); scene.add(playerMesh); player.mesh = playerMesh
-  game.setClass(cls)
+function start(autoplay = false) {
   started = true; auto = autoplay
   el('autoplay-tag').style.display = autoplay ? 'block' : 'none'
   el('class-select').classList.remove('show')
   newEncounter()
 }
-el('pick-striker').addEventListener('click', () => startWithClass('striker'))
-el('pick-lancer').addEventListener('click', () => startWithClass('lancer'))
-el('watch-striker').addEventListener('click', () => startWithClass('striker', true))
-el('watch-lancer').addEventListener('click', () => startWithClass('lancer', true))
+el('pick-start').addEventListener('click', () => start(false))
+el('pick-watch').addEventListener('click', () => start(true))
 el('restart').addEventListener('click', () => { started = false; auto = false; el('autoplay-tag').style.display = 'none'; el('class-select').classList.add('show'); hud.banner.classList.remove('show') })
 
 // "Real sim" — drive the live, animated game with the AI policy so you can watch it.
@@ -317,9 +320,8 @@ function autoStep(dt: number) {
   if (a.type === 'end') game.endTurn(); else perform(game, a)
 }
 
-// URL: /3dtactic/?auto=striker  (or lancer) boots straight into a watchable run
-const autoParam = new URLSearchParams(location.search).get('auto')
-if (autoParam === 'striker' || autoParam === 'lancer') startWithClass(autoParam, true)
+// URL: /3dtactic/?auto  boots straight into a watchable AI run
+if (new URLSearchParams(location.search).has('auto')) start(true)
 
 // ── Tile legend ────────────────────────────────────────────────────────────────────
 const legend = el('legend')
