@@ -253,7 +253,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
   // ── Style / finisher ────────────────────────────────────────────────────────
   function addStyle(amount: number) {
-    style += amount
+    style += amount * modifiers.styleMult
     while (style >= TUNE.styleMax && finishers < TUNE.finisherCap) {
       style -= TUNE.styleMax
       finishers++
