@@ -485,7 +485,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
       delay(done, 180)
     })
   }
-  function fireZoner(e: Unit) { fx.onEnemyAct(e, 'attack'); damage(player, TUNE.zonerDamage, 'enemy') }
+  function fireZoner(e: Unit) { fx.onEnemyAct(e, 'attack'); damage(player, TUNE.enemy.zoner.dmg, 'enemy') }
 
   function enemyAct(e: Unit, done: () => void) {
     if (e.kind === 'zoner') return zonerAct(e, done)
