@@ -106,12 +106,17 @@ function decideLancer(g: Game, arena: ArenaData, fs: Unit[]): Action {
   }
   if (best && (dmg >= MIN_HIT || best.hits.some(h => h.hp <= dmg))) return { type: 'dash', cell: best.dest }
 
-  // no worthwhile pierce — dodge to the safest landing
-  if (here > 0) {
-    const safe = opts.slice().sort((a, b) =>
-      (g.threatAt(a.dest.col, a.dest.row) - g.threatAt(b.dest.col, b.dest.row)) ||
-      (nearestFoeDist(a.dest, fs) - nearestFoeDist(b.dest, fs)))[0]
-    if (safe && g.threatAt(safe.dest.col, safe.dest.row) < here) return { type: 'dash', cell: safe.dest }
+  // No worthwhile pierce. Don't flee (that kites forever) — reposition to LINE UP a
+  // foe for next turn: prefer a landing sharing a row/column with a foe and closer in,
+  // with only a light pull toward safety. Only do this once per turn (guarded by flow).
+  if (g.flow >= TUNE.flowDashCost) {
+    let setup: typeof opts[number] | null = null, ss = -Infinity
+    for (const o of opts) {
+      let s = -nearestFoeDist(o.dest, fs) * 3 - g.threatAt(o.dest.col, o.dest.row) * 5
+      if (fs.some(f => f.col === o.dest.col || f.row === o.dest.row)) s += 22   // aligned → pierce next turn
+      if (s > ss) { ss = s; setup = o }
+    }
+    if (setup && (setup.dest.col !== g.player.col || setup.dest.row !== g.player.row)) return { type: 'dash', cell: setup.dest }
   }
   return { type: 'end' }
 }
