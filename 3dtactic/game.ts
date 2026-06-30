@@ -537,6 +537,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     // new player turn
     flow = TUNE.flowMax; armed = true; moved = false; chain = 0; vaultLoaded = false
     lastTargetId = null
+    if (dashCd > 0) dashCd--
     computeThreats()
     setPhase('player')
     fx.onLog('Your move. Flow restored.')
