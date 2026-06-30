@@ -307,12 +307,13 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   }
 
   function moveTo(dest: Cell): boolean {
-    if (phase !== 'player' || busy || heroClass !== 'striker') return false
+    if (phase !== 'player' || busy || !canMove()) return false
     const path = reachable(player, TUNE.moveRange).get(key(dest.col, dest.row))
     if (!path) return false
     const dir: [number, number] = [Math.sign(dest.col - path[path.length - 2].col), Math.sign(dest.row - path[path.length - 2].row)]
 
     busy = true
+    moved = true         // spent your move — must strike to move again
     player.col = dest.col; player.row = dest.row
     fx.onMove(player, path, () => {
       playerArrive(dir)
