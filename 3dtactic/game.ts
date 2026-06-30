@@ -639,6 +639,15 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return [...embers.keys()].map(k => { const [c, r] = k.split(':').map(Number); return { col: c, row: r } })
   }
 
+  // ── Run-loop hooks (upgrades) ────────────────────────────────────────────────
+  function heal(amount: number) {
+    if (!player.alive) return
+    player.hp = Math.min(player.maxHp, player.hp + amount)
+    fx.onState()
+  }
+  function setModifiers(delta: Partial<Modifiers>) { modifiers = { ...modifiers, ...delta } }
+  function resetModifiers() { modifiers = { ...DEFAULT_MODIFIERS } }
+
   // ── Public surface ──────────────────────────────────────────────────────────
   return {
     units, addUnit, setPlayer, reset,
