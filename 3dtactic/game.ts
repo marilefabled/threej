@@ -46,8 +46,8 @@ export const TUNE = {
   // Units
   playerHp:        30,
   enemyHp:         20,
-  enemyDamage:     6,
-  enemyMove:       2,
+  enemyDamage:     8,
+  enemyMove:       3,
 }
 
 export type GamePhase = 'player' | 'enemy' | 'won' | 'lost'
