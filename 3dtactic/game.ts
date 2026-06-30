@@ -4,7 +4,7 @@
 // event surface; the view layer (main.ts) renders state and plays feedback.
 
 import type { Grid, Cell } from '../src/engine/index.js'
-import type { ArenaData, Unit, HeroClass, TileType } from './board.js'
+import type { ArenaData, Unit, TileType } from './board.js'
 
 // ── Tunables ──────────────────────────────────────────────────────────────────
 export const TUNE = {
