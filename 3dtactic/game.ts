@@ -522,6 +522,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks) {
     phase = 'player'
     computeThreats()
     fx.onPhase('player')
+    fx.onLog(heroClass === 'lancer' ? 'Dash through the foes.' : 'Strike, then move to re-arm.')
     fx.onState()
   }
 
