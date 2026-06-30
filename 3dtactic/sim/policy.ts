@@ -121,9 +121,45 @@ function decideLancer(g: Game, arena: ArenaData, fs: Unit[]): Action {
   return { type: 'end' }
 }
 
-export function decide(g: Game, arena: ArenaData): Action {
+// ── naive baseline: rush + mash, no dodging / hazard-setup / finisher timing ─────
+// This is the "unskilled" reference. The gap between it and the skilled policy is
+// the game's skill expression — the real thing to tune for.
+function closestApproach(g: Game, fs: Unit[]): Cell | null {
+  const cells = g.moveCells()
+  if (!cells.length) return null
+  let best: Cell | null = null, bd = Infinity
+  for (const c of cells) { const d = nearestFoeDist(c, fs); if (d < bd) { bd = d; best = c } }
+  return best
+}
+function decideNaive(g: Game, _arena: ArenaData, fs: Unit[]): Action {
+  if (g.finisherReady()) return { type: 'finisher' }          // spends ASAP (bad timing)
+  if (g.heroClass === 'striker') {
+    if (g.armed) {
+      const adj = g.strikeTargets()
+      if (adj.length) return { type: 'strike', target: adj.slice().sort((a, b) => a.hp - b.hp)[0] }
+    }
+    if (g.canMove()) {
+      const dest = closestApproach(g, fs)                     // walks at foes, ignores threat tiles
+      if (dest && nearestFoeDist(dest, fs) < nearestFoeDist(g.player, fs)) return { type: 'move', cell: dest }
+    }
+    return { type: 'end' }
+  }
+  const opts = g.dashOptions()
+  if (!opts.length) return { type: 'end' }
+  let best: typeof opts[number] | null = null, bs = -Infinity
+  for (const o of opts) { const s = o.hits.length * 10 - nearestFoeDist(o.dest, fs); if (s > bs) { bs = s; best = o } }
+  if (best && best.hits.length) return { type: 'dash', cell: best.dest }
+  const appr = opts.slice().sort((a, b) => nearestFoeDist(a.dest, fs) - nearestFoeDist(b.dest, fs))[0]
+  if (appr && nearestFoeDist(appr.dest, fs) < nearestFoeDist(g.player, fs)) return { type: 'dash', cell: appr.dest }
+  return { type: 'end' }
+}
+
+export type PolicyMode = 'skilled' | 'naive'
+
+export function decide(g: Game, arena: ArenaData, mode: PolicyMode = 'skilled'): Action {
   const fs = foesOf(g)
   if (!fs.length) return { type: 'end' }
+  if (mode === 'naive') return decideNaive(g, arena, fs)
 
   if (g.finisherReady()) {
     const ft = g.finisherTargets()
