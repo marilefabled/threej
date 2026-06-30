@@ -11,8 +11,7 @@
 import { build } from 'esbuild'
 import { pathToFileURL } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { existsSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 const jsToTs = {
