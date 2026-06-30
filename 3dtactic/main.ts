@@ -309,7 +309,7 @@ let autoAcc = 0, autoRestarting = false
 function autoStep(dt: number) {
   if (!auto || !started) return
   if (game.phase === 'won' || game.phase === 'lost') {
-    if (!autoRestarting) { autoRestarting = true; timer.after(2.2, () => { autoRestarting = false; if (auto && started) game.reset() }) }
+    if (!autoRestarting) { autoRestarting = true; timer.after(2.2, () => { autoRestarting = false; if (auto && started) newEncounter() }) }
     return
   }
   if (game.busy || game.phase !== 'player') { autoAcc = 0; return }
