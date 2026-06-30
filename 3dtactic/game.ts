@@ -108,6 +108,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   let finishers = 0
   let lastTargetId: string | null = null
   let vaultLoaded = false
+  let modifiers: Modifiers = { ...DEFAULT_MODIFIERS }
 
   // dynamic ember hazard
   const embers = new Map<string, number>()   // cellKey → age (rounds)
