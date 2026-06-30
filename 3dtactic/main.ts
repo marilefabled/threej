@@ -285,17 +285,41 @@ hud.finBtn.addEventListener('click', () => game.useFinisher())
 addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') game.useFinisher() })
 
 // ── Class selection ────────────────────────────────────────────────────────────────
-function startWithClass(cls: HeroClass) {
+let auto = false
+function startWithClass(cls: HeroClass, autoplay = false) {
   scene.remove(playerMesh)
   playerMesh = makeHeroMesh(cls); scene.add(playerMesh); player.mesh = playerMesh
   game.setClass(cls)
-  started = true
+  started = true; auto = autoplay
+  el('autoplay-tag').style.display = autoplay ? 'block' : 'none'
   el('class-select').classList.remove('show')
   game.reset()
 }
 el('pick-striker').addEventListener('click', () => startWithClass('striker'))
 el('pick-lancer').addEventListener('click', () => startWithClass('lancer'))
-el('restart').addEventListener('click', () => { started = false; el('class-select').classList.add('show'); hud.banner.classList.remove('show') })
+el('watch-striker').addEventListener('click', () => startWithClass('striker', true))
+el('watch-lancer').addEventListener('click', () => startWithClass('lancer', true))
+el('restart').addEventListener('click', () => { started = false; auto = false; el('autoplay-tag').style.display = 'none'; el('class-select').classList.add('show'); hud.banner.classList.remove('show') })
+
+// "Real sim" — drive the live, animated game with the AI policy so you can watch it.
+let autoAcc = 0, autoRestarting = false
+function autoStep(dt: number) {
+  if (!auto || !started) return
+  if (game.phase === 'won' || game.phase === 'lost') {
+    if (!autoRestarting) { autoRestarting = true; timer.after(2.2, () => { autoRestarting = false; if (auto && started) game.reset() }) }
+    return
+  }
+  if (game.busy || game.phase !== 'player') { autoAcc = 0; return }
+  autoAcc += dt
+  if (autoAcc < 0.4) return
+  autoAcc = 0
+  const a = decide(game, arena)
+  if (a.type === 'end') game.endTurn(); else perform(game, a)
+}
+
+// URL: /3dtactic/?auto=striker  (or lancer) boots straight into a watchable run
+const autoParam = new URLSearchParams(location.search).get('auto')
+if (autoParam === 'striker' || autoParam === 'lancer') startWithClass(autoParam, true)
 
 // ── Tile legend ────────────────────────────────────────────────────────────────────
 const legend = el('legend')
