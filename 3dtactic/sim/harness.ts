@@ -207,7 +207,8 @@ export function formatReport(r: BatchReport): string {
 export function runCli(argv: string[]): void {
   const games = parseInt(argv[0] ?? '500', 10)
   const seed = parseInt(argv[1] ?? '1', 10)
-  const report = runBatch(games, seed)
+  const foes = argv[2] ? parseInt(argv[2], 10) : undefined
+  const report = runBatch(games, seed, foes)
   // eslint-disable-next-line no-console
   console.log(formatReport(report))
 }
