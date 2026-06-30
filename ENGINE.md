@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-29 (`3dtactic/` spin-off — single-character tactics; flow/chain action economy + tactical tiles, built on `grid.ts`)
+**Last updated:** 2026-06-29 (`3dtactic/` spin-off + depth pass — single-character tactics; flow/chain economy, telegraphed threats, style/finisher, 8 tile types + spreading ember, two hero classes; built on `grid.ts`)
 
 ---
 
