@@ -47,12 +47,12 @@ const CELL = 1.4
 const grid = createGrid(scene, { cols: arena.cols, rows: arena.rows, cellSize: CELL, lineColor: 0x2a3a5a, lineOpacity: 0.5 })
 const board = buildBoard(scene, grid, arena)
 
-// ── Units (hero mesh is rebuilt per class on start) ────────────────────────────
+// ── Units — one hero; foes are mostly rushers with one ranged "zoner" ──────────
 function place(mesh: THREE.Group, col: number, row: number) {
   const p = grid.cellToWorld(col, row); mesh.position.set(p.x, 0, p.z)
 }
 
-let playerMesh = makeHeroMesh('striker')
+const playerMesh = makeHeroMesh()
 scene.add(playerMesh)
 const player: Unit = {
   id: 'player', team: 'player',
@@ -61,9 +61,11 @@ const player: Unit = {
 }
 place(playerMesh, player.col, player.row)
 
+// last foe is a zoner (ranged); rest are rushers
 const enemies: Unit[] = arena.enemyStarts.map((c, i) => {
-  const m = makeEnemyMesh(); scene.add(m); place(m, c.col, c.row)
-  return { id: `enemy${i}`, team: 'enemy' as const, col: c.col, row: c.row, hp: TUNE.enemyHp, maxHp: TUNE.enemyHp, mesh: m, alive: true }
+  const kind: EnemyKind = i === arena.enemyStarts.length - 1 ? 'zoner' : 'rusher'
+  const m = makeEnemyMesh(kind); scene.add(m); place(m, c.col, c.row)
+  return { id: `enemy${i}`, team: 'enemy' as const, kind, col: c.col, row: c.row, hp: TUNE.enemyHp, maxHp: TUNE.enemyHp, mesh: m, alive: true }
 })
 
 // ── Movers (animate units along a path) ────────────────────────────────────────
