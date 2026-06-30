@@ -197,8 +197,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     const out: Unit[] = []
     for (const u of units) {
       if (!u.alive || u.team !== 'enemy') continue
-      const d = grid.distance({ col: player.col, row: player.row }, { col: u.col, row: u.row }, 'chebyshev')
-      if (d === 1 && grid.lineOfSight({ col: player.col, row: player.row }, { col: u.col, row: u.row })) out.push(u)
+      if (isAdjacent(player, u) && grid.lineOfSight({ col: player.col, row: player.row }, { col: u.col, row: u.row })) out.push(u)
     }
     return out
   }
