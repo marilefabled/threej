@@ -519,18 +519,29 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function setPlayer(u: Unit) { player = u }
   function setClass(c: HeroClass) { heroClass = c }
 
-  function reset() {
-    player.col = arena.playerStart.col; player.row = arena.playerStart.row
+  function reset(setup: { playerCell?: Cell; enemyCells?: Cell[]; emberCells?: Cell[] } = {}) {
+    const pStart = setup.playerCell ?? arena.playerStart
+    player.col = pStart.col; player.row = pStart.row
     player.hp = TUNE.playerHp; player.maxHp = TUNE.playerHp; player.alive = true
+    if (player.mesh) player.mesh.visible = true
+
+    const spawns = setup.enemyCells ?? arena.enemyStarts
     const foes = units.filter(u => u.team === 'enemy')
     foes.forEach((e, i) => {
-      const s = arena.enemyStarts[i]
-      e.col = s.col; e.row = s.row; e.hp = TUNE.enemyHp; e.maxHp = TUNE.enemyHp; e.alive = true; e.mesh.visible = true
+      if (i < spawns.length) {
+        e.col = spawns[i].col; e.row = spawns[i].row
+        e.hp = TUNE.enemyHp; e.maxHp = TUNE.enemyHp; e.alive = true
+        if (e.mesh) e.mesh.visible = true
+      } else {
+        e.alive = false
+        if (e.mesh) e.mesh.visible = false
+      }
     })
-    flow = TUNE.flowMax; armed = true; chain = 0; busy = false
+
+    flow = TUNE.flowMax; armed = true; moved = false; chain = 0; busy = false
     style = 0; finishers = 0; lastTargetId = null; vaultLoaded = false
     embers.clear()
-    for (const s of arena.emberStarts) embers.set(key(s.col, s.row), 0)
+    for (const s of (setup.emberCells ?? arena.emberStarts)) embers.set(key(s.col, s.row), 0)
     phase = 'player'
     computeThreats()
     fx.onPhase('player')
