@@ -64,7 +64,7 @@ export interface FxHooks {
   onKill(unit: Unit, cause: 'hp' | 'pit'): void
   onStrike(attacker: Unit, target: Unit): void
   onDash(attacker: Unit, from: Cell, to: Cell, hits: Unit[]): void
-  onFinisher(kind: HeroClass): void
+  onFinisher(): void
   onStyleCharge(): void
   onState(): void
   onPhase(phase: GamePhase): void
