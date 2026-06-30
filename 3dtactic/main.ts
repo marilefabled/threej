@@ -181,17 +181,17 @@ function refresh() {
     // 1) telegraph (under everything)
     const t1: Cell[] = [], t2: Cell[] = []
     for (const [k, n] of game.threats()) { const [c, r] = k.split(':').map(Number); (n >= 2 ? t2 : t1).push({ col: c, row: r }) }
-    if (t1.length) grid.highlight(t1, 0xff5a3c, 0.2)
-    if (t2.length) grid.highlight(t2, 0xff2a1a, 0.38)
+    if (t1.length) grid.highlight(t1, 0xff5a3c, 0.16)
+    if (t2.length) grid.highlight(t2, 0xff2a1a, 0.36)
     // 2) your options
     if (!game.busy) {
       if (game.heroClass === 'striker') {
-        const mv = game.moveCells(); if (mv.length) grid.highlight(mv, 0x3a6bff, 0.2)
-        const tg = game.strikeTargets(); if (tg.length) grid.highlight(tg.map(u => ({ col: u.col, row: u.row })), 0xff3344, 0.5)
+        const mv = game.moveCells(); if (mv.length) grid.highlight(mv, 0x4a8bff, 0.3)
+        const tg = game.strikeTargets(); if (tg.length) grid.highlight(tg.map(u => ({ col: u.col, row: u.row })), 0xff3344, 0.55)
       } else {
         const opts = game.dashOptions()
         const dests = opts.map(o => o.dest)
-        if (dests.length) grid.highlight(dests, 0x9b6bff, 0.24)
+        if (dests.length) grid.highlight(dests, 0x9b6bff, 0.34)
         const foes = new Set<string>(); const fc: Cell[] = []
         for (const o of opts) for (const h of o.hits) { const k = `${h.col}:${h.row}`; if (!foes.has(k)) { foes.add(k); fc.push({ col: h.col, row: h.row }) } }
         if (fc.length) grid.highlight(fc, 0xff3344, 0.45)
