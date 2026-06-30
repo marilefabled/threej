@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3dtactic — close-quarters tactics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden;
+      background: #07070f; font-family: 'Segoe UI', system-ui, sans-serif; color: #e6ecff; }
+    canvas { display: block; }
+
+    #floats { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+    .dmg-float {
+      position: fixed; transform: translate(-50%, -50%); font: 900 22px/1 'Segoe UI', sans-serif;
+      text-shadow: 0 2px 6px rgba(0,0,0,.85); animation: rise .9s ease-out forwards;
+    }
+    @keyframes rise {
+      0%   { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+      60%  { transform: translate(-50%, -120%) scale(1);  opacity: 1; }
+      100% { transform: translate(-50%, -190%) scale(.8); opacity: 0; }
+    }
+
+    /* top bar */
+    #top { position: fixed; top: 0; left: 0; width: 100%; z-index: 10; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 22px; }
+    #title { font-weight: 800; letter-spacing: 3px; font-size: 13px; color: #7da8ff; }
+    #title small { display: block; font-weight: 500; letter-spacing: 1px; color: #5a6a8a; font-size: 10px; margin-top: 3px; }
+    #enemy-count { font-weight: 800; letter-spacing: 2px; color: #ff7a6a; font-size: 13px; }
+
+    /* player vitals — top-left under title */
+    #vitals { position: fixed; top: 64px; left: 22px; z-index: 10; pointer-events: none; width: 230px; }
+    .bar-label { font-size: 10px; letter-spacing: 2px; color: #6a7a9a; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .bar-bg { height: 12px; background: #14182a; border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width .25s ease, background .25s; }
+    #hp-bar { background: #4ade80; }
+
+    /* flow meter — the star, bottom-center */
+    #flow-wrap { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+      z-index: 10; pointer-events: none; width: 340px; text-align: center; }
+    #flow-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    #flow-head .k { font-size: 11px; letter-spacing: 3px; color: #8aa0c8; font-weight: 700; }
+    #flow-val { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    #flow-track { height: 16px; background: #10131f; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 8px rgba(0,0,0,.6); }
+    #flow-bar { height: 100%; width: 100%; border-radius: 8px; transition: width .3s ease, background .3s; }
+    #chain { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #ffd56a; height: 15px; }
+
+    /* status + log — bottom center under flow */
+    #status { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+      z-index: 10; pointer-events: none; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+    #log { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 10; pointer-events: none; font-size: 11px; color: #7a86a8; letter-spacing: .5px; height: 14px; }
+
+    /* end turn */
+    #end-turn { position: fixed; bottom: 30px; right: 30px; z-index: 11;
+      padding: 13px 26px; font: 800 13px/1 'Segoe UI', sans-serif; letter-spacing: 1px;
+      background: #3b3270; color: #fff; border: 1px solid #6a5acd; border-radius: 9px;
+      cursor: pointer; transition: background .15s, opacity .2s; }
+    #end-turn:hover:not(:disabled) { background: #4f46a8; }
+    #end-turn:disabled { opacity: .35; cursor: default; }
+
+    /* legend — bottom-left */
+    #legend { position: fixed; bottom: 28px; left: 22px; z-index: 10; pointer-events: none;
+      width: 280px; font-size: 10.5px; line-height: 1.5; color: #8a93ad; }
+    .legend-row { margin-bottom: 2px; }
+    .lg-glyph { font-weight: 900; display: inline-block; width: 14px; }
+    #legend b { color: #c2cbe6; font-weight: 700; }
+
+    /* banner */
+    #banner { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(.8);
+      z-index: 30; font: 900 52px/1 'Segoe UI', sans-serif; letter-spacing: 4px;
+      opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s;
+      text-shadow: 0 0 30px rgba(0,0,0,.9); }
+    #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    #restart { position: fixed; top: 16px; right: 22px; z-index: 12; pointer-events: auto;
+      padding: 6px 12px; font: 700 10px/1 sans-serif; letter-spacing: 1px; background: transparent;
+      color: #5a6a8a; border: 1px solid #2a3a5a; border-radius: 6px; cursor: pointer; }
+    #restart:hover { color: #9fb3d8; border-color: #4a5a7a; }
+  </style>
+</head>
+<body>
+  <div id="top">
+    <div id="title">3DTACTIC<small>strike · move to re-arm · string it</small></div>
+    <div id="enemy-count">FOES 3</div>
+  </div>
+  <button id="restart">⟳ RESTART</button>
+
+  <div id="vitals">
+    <div class="bar-label"><span>HEALTH</span><span id="hp-val">30/30</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="hp-bar"></div></div>
+  </div>
+
+  <div id="flow-wrap">
+    <div id="flow-head"><span class="k">FLOW</span><span id="flow-val">100</span></div>
+    <div id="flow-track"><div id="flow-bar"></div></div>
+    <div id="chain"></div>
+  </div>
+
+  <div id="status">⚔ ARMED — strike a foe, or move</div>
+  <div id="log">Your move.</div>
+
+  <button id="end-turn">END TURN</button>
+  <div id="legend"></div>
+  <div id="banner"></div>
+  <div id="floats"></div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
