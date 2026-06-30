@@ -102,7 +102,44 @@ export function createHarness() {
     return { outcome, turns, hpLeft: player.alive ? player.hp : 0, foeCount: enemyCells.length, ...M }
   }
 
-  return { arena, scenario, runGame }
+  // ── Run loop (multi-wave + upgrade draft) ────────────────────────────────────
+  // 'skilled' picks upgrades by a simple priority (heal when low, else damage/utility);
+  // 'naive' picks randomly off the offered three — same gap-measuring idea as combat.
+  const SKILL_PRIORITY = ['brutality', 'momentum', 'adrenaline', 'vitality', 'second-wind']
+  function pickUpgrade(mode: PolicyMode, options: UpgradeDef[], rng: () => number): UpgradeDef {
+    if (mode === 'naive') return options[Math.floor(rng() * options.length)]
+    if (player.hp <= player.maxHp * 0.5) {
+      const heal = options.find(o => o.id === 'second-wind') ?? options.find(o => o.id === 'vitality')
+      if (heal) return heal
+    }
+    for (const id of SKILL_PRIORITY) { const m = options.find(o => o.id === id); if (m) return m }
+    return options[0]
+  }
+
+  function runFullRun(mode: PolicyMode, seed: number, maxWaves = 30): { wavesCleared: number; diedOnWave: number; picks: string[] } {
+    M = freshMetrics()
+    const rng = mulberry32(seed)
+    let cleared = 0, diedOnWave = 0, offered: UpgradeDef[] = []
+    const hooks: RunHooks = {
+      onWaveStart(w) { diedOnWave = w },
+      onDraft(opts) { offered = opts },
+      onUpgrade() { cleared++ },
+      onRunOver() {},
+    }
+    const run = createRun(game, arena, enemies, (e, k) => { e.kind = k }, hooks, rng)
+    run.start()
+
+    for (let guard = 0; guard < maxWaves * 2 && run.phase !== 'over'; guard++) {
+      let turns = 0
+      while (game.phase === 'player' && turns < 40) { turns++; playTurn(game, arena, mode) }
+      run.notifyPhase(game.phase)
+      if (run.phase === 'draft') run.chooseUpgrade(pickUpgrade(mode, offered, rng))
+      if (cleared >= maxWaves) break
+    }
+    return { wavesCleared: cleared, diedOnWave, picks: [...run.picked] }
+  }
+
+  return { arena, scenario, runGame, runFullRun }
 }
 
 // ── batch + aggregation ───────────────────────────────────────────────────────
