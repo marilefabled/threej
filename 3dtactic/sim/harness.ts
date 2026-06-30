@@ -62,7 +62,7 @@ export function createHarness() {
   applyArenaBlocking(grid, arena)
 
   const player = mkUnit('player', 'player')
-  const enemies = [0, 1, 2, 3].map(i => mkUnit(`enemy${i}`, 'enemy'))
+  const enemies = [0, 1, 2, 3, 4, 5].map(i => mkUnit(`enemy${i}`, 'enemy'))
 
   let M = freshMetrics()
   const fx = {
