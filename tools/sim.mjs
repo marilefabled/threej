@@ -28,18 +28,23 @@ const jsToTs = {
   },
 }
 
-const out = join(mkdtempSync(join(tmpdir(), 'tactic-sim-')), 'bundle.mjs')
+// Output inside the project so Node resolves the external `three` from ./node_modules.
+const dir = mkdtempSync(join(process.cwd(), '.tactic-sim-'))
+const out = join(dir, 'bundle.mjs')
 
-await build({
-  entryPoints: ['3dtactic/sim/harness.ts'],
-  bundle: true,
-  platform: 'node',
-  format: 'esm',
-  packages: 'external',     // leave `three` for Node to resolve
-  outfile: out,
-  plugins: [jsToTs],
-  logLevel: 'warning',
-})
-
-const mod = await import(pathToFileURL(out).href)
-mod.runCli(process.argv.slice(2))
+try {
+  await build({
+    entryPoints: ['3dtactic/sim/harness.ts'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    packages: 'external',     // leave `three` for Node to resolve
+    outfile: out,
+    plugins: [jsToTs],
+    logLevel: 'warning',
+  })
+  const mod = await import(pathToFileURL(out).href)
+  mod.runCli(process.argv.slice(2))
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}
