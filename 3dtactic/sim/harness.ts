@@ -154,20 +154,22 @@ function aggregate(rs: GameResult[]): ClassStats {
 export interface BatchReport {
   games: number
   seed: number
+  foes: string
   striker: ClassStats
   lancer: ClassStats
 }
 
 // Same scenarios are played by BOTH classes → a fair head-to-head comparison.
-export function runBatch(games: number, seed = 1): BatchReport {
+// `foes` fixes the spawn count for difficulty stress tests (default 3–4).
+export function runBatch(games: number, seed = 1, foes?: number): BatchReport {
   const h = createHarness()
   const striker: GameResult[] = [], lancer: GameResult[] = []
   for (let i = 0; i < games; i++) {
-    const sc = h.scenario(mulberry32(seed + i * 2654435761))
+    const sc = h.scenario(mulberry32(seed + i * 2654435761), foes)
     striker.push(h.runGame('striker', sc))
     lancer.push(h.runGame('lancer', sc))
   }
-  return { games, seed, striker: aggregate(striker), lancer: aggregate(lancer) }
+  return { games, seed, foes: foes ? `${foes}` : '3–4', striker: aggregate(striker), lancer: aggregate(lancer) }
 }
 
 // ── text report ───────────────────────────────────────────────────────────────
