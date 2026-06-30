@@ -37,34 +37,35 @@ export function kindsFor(comp: WaveComp): EnemyKind[] {
 
 // ── Upgrade pool ──────────────────────────────────────────────────────────────
 export interface UpgradeDef {
-  id:   string
-  name: string
-  desc: string
-  /** Return a Modifiers delta to merge in, or apply a one-time effect (e.g. heal)
-   *  directly via `game` and return null. */
-  apply(mods: Modifiers, game: Game): Partial<Modifiers> | null
+  id:    string
+  name:  string
+  desc:  string
+  /** Modifiers delta, applied first (so a maxHp bump lands before `heal` reads it). */
+  delta?(mods: Modifiers): Partial<Modifiers>
+  /** Flat heal applied after `delta` — picks up a same-pick max-HP increase. */
+  heal?: number
 }
 
 export const UPGRADES: UpgradeDef[] = [
   {
     id: 'vitality', name: 'Vitality', desc: '+10 max HP (and heal for it)',
-    apply: (mods, game) => { game.heal(10); return { maxHpBonus: mods.maxHpBonus + 10 } },
+    delta: mods => ({ maxHpBonus: mods.maxHpBonus + 10 }), heal: 10,
   },
   {
     id: 'second-wind', name: 'Second Wind', desc: 'Heal 15 HP right now',
-    apply: (_mods, game) => { game.heal(15); return null },
+    heal: 15,
   },
   {
     id: 'adrenaline', name: 'Adrenaline', desc: 'Dash cooldown −1 turn',
-    apply: mods => ({ dashCdBonus: mods.dashCdBonus + 1 }),
+    delta: mods => ({ dashCdBonus: mods.dashCdBonus + 1 }),
   },
   {
     id: 'momentum', name: 'Momentum', desc: '+8 flow refund per move',
-    apply: mods => ({ moveRefundBonus: mods.moveRefundBonus + 8 }),
+    delta: mods => ({ moveRefundBonus: mods.moveRefundBonus + 8 }),
   },
   {
     id: 'brutality', name: 'Brutality', desc: '+20% strike & dash damage',
-    apply: mods => ({ damageMult: mods.damageMult * 1.2 }),
+    delta: mods => ({ damageMult: mods.damageMult * 1.2 }),
   },
 ]
 
