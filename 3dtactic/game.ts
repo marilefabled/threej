@@ -452,10 +452,12 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks) {
   function attackPlayer(e: Unit) { fx.onEnemyAct(e, 'attack'); damage(player, TUNE.enemyDamage, 'enemy') }
   function delay(fn: () => void, ms: number) { setTimeout(fn, ms) }
 
+  function isOver() { return phase === 'lost' || phase === 'won' }
+
   function roundEnd() {
-    if (phase === 'lost' || phase === 'won') return
+    if (isOver()) return
     applyHazards()
-    if (phase === 'lost' || phase === 'won') return
+    if (isOver()) return
     spreadEmbers()
     // new player turn
     flow = TUNE.flowMax; armed = true; chain = 0; vaultLoaded = false
