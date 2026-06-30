@@ -188,19 +188,14 @@ function refresh() {
     for (const [k, n] of game.threats()) { const [c, r] = k.split(':').map(Number); (n >= 2 ? t2 : t1).push({ col: c, row: r }) }
     if (t1.length) grid.highlight(t1, 0xff5a3c, 0.16)
     if (t2.length) grid.highlight(t2, 0xff2a1a, 0.36)
-    // 2) your options
+    // 2) your options — move tiles (blue), dash landings (violet, when ready), strike targets (red)
     if (!game.busy) {
-      if (game.heroClass === 'striker') {
-        const mv = game.moveCells(); if (mv.length) grid.highlight(mv, 0x4a8bff, 0.3)
-        const tg = game.strikeTargets(); if (tg.length) grid.highlight(tg.map(u => ({ col: u.col, row: u.row })), 0xff3344, 0.55)
-      } else {
-        const opts = game.dashOptions()
-        const dests = opts.map(o => o.dest)
-        if (dests.length) grid.highlight(dests, 0x9b6bff, 0.34)
-        const foes = new Set<string>(); const fc: Cell[] = []
-        for (const o of opts) for (const h of o.hits) { const k = `${h.col}:${h.row}`; if (!foes.has(k)) { foes.add(k); fc.push({ col: h.col, row: h.row }) } }
-        if (fc.length) grid.highlight(fc, 0xff3344, 0.45)
+      const mv = game.moveCells(); if (mv.length) grid.highlight(mv, 0x4a8bff, 0.28)
+      if (game.canDash()) {
+        const dests = game.dashOptions().filter(o => o.hits.length).map(o => o.dest)
+        if (dests.length) grid.highlight(dests, 0x9b6bff, 0.4)
       }
+      const tg = game.strikeTargets(); if (tg.length) grid.highlight(tg.map(u => ({ col: u.col, row: u.row })), 0xff3344, 0.55)
     }
     // 3) you
     grid.highlight([{ col: player.col, row: player.row }], 0x33ddff, 0.22)
