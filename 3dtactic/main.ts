@@ -291,32 +291,63 @@ addEventListener('keydown', e => {
 
 // ── Start / encounters ──────────────────────────────────────────────────────────────
 let auto = false
+let autoAcc = 0, resultAcc = 0
+let autoPaused = false, autoSpeed = 1
+let wins = 0, losses = 0, streak = 0
+const SPEEDS = [0.5, 1, 2, 4]
+
 // Fresh randomised encounter — every fight is a new layout (replayable + matches the
 // sweep-tuned difficulty, which averages over spawn positions).
-function newEncounter() { game.reset({ enemyCells: randomEnemySpawns(arena, enemies.length) }) }
+function newEncounter() { resultAcc = 0; el('auto-intent').textContent = ''; game.reset({ enemyCells: randomEnemySpawns(arena, enemies.length) }) }
+
+function syncAutoUI() {
+  el('auto-bar').style.display = auto ? 'flex' : 'none'
+  el('buttons').style.display = auto ? 'none' : 'flex'
+  el('auto-intent').style.display = auto ? 'block' : 'none'
+  el('autoplay-tag').style.display = auto ? 'block' : 'none'
+  ;(el('auto-play')).textContent = autoPaused ? '▶' : '⏸'
+  el('auto-speed').textContent = `${autoSpeed}×`
+  el('auto-tally').textContent = `WON ${wins} · LOST ${losses} · STREAK ${streak}`
+}
+
 function start(autoplay = false) {
   started = true; auto = autoplay
-  el('autoplay-tag').style.display = autoplay ? 'block' : 'none'
+  autoPaused = false; autoSpeed = 1; wins = losses = streak = 0
   el('class-select').classList.remove('show')
+  syncAutoUI()
   newEncounter()
 }
 el('pick-start').addEventListener('click', () => start(false))
 el('pick-watch').addEventListener('click', () => start(true))
-el('restart').addEventListener('click', () => { started = false; auto = false; el('autoplay-tag').style.display = 'none'; el('class-select').classList.add('show'); hud.banner.classList.remove('show') })
+el('restart').addEventListener('click', () => { started = false; auto = false; syncAutoUI(); el('class-select').classList.add('show'); hud.banner.classList.remove('show') })
 
-// "Real sim" — drive the live, animated game with the AI policy so you can watch it.
-let autoAcc = 0, autoRestarting = false
-function autoStep(dt: number) {
+// autoplay controls
+el('auto-play').addEventListener('click', () => { autoPaused = !autoPaused; syncAutoUI() })
+function setSpeed(dir: number) { autoSpeed = SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(autoSpeed) + dir))]; syncAutoUI() }
+el('auto-slower').addEventListener('click', () => setSpeed(-1))
+el('auto-faster').addEventListener('click', () => setSpeed(1))
+addEventListener('keydown', e => {
   if (!auto || !started) return
+  if (e.code === 'Space') { e.preventDefault(); autoPaused = !autoPaused; syncAutoUI() }
+  else if (e.key === '[' || e.key === ',') setSpeed(-1)
+  else if (e.key === ']' || e.key === '.') setSpeed(1)
+})
+
+// "Real sim" — drive the live, animated game with the AI policy so you can watch it,
+// with readable pacing, pause, speed, intent captions, and a hold on the result board.
+function autoStep(dt: number) {
+  if (!auto || !started || autoPaused) return
   if (game.phase === 'won' || game.phase === 'lost') {
-    if (!autoRestarting) { autoRestarting = true; timer.after(2.2, () => { autoRestarting = false; if (auto && started) newEncounter() }) }
+    resultAcc += dt
+    if (resultAcc > 2.8) newEncounter()        // hold the final board, then a fresh fight
     return
   }
   if (game.busy || game.phase !== 'player') { autoAcc = 0; return }
   autoAcc += dt
-  if (autoAcc < 0.4) return
+  if (autoAcc < 0.6 / autoSpeed) return
   autoAcc = 0
   const a = decide(game, arena)
+  el('auto-intent').textContent = describe(game, arena, a)
   if (a.type === 'end') game.endTurn(); else perform(game, a)
 }
 
