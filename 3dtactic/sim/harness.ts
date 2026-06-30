@@ -145,21 +145,28 @@ function aggregate(rs: GameResult[]): ClassStats {
 const winRate = (rs: GameResult[]) => rs.filter(r => r.outcome === 'win').length / (rs.length || 1)
 
 export interface BatchReport {
-  games: number; seed: number; foes: string; zoners: number
+  games: number; seed: number; foes: string; comp: string
   skilled: ClassStats; naiveWin: number
 }
 
+const compLabel = (c: Comp) => {
+  const parts: string[] = []
+  if (c.bruisers) parts.push(`${c.bruisers} bruiser`)
+  if (c.zoners) parts.push(`${c.zoners} zoner`)
+  return parts.length ? parts.join(', ') : 'all rushers'
+}
+
 // Each scenario is played by BOTH policies (skilled vs naive) → the skilled−naive
-// win gap is the game's skill expression. `zoners` = how many foes are ranged.
-export function runBatch(games: number, seed = 1, foes?: number, zoners = 1): BatchReport {
+// win gap is the game's skill expression. `comp` = how many foes are special.
+export function runBatch(games: number, seed = 1, foes?: number, comp: Comp = { zoners: 1 }): BatchReport {
   const h = createHarness()
   const skilled: GameResult[] = [], naive: GameResult[] = []
   for (let i = 0; i < games; i++) {
     const sc = h.scenario(mulberry32(seed + i * 2654435761), foes)
-    skilled.push(h.runGame(sc, 'skilled', zoners))
-    naive.push(h.runGame(sc, 'naive', zoners))
+    skilled.push(h.runGame(sc, 'skilled', comp))
+    naive.push(h.runGame(sc, 'naive', comp))
   }
-  return { games, seed, foes: foes ? `${foes}` : '3–4', zoners, skilled: aggregate(skilled), naiveWin: winRate(naive) }
+  return { games, seed, foes: foes ? `${foes}` : '3–4', comp: compLabel(comp), skilled: aggregate(skilled), naiveWin: winRate(naive) }
 }
 
 // ── text report ───────────────────────────────────────────────────────────────
