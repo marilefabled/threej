@@ -362,7 +362,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     fx.onMove(player, path, () => {
       playerArrive(dir)
       const onConduit = tileAt(player.col, player.row) === 'conduit'
-      setFlow(flow + (onConduit ? TUNE.conduitRefund : TUNE.flowMoveRefund))
+      setFlow(flow + (onConduit ? TUNE.conduitRefund : TUNE.flowMoveRefund) + modifiers.moveRefundBonus)
       armed = true
       busy = false
       computeThreats(); fx.onState()
