@@ -118,6 +118,13 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function passable(col: number, row: number, ignore?: Unit) {
     return grid.inBounds(col, row) && !grid.getBlocked(col, row) && !occupied(col, row, ignore)
   }
+  // melee adjacency — 8 surrounding tiles, or 4 orthogonal when diagonalMelee is off
+  function isAdjacent(a: Cell, b: Cell) {
+    return grid.distance(a, b, TUNE.diagonalMelee ? 'chebyshev' : 'manhattan') === 1
+  }
+  const meleeOffsets = (): [number, number][] => TUNE.diagonalMelee
+    ? [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
+    : DIRS
 
   // ── Reachability (BFS) ─────────────────────────────────────────────────────
   // ignoreUnits=true → for telegraph (max reach); false → for real movement.
