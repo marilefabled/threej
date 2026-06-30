@@ -581,7 +581,6 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   // ── Setup / reset ──────────────────────────────────────────────────────────
   function addUnit(u: Unit) { units.push(u) }
   function setPlayer(u: Unit) { player = u }
-  function setClass(c: HeroClass) { heroClass = c }
 
   function reset(setup: { playerCell?: Cell; enemyCells?: Cell[]; emberCells?: Cell[] } = {}) {
     const pStart = setup.playerCell ?? arena.playerStart
