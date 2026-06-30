@@ -122,7 +122,7 @@ export function parseArena(): ArenaData {
   // gameplay always overrides these via randomEnemySpawns(arena, count).
   const enemyStarts: Cell[] = [
     { col: 1, row: 6 }, { col: 5, row: 6 }, { col: 2, row: 5 }, { col: 4, row: 5 },
-    { col: 0, row: 4 }, { col: 6, row: 4 },
+    { col: 0, row: 5 }, { col: 6, row: 5 },
   ]
 
   return {
