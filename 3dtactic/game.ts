@@ -145,12 +145,15 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return paths
   }
 
-  // ── Telegraph: each enemy's move-and-strike footprint ──────────────────────
-  function enemyThreatCells(e: Unit): Set<string> {
+  // ── Telegraph: each enemy's threatened cells next phase ────────────────────
+  function standingCells(e: Unit, move: number): Cell[] {
+    const stand = reachable(e, move, true)
+    return [{ col: e.col, row: e.row }, ...[...stand.values()].map(p => p[p.length - 1])]
+  }
+  // Rusher: every cell it could move-and-strike (melee, 8-neighbour).
+  function rusherThreatCells(e: Unit): Set<string> {
     const out = new Set<string>()
-    const stand = reachable(e, TUNE.enemyMove, true)
-    const cells: Cell[] = [{ col: e.col, row: e.row }, ...[...stand.values()].map(p => p[p.length - 1])]
-    for (const a of cells) {
+    for (const a of standingCells(e, TUNE.enemyMove)) {
       for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
         if (!dc && !dr) continue
         const c = a.col + dc, r = a.row + dr
@@ -158,6 +161,19 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
       }
     }
     return out
+  }
+  // Zoner: every cell it could shoot — within fire range of some reachable stand
+  // cell, with line of sight. Big, ranged footprint → shrinks your safe pockets
+  // (and pillars are real cover, since LoS is blocked by them).
+  function zonerThreatCells(e: Unit): Set<string> {
+    const out = new Set<string>()
+    for (const a of standingCells(e, TUNE.zonerMove))
+      for (const b of grid.inRange(a.col, a.row, TUNE.zonerRange, 'chebyshev'))
+        if (grid.lineOfSight(a, b)) out.add(key(b.col, b.row))
+    return out
+  }
+  function enemyThreatCells(e: Unit): Set<string> {
+    return e.kind === 'zoner' ? zonerThreatCells(e) : rusherThreatCells(e)
   }
 
   function computeThreats() {
