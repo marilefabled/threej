@@ -255,7 +255,9 @@ const fx: FxHooks = {
   onLog: msg => { if (msg) hud.log.textContent = msg },
   onDamage: (u, amt, kind) => {
     const color = kind === 'enemy' ? '#ff5544' : kind === 'spike' ? '#ff8833' : kind === 'ember' ? '#ff7a1a' : kind === 'collide' ? '#ffbb44' : kind === 'dash' ? '#c4b0ff' : '#ffffff'
-    popFloat(unitWorld(u), `−${amt}`, color)
+    // icons tie the popup back to its tile-legend glyph, so "why did I take that?" reads at a glance
+    const icon = kind === 'spike' ? '▲' : kind === 'ember' ? '◆' : kind === 'collide' ? '✕' : kind === 'dash' ? '⟶' : ''
+    popFloat(unitWorld(u), `${icon ? icon + ' ' : ''}−${amt}`, color)
     flash(u)
     if (u.team === 'player') { shake.addTrauma(0.4); audio.play('hurt') } else { shake.addTrauma(0.16); audio.play('hit') }
     vfx.burst(unitWorld(u), 10, { speed: 2.2, spread: 0.8, up: 0.6, life: 0.4, size: 0.14, color: u.team === 'player' ? 0xff4444 : 0xffddaa })
