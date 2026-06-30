@@ -196,7 +196,8 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return out
   }
 
-  function canMove() { return heroClass === 'striker' && !moved }
+  function canMove() { return !moved }
+  function canDash() { return dashCd === 0 && dashOptions().length > 0 }
   function moveCells(): Cell[] {
     if (!canMove()) return []
     return [...reachable(player, TUNE.moveRange).values()].map(p => p[p.length - 1])
