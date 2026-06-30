@@ -449,4 +449,4 @@ loop.start()
 refresh()
 updateHud()
 
-;(window as any).tactic = { game, grid, arena, player, enemies, start, refresh }
+;(window as any).tactic = { game, grid, arena, player, enemies, run, start, refresh }
