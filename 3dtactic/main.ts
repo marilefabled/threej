@@ -79,6 +79,34 @@ function setEnemyKind(u: Unit, kind: EnemyKind) {
   u.kind = kind
 }
 
+// ── Enemy tags — world-anchored kind label + HP bar over every foe ──────────────
+// The single biggest "what's happening?" gap: no way to read a foe's HP or archetype
+// at a glance. One persistent DOM tag per enemy slot, repositioned every frame.
+const KIND_LABEL: Record<EnemyKind, string> = { rusher: 'RUSHER', zoner: 'ZONER', bruiser: 'BRUISER' }
+const KIND_COLOR: Record<EnemyKind, string> = { rusher: '#ff6a4a', zoner: '#ff5fd4', bruiser: '#ffb13a' }
+const tagsLayer = document.getElementById('enemy-tags')!
+const enemyTags = enemies.map(() => {
+  const wrap = document.createElement('div'); wrap.className = 'enemy-tag'
+  wrap.innerHTML = `<span class="kind"></span><div class="bar-bg"><div class="bar-fill"></div></div>`
+  tagsLayer.appendChild(wrap)
+  return { wrap, kind: wrap.querySelector('.kind') as HTMLElement, fill: wrap.querySelector('.bar-fill') as HTMLElement }
+})
+function updateEnemyTags() {
+  enemies.forEach((u, i) => {
+    const tag = enemyTags[i]
+    if (!started || !u.alive) { tag.wrap.style.display = 'none'; return }
+    tag.wrap.style.display = 'flex'
+    _tmp2.set(u.mesh.position.x, 2.05, u.mesh.position.z).project(camera)
+    tag.wrap.style.left = `${(_tmp2.x * 0.5 + 0.5) * innerWidth}px`
+    tag.wrap.style.top = `${(-_tmp2.y * 0.5 + 0.5) * innerHeight}px`
+    const kind = u.kind ?? 'rusher'
+    tag.kind.textContent = KIND_LABEL[kind]
+    tag.kind.style.color = KIND_COLOR[kind]
+    tag.fill.style.width = `${Math.max(0, (u.hp / u.maxHp) * 100)}%`
+    tag.fill.style.background = KIND_COLOR[kind]
+  })
+}
+
 // ── Movers (animate units along a path) ────────────────────────────────────────
 interface Mover { unit: Unit; pts: THREE.Vector3[]; i: number; onArrive: () => void }
 const movers: Mover[] = []
