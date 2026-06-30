@@ -206,21 +206,21 @@ export interface SweepRow {
 
 export function runSweep(games: number, seed = 1): SweepRow[] {
   const FOES = [3, 4, 5], DMG = [8, 10], MOVE = [2, 3], ZON = [0, 1]
-  const orig = { d: TUNE.enemyDamage, m: TUNE.enemyMove }
+  const orig = { d: TUNE.enemy.rusher.dmg, m: TUNE.enemy.rusher.move }
   const rows: SweepRow[] = []
   for (const f of FOES) for (const d of DMG) for (const m of MOVE) for (const z of ZON) {
-    TUNE.enemyDamage = d; TUNE.enemyMove = m
+    TUNE.enemy.rusher.dmg = d; TUNE.enemy.rusher.move = m
     const h = createHarness()
     let sWin = 0, nWin = 0, sLoss = 0, dmg = 0
     for (let i = 0; i < games; i++) {
       const sc = h.scenario(mulberry32(seed + i * 2654435761), f)
-      const rs = h.runGame(sc, 'skilled', z), rn = h.runGame(sc, 'naive', z)
+      const rs = h.runGame(sc, 'skilled', { zoners: z }), rn = h.runGame(sc, 'naive', { zoners: z })
       if (rs.outcome === 'win') sWin++; if (rs.outcome === 'loss') sLoss++; dmg += rs.dmgTaken
       if (rn.outcome === 'win') nWin++
     }
     rows.push({ foes: f, dmg: d, move: m, zoners: z, skilledWin: sWin / games, naiveWin: nWin / games, gap: (sWin - nWin) / games, dmgTaken: dmg / games, lossSkilled: sLoss / games })
   }
-  TUNE.enemyDamage = orig.d; TUNE.enemyMove = orig.m
+  TUNE.enemy.rusher.dmg = orig.d; TUNE.enemy.rusher.move = orig.m
   return rows.sort((a, b) => b.gap - a.gap)
 }
 
