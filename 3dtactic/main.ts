@@ -16,7 +16,7 @@ import { createGame, TUNE, type FxHooks, type GamePhase } from './game.js'
 // ── Scene / engine scaffolding ───────────────────────────────────────────────
 const { renderer, scene, camera, controls } = createScene({
   fov: 42,
-  cameraPos: new THREE.Vector3(0, 13, 9.5),
+  cameraPos: new THREE.Vector3(0, 12, -10.5),
   target: new THREE.Vector3(0, 0, 0),
   background: 0x07070f,
   fog: [26, 60],
