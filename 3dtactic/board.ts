@@ -208,32 +208,18 @@ export function buildBoard(scene: THREE.Scene, grid: Grid, arena: ArenaData): Bo
 
 // ── Unit meshes ────────────────────────────────────────────────────────────────
 
-export function makeHeroMesh(cls: HeroClass): THREE.Group {
+export function makeHeroMesh(): THREE.Group {
   const g = new THREE.Group()
-  if (cls === 'striker') {
-    const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.32, 0.7, 6, 14),
-      new THREE.MeshStandardMaterial({ color: 0x0a1430, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.4 }),
-    )
-    body.position.y = 0.75; body.castShadow = true; g.add(body)
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.34, 0.05, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x66bbff, emissiveIntensity: 1.2 }),
-    )
-    ring.rotation.x = Math.PI / 2; ring.position.y = 1.05; g.add(ring)
-  } else {
-    // Lancer — taller, angular, violet-cyan with a glowing tip
-    const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.34, 1.5, 4),
-      new THREE.MeshStandardMaterial({ color: 0x140a30, emissive: 0x7b5cff, emissiveIntensity: 0.95, roughness: 0.3, metalness: 0.45 }),
-    )
-    body.rotation.y = Math.PI / 4; body.position.y = 0.78; body.castShadow = true; g.add(body)
-    const tip = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.16),
-      new THREE.MeshStandardMaterial({ color: 0xaad8ff, emissive: 0x66ddff, emissiveIntensity: 1.6 }),
-    )
-    tip.position.y = 1.6; g.add(tip)
-  }
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.32, 0.7, 6, 14),
+    new THREE.MeshStandardMaterial({ color: 0x0a1430, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.4 }),
+  )
+  body.position.y = 0.75; body.castShadow = true; g.add(body)
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.34, 0.05, 8, 20),
+    new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x66bbff, emissiveIntensity: 1.2 }),
+  )
+  ring.rotation.x = Math.PI / 2; ring.position.y = 1.05; g.add(ring)
   return g
 }
 
