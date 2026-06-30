@@ -7,6 +7,7 @@
 import { createGrid } from '../../src/engine/grid.js'
 import { parseArena, applyArenaBlocking, randomEnemySpawns, type Unit } from '../board.js'
 import { createGame, TUNE, type Game } from '../game.js'
+import { createRun, type UpgradeDef, type RunHooks } from '../run.js'
 import { playTurn, type PolicyMode } from './policy.js'
 import type { Cell } from '../../src/engine/index.js'
 
