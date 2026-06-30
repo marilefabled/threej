@@ -174,8 +174,9 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   // (and pillars are real cover, since LoS is blocked by them).
   function zonerThreatCells(e: Unit): Set<string> {
     const out = new Set<string>()
-    for (const a of standingCells(e, TUNE.zonerMove))
-      for (const b of grid.inRange(a.col, a.row, TUNE.zonerRange, 'chebyshev'))
+    const zs = TUNE.enemy.zoner
+    for (const a of standingCells(e, zs.move))
+      for (const b of grid.inRange(a.col, a.row, zs.range!, 'chebyshev'))
         if (grid.lineOfSight(a, b)) out.add(key(b.col, b.row))
     return out
   }
