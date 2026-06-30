@@ -265,10 +265,62 @@ game.setPlayer(player)
 game.addUnit(player)
 for (const e of enemies) game.addUnit(e)
 
+// ── Run loop — escalating waves + a pick-1-of-3 upgrade draft between them ──────
+let started = false, auto = false
+let autoAcc = 0, resultAcc = 0, draftAcc = 0
+let autoPaused = false, autoSpeed = 1
+let runsPlayed = 0, bestWave = 0, lastRunWave = 0
+let currentDraftOptions: UpgradeDef[] = []
+const SPEEDS = [0.5, 1, 2, 4]
+
+const runHooks: RunHooks = {
+  onWaveStart(w, comp) {
+    hud.banner.classList.remove('show')
+    el('auto-intent').textContent = ''
+    el('wave-tag').textContent = `WAVE ${w}`
+    hud.log.textContent = `Wave ${w} — ${comp.total} foes incoming.`
+  },
+  onDraft(options) {
+    currentDraftOptions = options
+    renderDraftCards(options)
+    el('draft').classList.add('show')
+    draftAcc = 0
+  },
+  onUpgrade(u) {
+    el('draft').classList.remove('show')
+    hud.log.textContent = `+ ${u.name} — ${u.desc}`
+  },
+  onRunOver(wave) {
+    if (auto) { runsPlayed++; bestWave = Math.max(bestWave, wave - 1); syncAutoUI() }
+    else lastRunWave = Math.max(0, wave - 1)
+  },
+}
+const run = createRun(game, arena, enemies, setEnemyKind, runHooks)
+
+function renderDraftCards(options: UpgradeDef[]) {
+  const wrap = el('draft-cards')
+  wrap.innerHTML = ''
+  const autoPick = auto ? pickUpgradeAuto(options, game) : null
+  options.forEach(u => {
+    const card = document.createElement('div')
+    card.className = 'draft-card' + (u === autoPick ? ' picked' : '')
+    card.innerHTML = `<h3>${u.name}</h3><p>${u.desc}</p>`
+    if (!auto) card.addEventListener('click', () => chooseUpgrade(u))
+    wrap.appendChild(card)
+  })
+}
+function chooseUpgrade(u: UpgradeDef) { run.chooseUpgrade(u) }
+
 function onPhase(p: GamePhase) {
-  if (p === 'won') { banner('CLEARED', '#7fffd4'); hud.status.textContent = 'All foes down.'; if (auto) { wins++; streak++; el('auto-intent').textContent = '✓ CLEARED'; syncAutoUI() } }
-  else if (p === 'lost') { banner('YOU FELL', '#ff5544'); hud.status.textContent = 'Defeated.'; if (auto) { losses++; streak = 0; el('auto-intent').textContent = '✕ DEFEATED'; syncAutoUI() } }
-  else if (p === 'enemy') { hud.banner.classList.remove('show') }
+  if (p === 'won') {
+    banner('WAVE CLEARED', '#7fffd4')
+    hud.status.textContent = 'All foes down.'
+    run.notifyPhase(p)
+  } else if (p === 'lost') {
+    run.notifyPhase(p)
+    banner(`YOU FELL — Wave ${run.wave}`, '#ff5544')
+    hud.status.textContent = 'Defeated.'
+  } else if (p === 'enemy') { hud.banner.classList.remove('show') }
   else if (p === 'player' && started) { audio.play('reset') }
   updateHud()
 }
