@@ -186,7 +186,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
   // ── Targeting helpers (for the view's highlights & input) ──────────────────
   function strikeTargets(): Unit[] {
-    if (heroClass !== 'striker' || !armed) return []
+    if (!armed) return []
     const out: Unit[] = []
     for (const u of units) {
       if (!u.alive || u.team !== 'enemy') continue
