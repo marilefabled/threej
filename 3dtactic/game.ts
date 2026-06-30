@@ -19,6 +19,7 @@ export const TUNE = {
   conduitRefund:  30,
   moveRange:      3,
   knockCollide:   4,
+  diagonalMelee:  true,  // strikes/attacks hit the 8 surrounding tiles (false = 4 orthogonal only)
 
   // Dash skill (folded in from the old Lancer) — a cooldown-gated lunge that pierces
   // a line of foes and cleaves on landing; re-arms you (acts as your move for the turn).
