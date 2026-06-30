@@ -216,7 +216,6 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return out
   }
   function dashOptions(): DashOption[] {
-    if (heroClass !== 'lancer') return []
     const out: DashOption[] = []
     for (const dir of DIRS) {
       const passed: Unit[] = []
