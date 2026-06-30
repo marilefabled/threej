@@ -66,7 +66,7 @@ export function createHarness() {
 
   let M = freshMetrics()
   const fx = {
-    onLog() {}, onState() {}, onPhase() {}, onStrike() {},
+    onLog() {}, onState() {}, onPhase() {}, onStrike() { M.strikes++ },
     onMove(u: Unit, _p: Cell[], cb: () => void) { if (u.team === 'player') M.heroMoves++; cb() },
     onDamage(u: Unit, amt: number, kind: string) {
       if (u.team === 'player') { M.dmgTaken += amt; if (kind === 'enemy') M.enemyHits++ }
