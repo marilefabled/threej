@@ -181,8 +181,18 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return [...reachable(player, TUNE.moveRange).values()].map(p => p[p.length - 1])
   }
 
-  // For a Lancer: every dashable landing cell + the foes it would pierce.
+  // For a Lancer: every dashable landing cell + the foes it would hit. A dash hits
+  // foes pierced ON the line, PLUS foes orthogonally adjacent to where it lands
+  // (the "cleave" on arrival) — so landing beside a cluster is rewarded.
   interface DashOption { dest: Cell; dir: [number, number]; hits: Unit[] }
+  function adjacentFoes(col: number, row: number, exclude: Unit[]): Unit[] {
+    const out: Unit[] = []
+    for (const [dc, dr] of DIRS) {
+      const u = unitAt(col + dc, row + dr)
+      if (u && u.team === 'enemy' && !exclude.includes(u)) out.push(u)
+    }
+    return out
+  }
   function dashOptions(): DashOption[] {
     if (heroClass !== 'lancer') return []
     const out: DashOption[] = []
@@ -194,7 +204,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
         const u = unitAt(c, r)
         if (u && u.team === 'enemy') { passed.push(u); continue }   // pierce through foes
         if (u) break                                                // (no other blockers, but be safe)
-        out.push({ dest: { col: c, row: r }, dir, hits: [...passed] })
+        out.push({ dest: { col: c, row: r }, dir, hits: [...passed, ...adjacentFoes(c, r, passed)] })
       }
     }
     return out
