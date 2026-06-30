@@ -22,7 +22,7 @@ export const TILE_DEFS: Record<TileType, TileDef> = {
   conduit: { label: 'Conduit', glyph: '⚡', color: 0x33e0ff, blocks: false, desc: 'Strike from here: ×1.7 damage, cheap flow.' },
   spike:   { label: 'Spikes',  glyph: '▲', color: 0xff5533, blocks: false, desc: 'Anything standing here takes damage each round.' },
   pillar:  { label: 'Pillar',  glyph: '▮', color: 0x6a6a7a, blocks: true,  desc: 'Cover. Blocks movement and strikes.' },
-  pit:     { label: 'Pit',     glyph: '✖', color: 0x000000, blocks: true,  desc: 'Knock an enemy in for an instant kill.' },
+  pit:     { label: 'Pit',     glyph: '✖', color: 0xc24a7a, blocks: true,  desc: 'Knock an enemy in for an instant kill.' },
   slick:   { label: 'Slick',   glyph: '≈', color: 0x55ffcc, blocks: false, desc: 'Moving onto it slides you one extra tile.' },
 }
 
