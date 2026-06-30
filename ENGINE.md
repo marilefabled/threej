@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-30 (`3dtactic/` → ONE character: cut the 2-class system, folded dash in as a cooldown skill, added a ranged zoner enemy; skill-gap-tuned single-fighter brawl)
+**Last updated:** 2026-06-30 (`3dtactic/` → ONE character (dash folded in as a cooldown skill) + ranged zoner enemy + a watchable autoplay spectator layer: pause/speed/intent-captions/streak)
 
 ---
 
