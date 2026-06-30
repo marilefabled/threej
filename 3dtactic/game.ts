@@ -351,19 +351,21 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     return true
   }
 
-  // ── Player: Lancer ───────────────────────────────────────────────────────
+  // ── Dash skill — lunge through a line of foes (pierce + cleave on landing) ─────
+  // Cooldown-gated; re-arms you and counts as your move for the turn.
   function dash(dest: Cell): boolean {
-    if (phase !== 'player' || busy || heroClass !== 'lancer') return false
+    if (phase !== 'player' || busy || !canDash()) return false
     const opt = dashOptions().find(o => o.dest.col === dest.col && o.dest.row === dest.row)
     if (!opt) return false
 
     const dmg = Math.max(1, Math.round(TUNE.baseDamage * (flow / TUNE.flowMax)))
     const from = { col: player.col, row: player.row }
     chain++
+    dashCd = TUNE.dashCooldown
+    moved = true; armed = true          // the dash IS your move — re-arms the strike
 
     busy = true
     player.col = dest.col; player.row = dest.row
-    const path = [from, dest]
 
     fx.onDash(player, from, dest, opt.hits)
     for (const h of opt.hits) {
@@ -374,52 +376,30 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     }
     if (opt.hits.length >= 2) addStyle(TUNE.styleEnv)   // multi-pierce flourish
 
-    const refund = opt.hits.length ? opt.hits.length * TUNE.dashPierceRefund : TUNE.dashWhiffRefund
-    setFlow(flow - TUNE.flowDashCost + refund)
-
-    fx.onLog(opt.hits.length
-      ? `Dash — pierced ${opt.hits.length}, ${dmg} each. (+${refund} flow)`
-      : `Dash — repositioned. (+${refund} flow)`)
-
-    fx.onMove(player, path, () => { busy = false; computeThreats(); fx.onState() })
+    fx.onLog(opt.hits.length ? `Dash — pierced ${opt.hits.length} for ${dmg} each!` : 'Dash — repositioned.')
+    fx.onMove(player, [from, dest], () => { busy = false; computeThreats(); fx.onState() })
     return true
   }
 
-  // ── Finisher ────────────────────────────────────────────────────────────────
+  // ── Finisher — CLEAVE every adjacent foe ──────────────────────────────────────
   function useFinisher(): boolean {
     if (phase !== 'player' || busy || finishers < 1) return false
     const targets = finisherTargets()
     if (!targets.length) return false
     finishers--
-    fx.onFinisher(heroClass)
+    fx.onFinisher()
 
-    if (heroClass === 'striker') {
-      const dmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
-      for (const t of [...targets]) {
-        const dc = Math.sign(t.col - player.col), dr = Math.sign(t.row - player.row)
-        damage(t, dmg, 'strike')
-        if (t.alive) shove(t, dc, dr)
-      }
-      armed = true            // finisher keeps you in the fight
-      moved = false           // …and re-opens your move
-      setFlow(TUNE.flowMax)
-      chain++
-      fx.onLog(`★ CLEAVE — ${dmg} to all around you!`)
-    } else {
-      // lancer COMET: longest line with most foes, full empowered dash
-      const opts = dashOptions().filter(o => o.hits.length).sort((a, b) => b.hits.length - a.hits.length || dist(player, b.dest) - dist(player, a.dest))
-      const opt = opts[0]
-      const dmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
-      const from = { col: player.col, row: player.row }
-      busy = true
-      player.col = opt.dest.col; player.row = opt.dest.row
-      fx.onDash(player, from, opt.dest, opt.hits)
-      for (const h of [...opt.hits]) { damage(h, dmg, 'dash'); if (h.alive) shove(h, opt.dir[0], opt.dir[1]) }
-      setFlow(TUNE.flowMax); chain++
-      fx.onLog(`★ COMET — pierced ${opt.hits.length} for ${dmg}!`)
-      fx.onMove(player, [from, opt.dest], () => { busy = false; computeThreats(); fx.onState() })
-      return true
+    const dmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
+    for (const t of [...targets]) {
+      const dc = Math.sign(t.col - player.col), dr = Math.sign(t.row - player.row)
+      damage(t, dmg, 'strike')
+      if (t.alive) shove(t, dc, dr)
     }
+    armed = true            // finisher keeps you in the fight
+    moved = false           // …and re-opens your move
+    setFlow(TUNE.flowMax)
+    chain++
+    fx.onLog(`★ CLEAVE — ${dmg} to all around you!`)
     computeThreats(); fx.onState()
     return true
   }
