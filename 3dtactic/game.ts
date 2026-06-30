@@ -602,14 +602,14 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
       }
     })
 
-    flow = TUNE.flowMax; armed = true; moved = false; chain = 0; busy = false
+    flow = TUNE.flowMax; armed = true; moved = false; dashCd = 0; chain = 0; busy = false
     style = 0; finishers = 0; lastTargetId = null; vaultLoaded = false
     embers.clear()
     for (const s of (setup.emberCells ?? arena.emberStarts)) embers.set(key(s.col, s.row), 0)
     phase = 'player'
     computeThreats()
     fx.onPhase('player')
-    fx.onLog(heroClass === 'lancer' ? 'Dash through the foes.' : 'Strike, then move to re-arm.')
+    fx.onLog('Strike, then move to re-arm.')
     fx.onState()
   }
 
