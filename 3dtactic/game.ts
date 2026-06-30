@@ -46,7 +46,7 @@ export const TUNE = {
   // Units
   playerHp:        30,
   enemyHp:         20,
-  enemyDamage:     7,
+  enemyDamage:     10,
   enemyMove:       3,
 }
 
