@@ -83,9 +83,10 @@ export function createHarness() {
   game.addUnit(player)
   enemies.forEach(e => game.addUnit(e))
 
-  // random distinct non-blocked cells in the far half (rows ≥ 3)
-  function scenario(rng: () => number): Cell[] {
-    const n = 3 + (rng() < 0.5 ? 0 : 1)
+  // random distinct non-blocked cells in the far half (rows ≥ 3).
+  // `foes` fixes the count (stress tests); otherwise 3–4.
+  function scenario(rng: () => number, foes?: number): Cell[] {
+    const n = foes ?? (3 + (rng() < 0.5 ? 0 : 1))
     const cells: Cell[] = []
     let tries = 0
     while (cells.length < n && tries++ < 300) {
