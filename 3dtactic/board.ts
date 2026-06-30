@@ -113,10 +113,21 @@ export interface BoardVisuals {
   pulse(t: number): void
 }
 
+/**
+ * Mark pillar/pit cells impassable on the grid. Pure (no Three.js) — shared by the
+ * visual `buildBoard` and the headless sim harness so blocking can never diverge.
+ */
+export function applyArenaBlocking(grid: Grid, arena: ArenaData): void {
+  for (let row = 0; row < arena.rows; row++)
+    for (let col = 0; col < arena.cols; col++)
+      if (TILE_DEFS[arena.tileAt(col, row)].blocks) grid.setBlocked(col, row, true)
+}
+
 export function buildBoard(scene: THREE.Scene, grid: Grid, arena: ArenaData): BoardVisuals {
   const group = new THREE.Group()
   scene.add(group)
   const cs = grid.cellSize
+  applyArenaBlocking(grid, arena)
 
   // Arena floor slab
   const slab = new THREE.Mesh(
