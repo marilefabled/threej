@@ -600,7 +600,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     foes.forEach((e, i) => {
       if (i < spawns.length) {
         e.col = spawns[i].col; e.row = spawns[i].row
-        const hp = e.kind === 'zoner' ? TUNE.zonerHp : TUNE.enemyHp
+        const hp = eStats(e).hp
         e.hp = hp; e.maxHp = hp; e.alive = true
         if (e.mesh) e.mesh.visible = true
       } else {
