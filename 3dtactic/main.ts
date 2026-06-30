@@ -9,7 +9,7 @@ import {
 import type { Cell } from '../src/engine/index.js'
 import {
   parseArena, buildBoard, makeHeroMesh, makeEnemyMesh, randomEnemySpawns, TILE_DEFS, EMBER_COLOR,
-  type Unit, type TileType, type HeroClass,
+  type Unit, type TileType, type EnemyKind,
 } from './board.js'
 import { createGame, TUNE, type FxHooks, type GamePhase } from './game.js'
 import { decide, perform } from './sim/policy.js'
