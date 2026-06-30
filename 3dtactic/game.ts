@@ -320,7 +320,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     const onHook    = tileAt(player.col, player.row) === 'hook'
     const free      = vaultLoaded
     const mult      = onConduit ? TUNE.conduitMult : 1
-    const dmg       = Math.max(1, Math.round(TUNE.baseDamage * (flow / TUNE.flowMax) * mult))
+    const dmg       = Math.max(1, Math.round(TUNE.baseDamage * (flow / TUNE.flowMax) * mult * modifiers.damageMult))
 
     chain++
     armed = false
