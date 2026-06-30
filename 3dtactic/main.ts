@@ -286,6 +286,9 @@ addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') game.useF
 
 // ── Class selection ────────────────────────────────────────────────────────────────
 let auto = false
+// Fresh randomised encounter — every fight is a new layout (replayable + matches the
+// sweep-tuned difficulty, which averages over spawn positions).
+function newEncounter() { game.reset({ enemyCells: randomEnemySpawns(arena, enemies.length) }) }
 function startWithClass(cls: HeroClass, autoplay = false) {
   scene.remove(playerMesh)
   playerMesh = makeHeroMesh(cls); scene.add(playerMesh); player.mesh = playerMesh
@@ -293,7 +296,7 @@ function startWithClass(cls: HeroClass, autoplay = false) {
   started = true; auto = autoplay
   el('autoplay-tag').style.display = autoplay ? 'block' : 'none'
   el('class-select').classList.remove('show')
-  game.reset()
+  newEncounter()
 }
 el('pick-striker').addEventListener('click', () => startWithClass('striker'))
 el('pick-lancer').addEventListener('click', () => startWithClass('lancer'))
