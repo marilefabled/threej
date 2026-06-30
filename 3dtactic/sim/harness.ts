@@ -184,40 +184,85 @@ export function runBatch(games: number, seed = 1, foes?: number): BatchReport {
 // ── text report ───────────────────────────────────────────────────────────────
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`
 export function formatReport(r: BatchReport): string {
-  const rows: [string, (s: ClassStats) => string][] = [
-    ['win rate',         s => pct(s.winRate)],
-    ['loss rate',        s => pct(s.lossRate)],
-    ['timeout rate',     s => pct(s.timeoutRate)],
-    ['avg rounds',       s => s.avgTurns.toFixed(2)],
-    ['avg HP left (win)', s => s.avgHpLeftOnWin.toFixed(1)],
-    ['avg dmg taken',    s => s.avgDmgTaken.toFixed(1)],
-    ['avg finishers',    s => s.avgFinishers.toFixed(2)],
-    ['avg kills',        s => s.avgKills.toFixed(2)],
-    ['pit-kill share',   s => pct(s.pitKillShare)],
-    ['avg strikes',      s => s.avgStrikes.toFixed(2)],
-    ['avg dashes',       s => s.avgDashes.toFixed(2)],
-    ['avg pierces',      s => s.avgPierces.toFixed(2)],
-    ['avg moves',        s => s.avgMoves.toFixed(2)],
+  const gap = (c: ClassReport) => c.skilled.winRate - c.naiveWin
+  const rows: [string, (c: ClassReport) => string][] = [
+    ['win — skilled',    c => pct(c.skilled.winRate)],
+    ['win — naive',      c => pct(c.naiveWin)],
+    ['▶ SKILL GAP',      c => `${(gap(c) * 100).toFixed(1)} pts`],
+    ['loss — skilled',   c => pct(c.skilled.lossRate)],
+    ['timeout',          c => pct(c.skilled.timeoutRate)],
+    ['avg rounds',       c => c.skilled.avgTurns.toFixed(2)],
+    ['avg HP left (win)', c => c.skilled.avgHpLeftOnWin.toFixed(1)],
+    ['avg dmg taken',    c => c.skilled.avgDmgTaken.toFixed(1)],
+    ['avg finishers',    c => c.skilled.avgFinishers.toFixed(2)],
+    ['avg kills',        c => c.skilled.avgKills.toFixed(2)],
+    ['pit-kill share',   c => pct(c.skilled.pitKillShare)],
   ]
   const w = 20
   const lines: string[] = []
-  lines.push(`\n3dtactic balance — ${r.games} games/class, seed ${r.seed}, foes ${r.foes}\n`)
+  lines.push(`\n3dtactic balance — ${r.games} games/class/policy, seed ${r.seed}, foes ${r.foes}\n`)
   lines.push(`${'metric'.padEnd(w)}${'STRIKER'.padStart(12)}${'LANCER'.padStart(12)}`)
   lines.push('─'.repeat(w + 24))
   for (const [label, f] of rows) lines.push(`${label.padEnd(w)}${f(r.striker).padStart(12)}${f(r.lancer).padStart(12)}`)
-  const mix = (s: ClassStats) => Object.entries(s.dmgMix).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(', ')
-  lines.push('')
-  lines.push(`STRIKER dmg mix: ${mix(r.striker)}`)
-  lines.push(`LANCER  dmg mix: ${mix(r.lancer)}`)
   return lines.join('\n')
 }
 
-// Node CLI entry (called by tools/sim.mjs): `node tools/sim.mjs [games] [seed]`
+// ── parameter sweep — search for configs that maximise skill expression ──────────
+export interface SweepRow {
+  foes: number; dmg: number; move: number
+  skilledWin: number; naiveWin: number; gap: number; dmgTaken: number; lossSkilled: number
+}
+
+export function runSweep(games: number, seed = 1): SweepRow[] {
+  const FOES = [3, 4, 5], DMG = [6, 8, 10], MOVE = [2, 3]
+  const orig = { d: TUNE.enemyDamage, m: TUNE.enemyMove }
+  const rows: SweepRow[] = []
+  for (const f of FOES) for (const d of DMG) for (const m of MOVE) {
+    TUNE.enemyDamage = d; TUNE.enemyMove = m
+    const h = createHarness()
+    let sWin = 0, nWin = 0, sLoss = 0, dmg = 0, N = 0
+    for (let i = 0; i < games; i++) {
+      const sc = h.scenario(mulberry32(seed + i * 2654435761), f)
+      for (const cls of ['striker', 'lancer'] as HeroClass[]) {
+        const rs = h.runGame(cls, sc, 'skilled'), rn = h.runGame(cls, sc, 'naive')
+        if (rs.outcome === 'win') sWin++; if (rs.outcome === 'loss') sLoss++; dmg += rs.dmgTaken
+        if (rn.outcome === 'win') nWin++; N++
+      }
+    }
+    rows.push({ foes: f, dmg: d, move: m, skilledWin: sWin / N, naiveWin: nWin / N, gap: (sWin - nWin) / N, dmgTaken: dmg / N, lossSkilled: sLoss / N })
+  }
+  TUNE.enemyDamage = orig.d; TUNE.enemyMove = orig.m
+  return rows.sort((a, b) => b.gap - a.gap)
+}
+
+export function formatSweep(rows: SweepRow[], games: number, seed: number): string {
+  const lines: string[] = []
+  lines.push(`\n3dtactic tuning sweep — ${games} games/cell/policy, seed ${seed}`)
+  lines.push(`sorted by SKILL GAP (skilled−naive win). ★ = good game zone (skilled 55–85%, gap ≥ 20pts)\n`)
+  lines.push(`  foes  dmg  move │  skilled    naive     GAP   loss   dmgTkn`)
+  lines.push('  ' + '─'.repeat(60))
+  for (const r of rows) {
+    const good = r.skilledWin >= 0.55 && r.skilledWin <= 0.85 && r.gap >= 0.20
+    lines.push(
+      `  ${good ? '★' : ' '} ${r.foes}    ${String(r.dmg).padStart(2)}    ${r.move}  │ ` +
+      `${pct(r.skilledWin).padStart(7)}  ${pct(r.naiveWin).padStart(7)}  ${(r.gap * 100).toFixed(0).padStart(4)}pts  ` +
+      `${pct(r.lossSkilled).padStart(5)}  ${r.dmgTaken.toFixed(1).padStart(5)}`)
+  }
+  return lines.join('\n')
+}
+
+// Node CLI: `node tools/sim.mjs [games] [seed] [foes]`  or  `node tools/sim.mjs sweep [games] [seed]`
 export function runCli(argv: string[]): void {
+  if (argv[0] === 'sweep') {
+    const games = parseInt(argv[1] ?? '150', 10)
+    const seed = parseInt(argv[2] ?? '1', 10)
+    // eslint-disable-next-line no-console
+    console.log(formatSweep(runSweep(games, seed), games, seed))
+    return
+  }
   const games = parseInt(argv[0] ?? '500', 10)
   const seed = parseInt(argv[1] ?? '1', 10)
   const foes = argv[2] ? parseInt(argv[2], 10) : undefined
-  const report = runBatch(games, seed, foes)
   // eslint-disable-next-line no-console
-  console.log(formatReport(report))
+  console.log(formatReport(runBatch(games, seed, foes)))
 }
