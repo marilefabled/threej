@@ -454,12 +454,12 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function zonerAct(e: Unit, done: () => void) {
     const pc = { col: player.col, row: player.row }
     const here = { col: e.col, row: e.row }
-    const R = TUNE.zonerRange
+    const R = TUNE.enemy.zoner.range!
     const canFire = (c: Cell) => grid.distance(c, pc, 'chebyshev') <= R && grid.lineOfSight(c, pc)
 
     if (canFire(here)) { fireZoner(e); return delay(done, 260) }
 
-    const reach = reachable(e, TUNE.zonerMove, false)
+    const reach = reachable(e, TUNE.enemy.zoner.move, false)
     let shot: { cell: Cell; path: Cell[] } | null = null, shotScore = -Infinity
     let creep: { cell: Cell; path: Cell[] } | null = null, creepCost = grid.distance(here, pc) * 10 + cellRisk(here, pc)
     for (const [, path] of reach) {
