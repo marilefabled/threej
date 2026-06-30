@@ -91,30 +91,26 @@
     #autoplay-tag { position: fixed; top: 44px; right: 22px; z-index: 12; display: none;
       font: 800 10px/1 sans-serif; letter-spacing: 2px; color: #7fffd4; }
 
-    /* watch-AI row on the class select */
-    .watch-row { margin-top: 26px; display: flex; gap: 12px; align-items: center; }
-    .watch-row .lbl { font-size: 11px; letter-spacing: 2px; color: #5a6a8a; }
-    .watch-btn { padding: 8px 16px; font: 700 11px/1 sans-serif; letter-spacing: 1px;
-      background: transparent; color: #7fffd4; border: 1px solid #2f5a4a; border-radius: 8px; cursor: pointer; }
-    .watch-btn:hover { border-color: #4fae8a; background: rgba(127,255,212,.08); }
+    #dash { background: #143a3a; color: #7fffe0; border: 1px solid #2f7a6a; }
+    #dash.ready { background: #1d5a52; box-shadow: 0 0 14px rgba(127,255,212,.5); }
+    #dash:hover:not(:disabled) { background: #26706a; }
 
-    /* class select overlay */
+    /* start overlay */
     #class-select { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column;
-      align-items: center; justify-content: center; background: rgba(5,5,12,.86); backdrop-filter: blur(3px); }
+      align-items: center; justify-content: center; background: rgba(5,5,12,.88); backdrop-filter: blur(3px); padding: 20px; }
     #class-select.show { display: flex; }
-    #class-select h1 { font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #7da8ff; margin-bottom: 6px; }
-    #class-select .sub { color: #6a7a9a; font-size: 12px; letter-spacing: 2px; margin-bottom: 34px; }
-    .class-row { display: flex; gap: 26px; }
-    .class-card { width: 280px; padding: 24px 22px; border-radius: 14px; cursor: pointer;
-      background: linear-gradient(160deg, #11142a, #0c0e1c); border: 2px solid #2a3050; transition: transform .15s, border-color .15s, box-shadow .15s; }
-    .class-card:hover { transform: translateY(-6px); }
-    .class-card.striker:hover { border-color: #66bbff; box-shadow: 0 10px 30px rgba(59,130,246,.35); }
-    .class-card.lancer:hover  { border-color: #9b8cff; box-shadow: 0 10px 30px rgba(123,92,255,.35); }
-    .class-card h2 { font-size: 19px; letter-spacing: 2px; margin-bottom: 4px; }
-    .class-card.striker h2 { color: #88ccff; }
-    .class-card.lancer h2  { color: #b8a8ff; }
-    .class-card .verb { font-size: 11px; letter-spacing: 2px; color: #ffd56a; margin-bottom: 12px; }
-    .class-card p { font-size: 12.5px; line-height: 1.55; color: #aeb8d4; }
+    #class-select h1 { font-size: 34px; font-weight: 900; letter-spacing: 7px; color: #7da8ff; margin-bottom: 6px; }
+    #class-select .sub { color: #6a7a9a; font-size: 12px; letter-spacing: 3px; margin-bottom: 28px; }
+    .howto { max-width: 460px; }
+    .howto p { font-size: 13px; line-height: 1.6; color: #aeb8d4; margin-bottom: 12px; }
+    .howto b { color: #e6ecff; }
+    .start-row { margin-top: 22px; display: flex; gap: 14px; }
+    .start-btn { padding: 13px 30px; font: 800 14px/1 sans-serif; letter-spacing: 2px;
+      background: #3b3270; color: #fff; border: 1px solid #6a5acd; border-radius: 9px; cursor: pointer; transition: background .15s; }
+    .start-btn:hover { background: #4f46a8; }
+    .watch-btn { padding: 13px 22px; font: 700 12px/1 sans-serif; letter-spacing: 1px;
+      background: transparent; color: #7fffd4; border: 1px solid #2f5a4a; border-radius: 9px; cursor: pointer; }
+    .watch-btn:hover { border-color: #4fae8a; background: rgba(127,255,212,.08); }
   </style>
 </head>
 <body>
