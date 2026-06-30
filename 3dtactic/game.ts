@@ -17,7 +17,7 @@ export const TUNE = {
   conduitMult:    1.7,
   conduitCost:    22,
   conduitRefund:  30,
-  moveRange:      3,
+  moveRange:      2,     // tiles per move (sweep: 2 lands skilled ~78% — challenging-but-fair)
   knockCollide:   4,
   diagonalMelee:  true,  // strikes/attacks hit the 8 surrounding tiles (false = 4 orthogonal only)
 
