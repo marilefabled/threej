@@ -155,6 +155,29 @@ export function decide(g: Game, arena: ArenaData, mode: PolicyMode = 'skilled'):
   return mode === 'naive' ? decideNaive(g, arena, fs) : decideSkilled(g, arena, fs)
 }
 
+// Human-readable label for an action — for the spectator/autoplay HUD ("what the AI
+// is thinking"). Pure; safe to call right before perform().
+export function describe(g: Game, arena: ArenaData, a: Action): string {
+  switch (a.type) {
+    case 'finisher': return '★ CLEAVE — wipe the cluster'
+    case 'dash': {
+      const o = g.dashOptions().find(o => o.dest.col === a.cell.col && o.dest.row === a.cell.row)
+      const n = o ? o.hits.length : 0
+      return n ? `⟶ DASH — pierce ${n}` : '⟶ DASH — reposition'
+    }
+    case 'strike':
+      if (shoveKills(g, arena, g.player, a.target)) return '⚔ STRIKE → knock into a pit'
+      if (a.target.hp <= strikeDmg(g, arena)) return '⚔ STRIKE — finish it'
+      return '⚔ STRIKE + knockback'
+    case 'move': {
+      const here = g.threatAt(g.player.col, g.player.row)
+      if (here > 0 && g.threatAt(a.cell.col, a.cell.row) < here) return '↪ DODGE to a safe tile'
+      return nearestFoeDist(a.cell, foesOf(g)) === 1 ? '→ MOVE — line up a strike' : '→ MOVE — close in'
+    }
+    default: return '✓ END TURN'
+  }
+}
+
 export function perform(g: Game, a: Action): void {
   switch (a.type) {
     case 'strike':   g.strike(a.target); break
