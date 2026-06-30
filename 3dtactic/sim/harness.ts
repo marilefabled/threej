@@ -276,7 +276,7 @@ export function formatVariants(rows: VariantRow[], games: number, seed: number):
   return lines.join('\n')
 }
 
-// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners]` · `… sweep …` · `… variants …`
+// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners] [bruisers]` · `… sweep …` · `… variants …`
 export function runCli(argv: string[]): void {
   if (argv[0] === 'sweep') {
     const games = parseInt(argv[1] ?? '150', 10)
@@ -296,6 +296,7 @@ export function runCli(argv: string[]): void {
   const seed = parseInt(argv[1] ?? '1', 10)
   const foes = argv[2] ? parseInt(argv[2], 10) : undefined
   const zoners = argv[3] ? parseInt(argv[3], 10) : 1
+  const bruisers = argv[4] ? parseInt(argv[4], 10) : 0
   // eslint-disable-next-line no-console
-  console.log(formatReport(runBatch(games, seed, foes, zoners)))
+  console.log(formatReport(runBatch(games, seed, foes, { zoners, bruisers })))
 }
