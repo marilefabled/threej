@@ -326,7 +326,7 @@ function onPhase(p: GamePhase) {
 }
 
 // ── Input ────────────────────────────────────────────────────────────────────────
-let downX = 0, downY = 0, started = false
+let downX = 0, downY = 0
 function dashBest() {
   const opts = game.dashOptions().filter(o => o.hits.length).sort((a, b) => b.hits.length - a.hits.length)
   if (opts.length) game.dash(opts[0].dest)
