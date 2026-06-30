@@ -48,6 +48,12 @@ export const TUNE = {
   enemyHp:         20,
   enemyDamage:     10,
   enemyMove:       3,
+
+  // Zoner (ranged enemy — threatens your escape tiles, denies the safe-tile dodge)
+  zonerHp:         12,
+  zonerDamage:     8,
+  zonerRange:      3,
+  zonerMove:       2,
 }
 
 export type GamePhase = 'player' | 'enemy' | 'won' | 'lost'
