@@ -20,11 +20,10 @@ export const TUNE = {
   moveRange:      3,
   knockCollide:   4,
 
-  // Lancer
+  // Dash skill (folded in from the old Lancer) — a cooldown-gated lunge that pierces
+  // a line of foes and cleaves on landing; re-arms you (acts as your move for the turn).
   dashRange:      4,
-  flowDashCost:   32,
-  dashPierceRefund: 12,  // per foe pierced
-  dashWhiffRefund:  12,  // dash that hits nobody (pure reposition)
+  dashCooldown:   2,     // player turns between uses
 
   // Style / finisher
   styleMax:        100,
