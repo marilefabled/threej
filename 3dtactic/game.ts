@@ -431,32 +431,50 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     step()
   }
 
+  // Would the player, striking an enemy standing on `cell`, knock it into a pit?
+  function pitTrap(cell: Cell, pc: Cell): boolean {
+    if (grid.distance(cell, pc, 'chebyshev') !== 1) return false
+    const dc = Math.sign(cell.col - pc.col), dr = Math.sign(cell.row - pc.row)
+    return tileAt(cell.col + dc, cell.row + dr) === 'pit'
+  }
+  function cellRisk(cell: Cell, pc: Cell): number {
+    let r = 0
+    if (pitTrap(cell, pc)) r += 100              // don't feed yourself to a knockback pit
+    const t = tileAt(cell.col, cell.row)
+    if (t === 'spike') r += 8
+    if (embers.has(key(cell.col, cell.row))) r += 8
+    return r
+  }
+
   function enemyAct(e: Unit, done: () => void) {
     const pc = { col: player.col, row: player.row }
     const willHit = enemyThreatCells(e).has(key(pc.col, pc.row))
-
-    // pick the reachable cell adjacent to the player that is closest (for an attack),
-    // otherwise the reachable cell that minimises distance to the player (advance).
     const reach = reachable(e, TUNE.enemyMove, false)
+    const here = { col: e.col, row: e.row }
     let target: { cell: Cell; path: Cell[] } | null = null
+
     if (willHit) {
-      let best = Infinity
+      // attack from the SAFEST adjacent cell (avoid pit-knockback lines), then closest
+      let bestRisk = Infinity, bestDist = Infinity
       for (const [, path] of reach) {
         const cell = path[path.length - 1]
-        if (dist(cell, pc) === 1) { const d = grid.distance(cell, pc); if (d < best) { best = d; target = { cell, path } } }
+        if (dist(cell, pc) !== 1) continue
+        const risk = cellRisk(cell, pc), d = grid.distance(cell, pc)
+        if (risk < bestRisk || (risk === bestRisk && d < bestDist)) { bestRisk = risk; bestDist = d; target = { cell, path } }
       }
-      if (!target && dist({ col: e.col, row: e.row }, pc) === 1) { attackPlayer(e); return delay(done, 260) }
+      if (!target && dist(here, pc) === 1) { attackPlayer(e); return delay(done, 260) }
     }
     if (!target) {
-      let best = grid.distance({ col: e.col, row: e.row }, pc)
+      // advance: minimise distance, but a pit-trap / hazard cell counts as far worse
+      let bestCost = grid.distance(here, pc) * 10 + cellRisk(here, pc)
       for (const [, path] of reach) {
         const cell = path[path.length - 1]
-        const d = grid.distance(cell, pc)
-        if (d < best) { best = d; target = { cell, path } }
+        const cost = grid.distance(cell, pc) * 10 + cellRisk(cell, pc)
+        if (cost < bestCost) { bestCost = cost; target = { cell, path } }
       }
     }
     if (!target) {
-      if (dist({ col: e.col, row: e.row }, pc) === 1) { attackPlayer(e); return delay(done, 260) }
+      if (dist(here, pc) === 1) { attackPlayer(e); return delay(done, 260) }
       return delay(done, 100)
     }
 
