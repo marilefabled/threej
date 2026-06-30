@@ -19,6 +19,8 @@ const MIN_HIT = 5   // stop chaining once an attack would do less than this (and
 
 // ── small helpers ─────────────────────────────────────────────────────────────
 const cheb = (a: Cell, b: Cell) => Math.max(Math.abs(a.col - b.col), Math.abs(a.row - b.row))
+const manh = (a: Cell, b: Cell) => Math.abs(a.col - b.col) + Math.abs(a.row - b.row)
+const meleeAdj = (a: Cell, b: Cell) => (TUNE.diagonalMelee ? cheb(a, b) : manh(a, b)) === 1
 const foesOf = (g: Game) => g.units.filter(u => u.alive && u.team === 'enemy')
 const nearestFoeDist = (c: Cell, fs: Unit[]) => fs.reduce((m, f) => Math.min(m, cheb(c, f)), Infinity)
 const isEmber = (g: Game, c: Cell) => g.emberCells().some(e => e.col === c.col && e.row === c.row)
