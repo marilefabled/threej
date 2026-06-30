@@ -251,8 +251,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   // Finisher = CLEAVE: every foe adjacent to you.
   function finisherReady() { return finishers > 0 && finisherTargets().length > 0 }
   function finisherTargets(): Unit[] {
-    return units.filter(u => u.alive && u.team === 'enemy' &&
-      grid.distance({ col: player.col, row: player.row }, { col: u.col, row: u.row }, 'chebyshev') === 1)
+    return units.filter(u => u.alive && u.team === 'enemy' && isAdjacent(player, u))
   }
 
   // ── Damage / death ─────────────────────────────────────────────────────────
