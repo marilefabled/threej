@@ -408,7 +408,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     finishers--
     fx.onFinisher()
 
-    const dmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
+    const dmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult * modifiers.damageMult)
     for (const t of [...targets]) {
       const dc = Math.sign(t.col - player.col), dr = Math.sign(t.row - player.row)
       damage(t, dmg, 'strike')
