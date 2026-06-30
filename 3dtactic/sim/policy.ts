@@ -96,9 +96,9 @@ function decideSkilled(g: Game, arena: ArenaData, fs: Unit[]): Action {
   if (g.canMove()) {
     let best: Cell | null = null, bestScore = -Infinity
     for (const c of g.moveCells()) {
-      if (nearestFoeDist(c, fs) !== 1) continue
+      if (!fs.some(f => meleeAdj(c, f))) continue
       let s = strikeDmgAt(g, arena, c) - g.threatAt(c.col, c.row) * 12
-      if (fs.some(f => cheb(c, f) === 1 && shoveKills(g, arena, c, f))) s += 30
+      if (fs.some(f => meleeAdj(c, f) && shoveKills(g, arena, c, f))) s += 30
       const t = arena.tileAt(c.col, c.row)
       if (t === 'vault') s += 8
       if (t === 'spike') s -= 20
