@@ -338,6 +338,7 @@ for (const t of ['conduit', 'spike', 'pillar', 'pit', 'slick', 'vault', 'spring'
 // ── Render loop ──────────────────────────────────────────────────────────────────
 loop.onFrame((t, dt) => {
   timer.update(dt)
+  autoStep(dt)
   updateMovers(dt)
   board.pulse(t)
   emberMat.emissiveIntensity = 0.9 + Math.sin(t * 6) * 0.4
