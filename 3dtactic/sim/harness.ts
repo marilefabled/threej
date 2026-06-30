@@ -6,8 +6,8 @@
 
 import { createGrid } from '../../src/engine/grid.js'
 import { parseArena, applyArenaBlocking, TILE_DEFS, type Unit, type HeroClass } from '../board.js'
-import { createGame, type Game } from '../game.js'
-import { playTurn } from './policy.js'
+import { createGame, TUNE, type Game } from '../game.js'
+import { playTurn, type PolicyMode } from './policy.js'
 import type { Cell } from '../../src/engine/index.js'
 
 // ── seeded RNG (mulberry32) — reproducible scenarios ──────────────────────────
