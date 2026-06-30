@@ -284,17 +284,41 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   }
 
   // ── Shove (knockback / pull) — flings through springs, kills in pits ──────────
-  function shove(target: Unit, dc: number, dr: number, depth = 0) {
-    if (!target.alive || depth > 3) return
-    const nc = target.col + dc, nr = target.row + dr
-    if (!grid.inBounds(nc, nr)) { damage(target, TUNE.knockCollide, 'collide'); addStyle(TUNE.styleEnv); return }
-    const t = tileAt(nc, nr)
-    if (t === 'pit') { target.col = nc; target.row = nr; addStyle(TUNE.styleEnv); kill(target, 'pit'); return }
-    if (!passable(nc, nr, target)) { damage(target, TUNE.knockCollide, 'collide'); addStyle(TUNE.styleEnv); return }
-    target.col = nc; target.row = nr
-    if (t === 'spring') { shove(target, dc, dr, depth + 1); return }   // spring: fling one more cell
-    if (t === 'spike') damage(target, TUNE.spikeDamage, 'spike')
-    if (embers.has(key(nc, nr))) damage(target, TUNE.emberDamage, 'ember')
+  // Builds the full path first (resolving collide/pit/spring chaining purely as data),
+  // then plays it through fx.onMove — the SAME hook a normal move uses — so the view
+  // animates the slide. Damage/death land in the `settle` callback, fired when the
+  // slide visually finishes (immediately if it didn't move at all, e.g. blocked).
+  function shove(target: Unit, dc: number, dr: number) {
+    if (!target.alive) return
+    const path: Cell[] = [{ col: target.col, row: target.row }]
+    let collide = false, pitKill = false
+    for (let depth = 0; depth < 4; depth++) {
+      const cur = path[path.length - 1]
+      const nc = cur.col + dc, nr = cur.row + dr
+      if (!grid.inBounds(nc, nr)) { collide = true; break }
+      const t = tileAt(nc, nr)
+      if (t === 'pit') { path.push({ col: nc, row: nr }); pitKill = true; break }
+      if (!passable(nc, nr, target)) { collide = true; break }
+      path.push({ col: nc, row: nr })
+      if (t !== 'spring') break        // landed normally
+      // else: spring — loop continues for one more cell
+    }
+
+    const landed = path[path.length - 1]
+    const moved = path.length > 1
+    if (moved) { target.col = landed.col; target.row = landed.row }
+
+    const settle = () => {
+      if (collide) { damage(target, TUNE.knockCollide, 'collide'); addStyle(TUNE.styleEnv) }
+      else if (pitKill) { addStyle(TUNE.styleEnv); kill(target, 'pit') }
+      else {
+        const t = tileAt(landed.col, landed.row)
+        if (t === 'spike') damage(target, TUNE.spikeDamage, 'spike')
+        if (embers.has(key(landed.col, landed.row))) damage(target, TUNE.emberDamage, 'ember')
+      }
+    }
+    if (moved) fx.onMove(target, path, settle)
+    else settle()   // blocked on the very first step — no displacement, resolve immediately
   }
 
   // ── Voluntary arrival (player only): slick slides, spring boosts, safely ──────
