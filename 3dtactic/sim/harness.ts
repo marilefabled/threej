@@ -255,7 +255,7 @@ export function runVariants(games: number, seed = 1): VariantRow[] {
   for (const v of variants) {
     TUNE.moveRange = base.mv; TUNE.diagonalMelee = base.diag
     v.apply()
-    const r = runBatch(games, seed, 4, 1)   // shipped config: 4 foes incl. 1 zoner
+    const r = runBatch(games, seed, 4, { zoners: 1 })   // shipped config: 4 foes incl. 1 zoner
     const s = r.skilled
     rows.push({ name: v.name, skilled: s.winRate, naive: r.naiveWin, gap: s.winRate - r.naiveWin, loss: s.lossRate, dmg: s.avgDmgTaken, rounds: s.avgTurns, dashes: s.avgDashes, pit: s.pitKillShare })
   }
