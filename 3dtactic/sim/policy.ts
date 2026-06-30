@@ -50,9 +50,36 @@ function safestMove(g: Game, fs: Unit[]): Cell | null {
     (nearestFoeDist(a, fs) - nearestFoeDist(b, fs)))[0]
 }
 
-// ── per-class decision ────────────────────────────────────────────────────────
-function decideStriker(g: Game, arena: ArenaData, fs: Unit[]): Action {
+// best offensive dash option (pierces, kills, safe landing), or null
+function bestDash(g: Game, arena: ArenaData): { dest: Cell; hits: Unit[] } | null {
+  const opts = g.dashOptions(); const dmg = dashDmg(g)
+  let best: typeof opts[number] | null = null, bs = -Infinity
+  for (const o of opts) {
+    if (!o.hits.length) continue
+    let s = o.hits.length * dmg + o.hits.filter(h => h.hp <= dmg).length * 25 - g.threatAt(o.dest.col, o.dest.row) * 8
+    const t = arena.tileAt(o.dest.col, o.dest.row)
+    if (t === 'spike') s -= 16
+    if (isEmber(g, o.dest)) s -= 16
+    if (s > bs) { bs = s; best = o }
+  }
+  return best
+}
+
+// ── skilled decision (the single fighter: strike-chain + dash skill + cleave) ────
+function decideSkilled(g: Game, arena: ArenaData, fs: Unit[]): Action {
   const here = g.threatAt(g.player.col, g.player.row)
+
+  if (g.finisherReady()) {
+    const ft = g.finisherTargets()
+    const finDmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
+    if (ft.length >= 2 || g.flow < 30 || ft.some(t => t.hp <= finDmg)) return { type: 'finisher' }
+  }
+
+  // Dash skill — spend it on a multi-pierce or a secured kill (it re-arms us too).
+  if (g.canDash()) {
+    const d = bestDash(g, arena), dmg = dashDmg(g)
+    if (d && (d.hits.length >= 2 || d.hits.some(h => h.hp <= dmg))) return { type: 'dash', cell: d.dest }
+  }
 
   if (g.armed) {
     const adj = g.strikeTargets()
@@ -65,7 +92,6 @@ function decideStriker(g: Game, arena: ArenaData, fs: Unit[]): Action {
   }
 
   if (g.canMove()) {
-    // best "setup" move: land next to a foe with a worthwhile follow-up strike
     let best: Cell | null = null, bestScore = -Infinity
     for (const c of g.moveCells()) {
       if (nearestFoeDist(c, fs) !== 1) continue
@@ -78,52 +104,23 @@ function decideStriker(g: Game, arena: ArenaData, fs: Unit[]): Action {
       if (s > bestScore) { bestScore = s; best = c }
     }
     if (best && strikeDmgAt(g, arena, best) >= MIN_HIT) return { type: 'move', cell: best }
-
-    // nothing worth attacking — dodge off a threatened tile if we can
     if (here > 0) {
       const safe = safestMove(g, fs)
       if (safe && g.threatAt(safe.col, safe.row) < here) return { type: 'move', cell: safe }
     }
   }
-  return { type: 'end' }
-}
 
-function decideLancer(g: Game, arena: ArenaData, fs: Unit[]): Action {
-  const here = g.threatAt(g.player.col, g.player.row)
-  const opts = g.dashOptions()
-  if (!opts.length) return { type: 'end' }
-  const dmg = dashDmg(g)
-
-  let best: typeof opts[number] | null = null, bestScore = -Infinity
-  for (const o of opts) {
-    if (!o.hits.length) continue
-    let s = o.hits.length * dmg + o.hits.filter(h => h.hp <= dmg).length * 25
-    s -= g.threatAt(o.dest.col, o.dest.row) * 10
-    const t = arena.tileAt(o.dest.col, o.dest.row)
-    if (t === 'spike') s -= 16
-    if (isEmber(g, o.dest)) s -= 16
-    if (s > bestScore) { bestScore = s; best = o }
-  }
-  if (best && (dmg >= MIN_HIT || best.hits.some(h => h.hp <= dmg))) return { type: 'dash', cell: best.dest }
-
-  // No worthwhile pierce. Don't flee (that kites forever) — reposition to LINE UP a
-  // foe for next turn: prefer a landing sharing a row/column with a foe and closer in,
-  // with only a light pull toward safety. Only do this once per turn (guarded by flow).
-  if (g.flow >= TUNE.flowDashCost) {
-    let setup: typeof opts[number] | null = null, ss = -Infinity
-    for (const o of opts) {
-      let s = -nearestFoeDist(o.dest, fs) * 3 - g.threatAt(o.dest.col, o.dest.row) * 5
-      if (fs.some(f => f.col === o.dest.col || f.row === o.dest.row)) s += 22   // aligned → pierce next turn
-      if (s > ss) { ss = s; setup = o }
-    }
-    if (setup && (setup.dest.col !== g.player.col || setup.dest.row !== g.player.row)) return { type: 'dash', cell: setup.dest }
+  // last resort: burn the dash to escape a threatened tile
+  if (g.canDash() && here > 0) {
+    const safe = g.dashOptions().slice().sort((a, b) =>
+      (g.threatAt(a.dest.col, a.dest.row) - g.threatAt(b.dest.col, b.dest.row)) ||
+      (nearestFoeDist(a.dest, fs) - nearestFoeDist(b.dest, fs)))[0]
+    if (safe && g.threatAt(safe.dest.col, safe.dest.row) < here) return { type: 'dash', cell: safe.dest }
   }
   return { type: 'end' }
 }
 
-// ── naive baseline: rush + mash, no dodging / hazard-setup / finisher timing ─────
-// This is the "unskilled" reference. The gap between it and the skilled policy is
-// the game's skill expression — the real thing to tune for.
+// ── naive baseline: rush + mash — no dodge, no setup, dash/finisher ASAP ─────────
 function closestApproach(g: Game, fs: Unit[]): Cell | null {
   const cells = g.moveCells()
   if (!cells.length) return null
@@ -132,25 +129,21 @@ function closestApproach(g: Game, fs: Unit[]): Cell | null {
   return best
 }
 function decideNaive(g: Game, _arena: ArenaData, fs: Unit[]): Action {
-  if (g.finisherReady()) return { type: 'finisher' }          // spends ASAP (bad timing)
-  if (g.heroClass === 'striker') {
-    if (g.armed) {
-      const adj = g.strikeTargets()
-      if (adj.length) return { type: 'strike', target: adj.slice().sort((a, b) => a.hp - b.hp)[0] }
-    }
-    if (g.canMove()) {
-      const dest = closestApproach(g, fs)                     // walks at foes, ignores threat tiles
-      if (dest && nearestFoeDist(dest, fs) < nearestFoeDist(g.player, fs)) return { type: 'move', cell: dest }
-    }
-    return { type: 'end' }
+  if (g.finisherReady()) return { type: 'finisher' }
+  if (g.canDash()) {
+    const opts = g.dashOptions()
+    let best: typeof opts[number] | null = null, bs = -Infinity
+    for (const o of opts) { const s = o.hits.length * 10 - nearestFoeDist(o.dest, fs); if (s > bs) { bs = s; best = o } }
+    if (best && best.hits.length) return { type: 'dash', cell: best.dest }
   }
-  const opts = g.dashOptions()
-  if (!opts.length) return { type: 'end' }
-  let best: typeof opts[number] | null = null, bs = -Infinity
-  for (const o of opts) { const s = o.hits.length * 10 - nearestFoeDist(o.dest, fs); if (s > bs) { bs = s; best = o } }
-  if (best && best.hits.length) return { type: 'dash', cell: best.dest }
-  const appr = opts.slice().sort((a, b) => nearestFoeDist(a.dest, fs) - nearestFoeDist(b.dest, fs))[0]
-  if (appr && nearestFoeDist(appr.dest, fs) < nearestFoeDist(g.player, fs)) return { type: 'dash', cell: appr.dest }
+  if (g.armed) {
+    const adj = g.strikeTargets()
+    if (adj.length) return { type: 'strike', target: adj.slice().sort((a, b) => a.hp - b.hp)[0] }
+  }
+  if (g.canMove()) {
+    const dest = closestApproach(g, fs)
+    if (dest && nearestFoeDist(dest, fs) < nearestFoeDist(g.player, fs)) return { type: 'move', cell: dest }
+  }
   return { type: 'end' }
 }
 
@@ -159,14 +152,7 @@ export type PolicyMode = 'skilled' | 'naive'
 export function decide(g: Game, arena: ArenaData, mode: PolicyMode = 'skilled'): Action {
   const fs = foesOf(g)
   if (!fs.length) return { type: 'end' }
-  if (mode === 'naive') return decideNaive(g, arena, fs)
-
-  if (g.finisherReady()) {
-    const ft = g.finisherTargets()
-    const finDmg = Math.round(TUNE.finisherDamage * TUNE.finisherMult)
-    if (ft.length >= 2 || g.flow < 30 || ft.some(t => t.hp <= finDmg)) return { type: 'finisher' }
-  }
-  return g.heroClass === 'striker' ? decideStriker(g, arena, fs) : decideLancer(g, arena, fs)
+  return mode === 'naive' ? decideNaive(g, arena, fs) : decideSkilled(g, arena, fs)
 }
 
 export function perform(g: Game, a: Action): void {
