@@ -161,7 +161,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   // Rusher: every cell it could move-and-strike (melee, 8-neighbour).
   function rusherThreatCells(e: Unit): Set<string> {
     const out = new Set<string>()
-    for (const a of standingCells(e, TUNE.enemyMove)) {
+    for (const a of standingCells(e, eStats(e).move)) {
       for (const [dc, dr] of meleeOffsets()) {
         const c = a.col + dc, r = a.row + dr
         if (grid.inBounds(c, r) && !grid.getBlocked(c, r)) out.add(key(c, r))
