@@ -62,14 +62,22 @@ const player: Unit = {
 }
 place(playerMesh, player.col, player.row)
 
-// encounter composition (positions randomise each run; kinds are fixed here)
-const LIVE_KINDS: EnemyKind[] = ['rusher', 'rusher', 'zoner', 'bruiser']
+// pool of reusable foe slots — the wave/run controller assigns each slot's
+// archetype (and swaps its mesh) at the start of every wave.
 const enemies: Unit[] = arena.enemyStarts.map((c, i) => {
-  const kind = LIVE_KINDS[i] ?? 'rusher'
+  const kind: EnemyKind = 'rusher'
   const m = makeEnemyMesh(kind); scene.add(m); place(m, c.col, c.row)
   const hp = TUNE.enemy[kind].hp
   return { id: `enemy${i}`, team: 'enemy' as const, kind, col: c.col, row: c.row, hp, maxHp: hp, mesh: m, alive: true }
 })
+
+function setEnemyKind(u: Unit, kind: EnemyKind) {
+  if (u.kind === kind) return
+  scene.remove(u.mesh)
+  u.mesh = makeEnemyMesh(kind)
+  scene.add(u.mesh)
+  u.kind = kind
+}
 
 // ── Movers (animate units along a path) ────────────────────────────────────────
 interface Mover { unit: Unit; pts: THREE.Vector3[]; i: number; onArrive: () => void }
