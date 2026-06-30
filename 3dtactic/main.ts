@@ -12,6 +12,7 @@ import {
   type Unit, type TileType, type EnemyKind,
 } from './board.js'
 import { createGame, TUNE, type FxHooks, type GamePhase } from './game.js'
+import { createRun, pickUpgradeAuto, type UpgradeDef, type RunHooks } from './run.js'
 import { decide, perform, describe } from './sim/policy.js'
 
 // ── Scene / engine scaffolding ───────────────────────────────────────────────
