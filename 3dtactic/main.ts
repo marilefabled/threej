@@ -121,8 +121,8 @@ const hud = {
   styleBar: el('style-bar'), pips: el('pips'),
   chain: el('chain'), status: el('status'), log: el('log'),
   enemies: el('enemy-count'), endBtn: el('end-turn') as HTMLButtonElement,
-  finBtn: el('finisher') as HTMLButtonElement, banner: el('banner'),
-  classTag: el('class-tag'),
+  finBtn: el('finisher') as HTMLButtonElement, dashBtn: el('dash') as HTMLButtonElement,
+  banner: el('banner'),
 }
 
 function flowColor(f: number) { return f > 66 ? '#33e0ff' : f > 33 ? '#ffcc33' : '#ff5544' }
