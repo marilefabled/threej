@@ -68,14 +68,22 @@ export interface FxHooks {
 
 const DIRS: [number, number][] = [[0, 1], [1, 0], [0, -1], [-1, 0]]
 
-export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks) {
+export interface GameOpts {
+  /** Defer a callback (enemy-phase pacing). Default setTimeout; sims pass a synchronous runner. */
+  schedule?: (fn: () => void, ms: number) => void
+}
+
+export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: GameOpts = {}) {
+  const schedule = opts.schedule ?? ((fn: () => void, ms: number) => { setTimeout(fn, ms) })
+
   const units: Unit[] = []
   let player!: Unit
   let heroClass: HeroClass = 'striker'
 
   let phase: GamePhase = 'player'
   let flow = TUNE.flowMax
-  let armed = true
+  let armed = true     // a strike is available (Striker)
+  let moved = false    // moved since the last strike — enforces strict move↔strike alternation
   let chain = 0
   let busy = false
 
