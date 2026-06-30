@@ -38,10 +38,12 @@ export const EMBER_COLOR = 0xff7a1a
 // ── Units ────────────────────────────────────────────────────────────────────
 
 export type HeroClass = 'striker' | 'lancer'
+export type EnemyKind = 'rusher' | 'zoner'
 
 export interface Unit {
   id:     string
   team:   'player' | 'enemy'
+  kind?:  EnemyKind     // enemies only; default 'rusher'
   col:    number
   row:    number
   hp:     number
