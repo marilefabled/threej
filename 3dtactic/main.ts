@@ -12,6 +12,7 @@ import {
   type Unit, type TileType, type HeroClass,
 } from './board.js'
 import { createGame, TUNE, type FxHooks, type GamePhase } from './game.js'
+import { decide, perform } from './sim/policy.js'
 
 // ── Scene / engine scaffolding ───────────────────────────────────────────────
 const { renderer, scene, camera, controls } = createScene({
