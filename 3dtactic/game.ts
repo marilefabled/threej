@@ -161,8 +161,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function rusherThreatCells(e: Unit): Set<string> {
     const out = new Set<string>()
     for (const a of standingCells(e, TUNE.enemyMove)) {
-      for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
-        if (!dc && !dr) continue
+      for (const [dc, dr] of meleeOffsets()) {
         const c = a.col + dc, r = a.row + dr
         if (grid.inBounds(c, r) && !grid.getBlocked(c, r)) out.add(key(c, r))
       }
