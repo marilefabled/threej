@@ -395,9 +395,14 @@ addEventListener('keydown', e => {
 // with readable pacing, pause, speed, intent captions, and a hold on the result board.
 function autoStep(dt: number) {
   if (!auto || !started || autoPaused) return
-  if (game.phase === 'won' || game.phase === 'lost') {
+  if (run.phase === 'over') {
     resultAcc += dt
-    if (resultAcc > 2.8) newEncounter()        // hold the final board, then a fresh fight
+    if (resultAcc > 2.8) { resultAcc = 0; run.start() }   // hold the final board, then a fresh run
+    return
+  }
+  if (run.phase === 'draft') {
+    draftAcc += dt
+    if (draftAcc > 1.1 / autoSpeed) { draftAcc = 0; chooseUpgrade(pickUpgradeAuto(currentDraftOptions, game)) }
     return
   }
   if (game.busy || game.phase !== 'player') { autoAcc = 0; return }
