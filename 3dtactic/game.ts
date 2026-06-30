@@ -462,7 +462,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   }
 
   function attackPlayer(e: Unit) { fx.onEnemyAct(e, 'attack'); damage(player, TUNE.enemyDamage, 'enemy') }
-  function delay(fn: () => void, ms: number) { setTimeout(fn, ms) }
+  function delay(fn: () => void, ms: number) { schedule(fn, ms) }
 
   function isOver() { return phase === 'lost' || phase === 'won' }
 
