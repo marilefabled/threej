@@ -55,6 +55,8 @@ function mkUnit(id: string, team: 'player' | 'enemy'): Unit {
   return { id, team, col: 0, row: 0, hp: 0, maxHp: 0, mesh: stubMesh(), alive: true }
 }
 
+export interface Comp { zoners?: number; bruisers?: number }
+
 export function createHarness() {
   const arena = parseArena()
   const stubScene = { add() {}, remove() {} } as any
