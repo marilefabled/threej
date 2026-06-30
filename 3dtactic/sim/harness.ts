@@ -230,13 +230,56 @@ export function formatSweep(rows: SweepRow[], games: number, seed: number): stri
   return lines.join('\n')
 }
 
-// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners]`  or  `… sweep [games] [seed]`
+// ── rule-variant comparison — measure the effect of a rules change ───────────────
+export interface VariantRow { name: string; skilled: number; naive: number; gap: number; loss: number; dmg: number; rounds: number; dashes: number; pit: number }
+
+export function runVariants(games: number, seed = 1): VariantRow[] {
+  const base = { mv: TUNE.moveRange, diag: TUNE.diagonalMelee }
+  const variants: { name: string; apply: () => void }[] = [
+    { name: 'baseline (move 3, diag)', apply: () => {} },
+    { name: 'move −1 (range 2)',       apply: () => { TUNE.moveRange = 2 } },
+    { name: 'no diagonal strikes',     apply: () => { TUNE.diagonalMelee = false } },
+    { name: 'both (move 2, no diag)',  apply: () => { TUNE.moveRange = 2; TUNE.diagonalMelee = false } },
+  ]
+  const rows: VariantRow[] = []
+  for (const v of variants) {
+    TUNE.moveRange = base.mv; TUNE.diagonalMelee = base.diag
+    v.apply()
+    const r = runBatch(games, seed, 4, 1)   // shipped config: 4 foes incl. 1 zoner
+    const s = r.skilled
+    rows.push({ name: v.name, skilled: s.winRate, naive: r.naiveWin, gap: s.winRate - r.naiveWin, loss: s.lossRate, dmg: s.avgDmgTaken, rounds: s.avgTurns, dashes: s.avgDashes, pit: s.pitKillShare })
+  }
+  TUNE.moveRange = base.mv; TUNE.diagonalMelee = base.diag
+  return rows
+}
+
+export function formatVariants(rows: VariantRow[], games: number, seed: number): string {
+  const lines: string[] = []
+  lines.push(`\n3dtactic rule variants — ${games} games/policy, seed ${seed}, 4 foes (1 zoner)\n`)
+  lines.push(`${'variant'.padEnd(26)}  skilled   naive    GAP    loss  dmgTkn  rounds  dashes  pit%`)
+  lines.push('─'.repeat(94))
+  for (const r of rows) {
+    lines.push(
+      `${r.name.padEnd(26)}  ${pct(r.skilled).padStart(6)}  ${pct(r.naive).padStart(6)}  ${(r.gap * 100).toFixed(0).padStart(3)}pts  ` +
+      `${pct(r.loss).padStart(5)}  ${r.dmg.toFixed(1).padStart(5)}  ${r.rounds.toFixed(2).padStart(5)}  ${r.dashes.toFixed(2).padStart(5)}  ${pct(r.pit).padStart(5)}`)
+  }
+  return lines.join('\n')
+}
+
+// Node CLI: `node tools/sim.mjs [games] [seed] [foes] [zoners]` · `… sweep …` · `… variants …`
 export function runCli(argv: string[]): void {
   if (argv[0] === 'sweep') {
     const games = parseInt(argv[1] ?? '150', 10)
     const seed = parseInt(argv[2] ?? '1', 10)
     // eslint-disable-next-line no-console
     console.log(formatSweep(runSweep(games, seed), games, seed))
+    return
+  }
+  if (argv[0] === 'variants') {
+    const games = parseInt(argv[1] ?? '400', 10)
+    const seed = parseInt(argv[2] ?? '1', 10)
+    // eslint-disable-next-line no-console
+    console.log(formatVariants(runVariants(games, seed), games, seed))
     return
   }
   const games = parseInt(argv[0] ?? '500', 10)
