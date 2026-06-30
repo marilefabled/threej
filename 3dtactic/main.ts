@@ -239,7 +239,7 @@ const fx: FxHooks = {
     for (let i = 0; i <= 6; i++) vfx.burst(f.clone().lerp(t, i / 6), 3, { speed: 1, spread: 0.4, up: 0.2, life: 0.3, size: 0.12, color: 0x9b8cff })
     for (const h of hits) popFloat(unitWorld(h), '✦', '#c4b0ff')
   },
-  onFinisher: kind => { audio.play('finish'); shake.addTrauma(0.7); banner(kind === 'striker' ? 'CLEAVE!' : 'COMET!', '#ffd56a'); timer.after(0.7, () => hud.banner.classList.remove('show')) },
+  onFinisher: () => { audio.play('finish'); shake.addTrauma(0.7); banner('CLEAVE!', '#ffd56a'); timer.after(0.7, () => hud.banner.classList.remove('show')) },
   onStyleCharge: () => { audio.play('charge'); popFloat(unitWorld(player), 'FINISHER!', '#ffd56a', true) },
   onState: () => refresh(),
   onPhase: p => onPhase(p),
