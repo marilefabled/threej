@@ -135,8 +135,8 @@ export function createRun(
   function chooseUpgrade(u: UpgradeDef) {
     if (phase !== 'draft') return
     picked.push(u.id)
-    const delta = u.apply(game.modifiers, game)
-    if (delta) game.setModifiers(delta)
+    if (u.delta) game.setModifiers(u.delta(game.modifiers))   // first, so `heal` sees a fresh max
+    if (u.heal) game.heal(u.heal)
     hooks.onUpgrade(u, wave)
     startWave(wave + 1)
   }
