@@ -142,6 +142,16 @@
     .draft-card h3 { font-size: 15px; color: #cdd8ff; margin-bottom: 8px; letter-spacing: .5px; }
     .draft-card p { font-size: 12px; line-height: 1.5; color: #9aa4c0; }
     .draft-card.picked { border-color: #7fffd4; box-shadow: 0 0 22px rgba(127,255,212,.5); transform: translateY(-5px); }
+
+    /* enemy tags — kind label + HP bar floating over every foe */
+    #enemy-tags { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+    .enemy-tag { position: fixed; transform: translate(-50%, -100%); display: none;
+      flex-direction: column; align-items: center; gap: 3px; }
+    .enemy-tag .kind { font: 800 9px/1 'Segoe UI', sans-serif; letter-spacing: 1.5px;
+      text-shadow: 0 1px 5px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.7); }
+    .enemy-tag .bar-bg { width: 46px; height: 5px; background: rgba(8,8,14,.75);
+      border: 1px solid rgba(255,255,255,.18); border-radius: 3px; overflow: hidden; }
+    .enemy-tag .bar-fill { height: 100%; border-radius: 2px; transition: width .25s ease; }
   </style>
 </head>
 <body>
