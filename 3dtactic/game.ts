@@ -491,7 +491,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     if (e.kind === 'zoner') return zonerAct(e, done)
     const pc = { col: player.col, row: player.row }
     const willHit = enemyThreatCells(e).has(key(pc.col, pc.row))
-    const reach = reachable(e, TUNE.enemyMove, false)
+    const reach = reachable(e, eStats(e).move, false)
     const here = { col: e.col, row: e.row }
     let target: { cell: Cell; path: Cell[] } | null = null
 
