@@ -294,7 +294,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
   function setFlow(v: number) { flow = Math.max(0, Math.min(TUNE.flowMax, v)) }
 
   function strike(target: Unit): boolean {
-    if (phase !== 'player' || busy || heroClass !== 'striker' || !armed) return false
+    if (phase !== 'player' || busy || !armed) return false
     if (!strikeTargets().includes(target)) return false
 
     const onConduit = tileAt(player.col, player.row) === 'conduit'
