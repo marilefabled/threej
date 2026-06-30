@@ -472,7 +472,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
     if (isOver()) return
     spreadEmbers()
     // new player turn
-    flow = TUNE.flowMax; armed = true; chain = 0; vaultLoaded = false
+    flow = TUNE.flowMax; armed = true; moved = false; chain = 0; vaultLoaded = false
     lastTargetId = null
     computeThreats()
     setPhase('player')
