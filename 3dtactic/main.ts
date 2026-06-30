@@ -221,7 +221,7 @@ const fx: FxHooks = {
     if (u.team === 'player') { shake.addTrauma(0.4); audio.play('hurt') } else { shake.addTrauma(0.16); audio.play('hit') }
     vfx.burst(unitWorld(u), 10, { speed: 2.2, spread: 0.8, up: 0.6, life: 0.4, size: 0.14, color: u.team === 'player' ? 0xff4444 : 0xffddaa })
   },
-  onMove: (u, path, onArrive) => { audio.play(game.heroClass === 'lancer' && u.team === 'player' ? 'dash' : 'step'); startMove(u, path, onArrive) },
+  onMove: (u, path, onArrive) => { if (u.team === 'player') audio.play('step'); startMove(u, path, onArrive) },
   onKill: (u, cause) => {
     audio.play('kill'); shake.addTrauma(0.55)
     popFloat(unitWorld(u), cause === 'pit' ? 'PIT!' : 'DOWN', '#ff3344', true)
