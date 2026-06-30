@@ -280,6 +280,7 @@ export function createGame(grid: Grid, arena: ArenaData, fx: FxHooks, opts: Game
 
     chain++
     armed = false
+    moved = false        // a strike re-opens your move (move↔strike alternation)
     fx.onStrike(player, target)
 
     // style
