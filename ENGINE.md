@@ -211,6 +211,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `portraitStore.ts` | `createPortraitStore()` | `{ register(id, src), get(id), autoCanvas(id, color, initials?, size?), preload(ids?) }` |
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
+| `firstPersonCamera.ts` | `createFirstPersonCamera(camera, domElement, { sensitivity, minPitch, maxPitch, eyeHeight })` | `{ enable(), disable(), dispose(), requestLock(), updateLook(), placeCamera(pos), enabled, locked, yaw, pitch, sensitivity, forward, right, eyeHeight }` |
 
 **Notes for reuse:**
 - `bloom.js`: when rendering through the composer, leave `renderer.outputColorSpace`
