@@ -178,7 +178,7 @@ export function createFpsScene(ctx: DemoCtx) {
           vfx.burst(wp, 16, { color: 0x66ffbb, speed: 2.4, spread: 1.2, life: 0.5 })
           ctx.audio.play('fps-hit')
           ctx.timer.after(1.4 + Math.random() * 1.4, () => {
-            const spot = TARGET_SPOTS[targets.indexOf(m)]
+            const spot = TARGET_SPOTS[targets.indexOf(m as any)]
             m.position.set(spot.x + (Math.random() - 0.5) * 4, spot.y, spot.z + (Math.random() - 0.5) * 4)
             m.visible = true
           })
