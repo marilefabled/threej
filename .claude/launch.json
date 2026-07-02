@@ -14,6 +14,13 @@
       "runtimeArgs": ["--prefix", "/Users/omarilocal/meld", "run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "3dtester",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/omarilocal/3DTESTER", "run", "dev"],
+      "port": 5174,
+      "autoPort": true
     }
   ]
 }
