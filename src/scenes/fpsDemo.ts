@@ -273,6 +273,7 @@ export function createFpsScene(ctx: DemoCtx) {
 
       fps?.dispose(); fps = null
       input?.dispose(); input = null
+      hitOff?.(); hitOff = null
       if (clickHandler) { ctx.renderer.domElement.removeEventListener('click', clickHandler); clickHandler = null }
       flashEl?.remove(); flashEl = null
 
