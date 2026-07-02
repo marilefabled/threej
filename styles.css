@@ -184,6 +184,25 @@ canvas { display: block; }
   backdrop-filter: blur(4px);
 }
 
+/* ── FPS exploration demo (scenes/fpsDemo.ts) ── */
+.fps-crosshair {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.65), 0 0 6px rgba(255,255,255,0.5);
+}
+.fps-crosshair.locked { background: rgba(120,255,180,0.95); box-shadow: 0 0 0 1px rgba(0,0,0,0.65), 0 0 8px rgba(120,255,180,0.7); }
+.fps-prompt {
+  font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: #cdd8ff; padding: 8px 18px; border-radius: 999px;
+  background: rgba(8,10,18,0.78); border: 1px solid rgba(140,170,255,0.5);
+  box-shadow: 0 0 26px rgba(40,70,160,0.4);
+}
+.fps-hit-flash {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255,40,40,0) 40%, rgba(255,20,20,0.45) 100%);
+  opacity: 0; transition: none;
+}
+
 /* ── Demo menu (scene: menu) ── */
 #demo-menu {
   position: fixed; inset: 0; z-index: 90;
