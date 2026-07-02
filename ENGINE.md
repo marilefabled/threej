@@ -431,6 +431,24 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   Raise `refDistance` (default 1) for room-scale scenes where the default drop-off
   is too aggressive. Demo: physics prop `thud` is now `play3D` (panned from where
   it lands); the listener syncs to the camera each frame.
+- `firstPersonCamera.ts`: pointer-lock mouselook (Chrome's Pointer Lock API), split into two
+  pieces so movement and camera placement stay decoupled: `updateLook()` recomputes
+  `camera.quaternion` from yaw/pitch AND the planar (yaw-only, pitch ignored) unit
+  `forward`/`right` vectors used for movement — call it once per frame before
+  reading them. `placeCamera(pos)` sets `camera.position` to `pos + (0,eyeHeight,0)`
+  — call it AFTER moving the character, so the eye sits at the just-resolved
+  position with zero lag. Same ownership rule as `followCamera.js`: set
+  `controls.enabled = false` (and, if driving the camera fully outside the
+  zoom/followCam/shake pipeline like a demo scene does, `zoom.freeze()` too) while
+  enabled. `requestLock()` must be called from a real user gesture (click); the
+  demo's `fpsDemo.ts` treats the first click as "arm pointer lock", not "shoot", so
+  the click that engages the mouse doesn't also fire a shot. **Gotcha:** if your
+  own per-frame callback sets `camera.position`/`quaternion` directly (as this one
+  does), register it AFTER any code that calls `shake.update(dt)` — `loop.onFrame`
+  callbacks run in registration order, so a scene-level callback added during
+  `enter()` runs after the early-registered global camera/shake callback and would
+  silently overwrite its offset every frame. `fpsDemo.ts` sidesteps this by using a
+  screen-flash overlay for hit-feedback instead of `shake`.
 - `postfx.ts`: one `ShaderPass` appended AFTER `OutputPass` so effects run in sRGB
   space. All four effects share one extra draw call. GLSL uniforms default to
   "no effect" (0): `uVigStr=0` → no vignette; `uChroma=0` → no aberration; `uGrain=0`
