@@ -205,7 +205,6 @@ export function createFpsScene(ctx: DemoCtx) {
 
       const _mat = new THREE.Matrix4()
       frameOff = ctx.loop.onFrame((t: number, dt: number) => {
-        ;(window as any).__fpsDebug.frameCount = ((window as any).__fpsDebug.frameCount || 0) + 1
         if (!_active) return
 
         fps.updateLook()
