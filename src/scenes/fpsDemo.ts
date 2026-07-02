@@ -58,6 +58,7 @@ export function createFpsScene(ctx: DemoCtx) {
   let clickHandler: ((e: MouseEvent) => void) | null = null
   let flashEl: HTMLDivElement | null = null
 
+  let hitOff: (() => void) | null = null
   let _char: any = null
   let _physBodies: any[] = []
   const _playerProxy = new THREE.Object3D()   // position-only proxy; drives the FP camera
