@@ -76,6 +76,18 @@ export function createFpsScene(ctx: DemoCtx) {
   ctx.audio.tone('fps-hit', { freq: 880, dur: 0.09, decay: 18, volume: 0.4 })
   ctx.audio.tone('fps-hurt', { freq: 140, dur: 0.18, type: 'noise', decay: 16, volume: 0.5 })
 
+  // ── HUD ───────────────────────────────────────────────────────────────────
+  const crosshair = ctx.hud.text({ anchor: 'center', className: 'fps-crosshair' }); crosshair.hide()
+  const scoreLabel = ctx.hud.text({ anchor: 'top-right', x: 20, y: 20, className: 'hud-text' }); scoreLabel.hide()
+  const livesLabel = ctx.hud.text({ anchor: 'top-right', x: 20, y: 50, className: 'hud-text' }); livesLabel.hide()
+  const promptLabel = ctx.hud.text({
+    anchor: 'bottom-center', y: 170, className: 'fps-prompt', html: 'Click to enable mouselook',
+  }); promptLabel.hide()
+  const hintLabel = ctx.hud.text({
+    anchor: 'bottom-center', y: 24, className: 'hud-text',
+    html: 'WASD move &middot; Space jump &middot; Shift sprint &middot; Click to shoot',
+  }); hintLabel.hide()
+
   // ── Static environment ───────────────────────────────────────────────────
   const boxGeo = new THREE.BoxGeometry(1, 1, 1)
   STRUCTURES.forEach(s => {
