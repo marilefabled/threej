@@ -45,12 +45,6 @@ const DRONES = [
   { z: 14, y: 2.8, from: 13, to: -13, dir: -1 },
 ]
 
-function randomSpot(taken: THREE.Vector3, avoid: THREE.Vector3) {
-  taken.set((Math.random() - 0.5) * (ARENA * 1.6), 2 + Math.random() * 2.5, (Math.random() - 0.5) * (ARENA * 1.6))
-  if (taken.distanceTo(avoid) < 4) taken.z += 6   // don't respawn right on the player
-  return taken
-}
-
 export function createFpsScene(ctx: DemoCtx) {
   const group = new THREE.Group()
   group.position.set(OFFSET_X, 0, 0)
