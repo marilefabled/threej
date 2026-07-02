@@ -1769,6 +1769,7 @@ scenes.register('demo-navigation', wrapDemo(createNavigationScene(demoCtx)));
 scenes.register('demo-inventory',  wrapDemo(createInventoryScene(demoCtx)));
 scenes.register('demo-platformer', wrapDemo(createPlatformerScene(demoCtx)));
 scenes.register('demo-world',      wrapDemo(createWorldScene(demoCtx)));
+scenes.register('demo-fps',        wrapDemo(createFpsScene(demoCtx)));
 
 // Boot: open the demo menu
 scenes.go('menu');
