@@ -249,7 +249,7 @@ export function createFpsScene(ctx: DemoCtx) {
         }
       })
 
-      enemyBullets.on('hit', () => {
+      hitOff = enemyBullets.on('hit', () => {
         if (_iframes > 0) return
         _iframes = 1.0
         _lives = Math.max(0, _lives - 1)
