@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-06-30 (`3dtactic/` combat readability pass — animated knockback via the existing move-hook, per-enemy HP bars + kind tags, damage-kind icons; zero sim regression)
+**Last updated:** 2026-07-02 (FPS exploration branch — `engine/firstPersonCamera.ts` pointer-lock mouselook + `src/scenes/fpsDemo.ts`, a 9th demo: walled arena, physics-driven WASD movement, hit-scan targets, patrol-drone enemies)
 
 ---
 
