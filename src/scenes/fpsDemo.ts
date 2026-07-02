@@ -157,6 +157,7 @@ export function createFpsScene(ctx: DemoCtx) {
       fps.yaw = 0; fps.pitch = 0
       fps.updateLook()
       fps.placeCamera(_playerProxy.position)
+      ;(window as any).__fpsDebug = { fps, input, char: _char, proxy: _playerProxy, active: () => _active }
 
       // Screen-flash overlay for "you got hit" feedback (kept OUTSIDE hud.ts/shake —
       // this scene drives the camera transform itself every frame, later in the loop's
