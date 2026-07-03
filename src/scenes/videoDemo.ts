@@ -129,10 +129,5 @@ export function createVideoScene(ctx: DemoCtx) {
       ctx.scene.remove(group)
       folder?.destroy(); folder = null
     },
-    dispose() {
-      fmv.dispose()
-      _screenVideo?.dispose()
-      if (_clipUrl) URL.revokeObjectURL(_clipUrl)
-    },
   }
 }
