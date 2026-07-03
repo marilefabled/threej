@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-07-02 (FPS exploration branch — `engine/firstPersonCamera.ts` pointer-lock mouselook + `src/scenes/fpsDemo.ts`, a 9th demo: walled arena, physics-driven WASD movement, hit-scan targets, patrol-drone enemies)
+**Last updated:** 2026-07-02 (FMV / video branch — `engine/video.ts`: `createVideoPlayer` full-screen skippable video overlay + `createVideoTexture` in-world `VideoTexture` wrapper + `src/scenes/videoDemo.ts`, a 10th demo)
 
 ---
 
