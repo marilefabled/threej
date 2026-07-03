@@ -1145,7 +1145,7 @@ Loosely ordered; pick by what unblocks the most.
 - **`engine/debugOverlay.ts`** ✓ done — FPS + draw calls + triangles + custom gauges; backtick toggle.
 - **`engine/spatialHash.ts`** ✓ done — 2D XZ spatial hash; `insert/query` for broad-phase collision.
 - **`engine/firstPersonCamera.ts`** ✓ done — pointer-lock mouselook: `updateLook()` (yaw/pitch → quaternion + planar forward/right) + `placeCamera(pos)`; `fpsDemo.ts` shows a full FPS exploration arena with hit-scan targets and patrol-drone enemies.
-- **`engine/video.ts`** ✓ done — FMV: full-screen skippable `VideoPlayer` (URL or `MediaStream`, autoplay-blocked fallback) + `VideoTexture` wrapper for in-world screens; composes with `cutscene.ts`'s `extras` spread for free; `videoDemo.ts` shows both with zero video-asset dependency (canvas → `captureStream`/`MediaRecorder`).
+- **`engine/video.ts`** ✓ done — FMV: full-screen skippable `VideoPlayer` (URL or `MediaStream`, autoplay-blocked fallback) + `VideoTexture` wrapper for in-world screens; composes with `cutscene.ts`'s `extras` spread for free; `videoDemo.ts` shows both with zero video-asset dependency (one shared `canvas.captureStream()` MediaStream).
 - **Combat system** — `engine/combat.ts`: attack resolution pipeline using stats + status effects + abilities (damage formula, hit/miss, crits, resistances).
 - **Serialisation layer** — `engine/saveSys.ts`: world-state snapshot (stats, inventory, quests, dialogue) → JSON; versioned migration.
 - **Dialogue localisation** — locale map swapped at runtime; branchDialogue text resolver checks locale before falling back to raw string.
