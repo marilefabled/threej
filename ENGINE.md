@@ -1187,6 +1187,15 @@ Loosely ordered; pick by what unblocks the most.
   affordance rather than the clip silently failing to start. If you trigger FMV
   playback from something other than a direct click (e.g. a scripted cutscene beat),
   expect the muted fallback to kick in and don't rely on audio starting instantly.
+- **`canvas.captureStream()` + `MediaRecorder` produced empty output in the headless
+  preview harness.** While building the video demo, recording a `canvas.captureStream()`
+  through `MediaRecorder` came back as an essentially empty container (458 bytes for
+  a 1.5 s clip) that failed to demux (`MediaError` code 4, `DEMUXER_ERROR_COULD_NOT_OPEN`)
+  — the canvas apparently isn't really "presented" for capture when the preview tab
+  isn't actually compositing frames (same family of issue as the rAF-throttling gotcha
+  above). Feeding the live `MediaStream` directly to a `<video>` (`srcObject`, no
+  recording/demuxing involved) worked fine. If you need to bake a canvas animation into
+  an actual video file, verify the recording in a real browser tab, not this preview.
 - **`renderer.setViewport/setScissor` expect CSS (logical) pixels, not device pixels.** Three.js multiplies by `pixelRatio` internally. If you pass physical-pixel values (e.g. `el.width`, `el.height`, or `size * dpr`), the resulting GL viewport will be `dpr×` too large. Always pass logical pixels: `el.clientWidth`, `el.clientHeight`, or divide physical values by `renderer.getPixelRatio()` before passing. This bit us in `minimap.ts` where the post-render viewport restore set the GL viewport to 5120×2880 on a 2560×1440 canvas, corrupting all scene rendering that followed it each frame.
 
 ---
