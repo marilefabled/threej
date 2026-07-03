@@ -35,9 +35,10 @@ export function createVideoScene(ctx: DemoCtx) {
   group.add(screen)
 
   // ── Procedural "footage" — an animated canvas redrawn every frame and
-  // captured live via canvas.captureStream(). No video asset needed for the
-  // demo; a real project points createVideoTexture/createVideoPlayer at an
-  // actual .mp4/.webm URL instead (see the FMV button below for that path). ──
+  // captured live via canvas.captureStream(), fed to BOTH the in-world screen
+  // and the FMV overlay below. No video asset needed for the demo; a real
+  // project points createVideoTexture/createVideoPlayer at an actual
+  // .mp4/.webm URL instead — both accept a plain string just as readily. ──
   const canvas = document.createElement('canvas')
   canvas.width = 480; canvas.height = 270
   const cctx = canvas.getContext('2d')!
