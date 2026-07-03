@@ -60,34 +60,17 @@ export function createVideoScene(ctx: DemoCtx) {
     cctx.fillText(t.toFixed(1) + 's', 16, h - 16)
   }
 
-  // ── FMV overlay: full-screen letterboxed playback with Esc/click skip. ─────
+  // ── FMV overlay: full-screen letterboxed playback with Esc/click skip. Fed
+  // the SAME live canvas MediaStream as the in-world monitor — a real project
+  // passes a URL to an actual .mp4/.webm file instead (createVideoPlayer.play
+  // accepts either); a live MediaStream is itself a legitimate FMV source too
+  // (a live feed, a webcam via getUserMedia) and needs no asset file to demo. ─
   const fmv: VideoPlayer = createVideoPlayer({ skipDelay: 0.4 })
-  let _clipUrl: string | null = null   // memoized after the first recording
-  let _recording = false
-
-  async function recordClip(seconds = 2.5): Promise<string> {
-    if (_clipUrl) return _clipUrl
-    const stream = canvas.captureStream(30)
-    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' })
-    const chunks: BlobPart[] = []
-    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
-    const done = new Promise<void>((res) => { recorder.onstop = () => res() })
-    recorder.start()
-    await new Promise((res) => setTimeout(res, seconds * 1000))
-    recorder.stop()
-    await done
-    _clipUrl = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }))
-    return _clipUrl
-  }
 
   async function playCutscene() {
-    if (_recording || fmv.playing) return
-    _recording = true
-    ctx.toast('Recording a short clip from the demo footage…')
-    const url = await recordClip()
-    _recording = false
-    ctx.toast('Playing FMV cutscene — Esc or click to skip')
-    const result = await fmv.play(url, { muted: false })
+    if (fmv.playing || !_canvasStream) return
+    ctx.toast('Playing FMV cutscene (live feed — Esc or click to skip)')
+    const result = await fmv.play(_canvasStream, { muted: false })
     ctx.toast(`Cutscene ${result}`)
   }
 
