@@ -213,7 +213,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `debugPanel.ts` | `createDebugPanel({ title, closed })` · `addBloomControls(gui, bloom, renderer)` · `addLightControls(gui, lights)` | a lil-gui `GUI` + folders |
 | `easing.ts` | `easeInOut(t)` | number |
 | `firstPersonCamera.ts` | `createFirstPersonCamera(camera, domElement, { sensitivity, minPitch, maxPitch, eyeHeight })` | `{ enable(), disable(), dispose(), requestLock(), updateLook(), placeCamera(pos), enabled, locked, yaw, pitch, sensitivity, forward, right, eyeHeight }` |
-| `video.ts` | `createVideoPlayer({ container, fit, skippable, skipDelay, skipHint })` · `createVideoTexture(source, { loop, muted, autoplay, colorSpace })` | player: `{ play(source, opts)→Promise<'ended'\|'skipped'\|'error'>, skip(), stop(), unmute(), playing, el, dispose() }` · texture: `{ texture, video, play(), pause(), playing, dispose() }` |
+| `video.ts` | `createVideoPlayer({ container, fit, skippable, skipDelay, skipHint })` · `createVideoTexture(source, { loop, muted, autoplay, colorSpace })` | player: `{ play(source, opts)→Promise<'ended'\|'skipped'\|'error'>, skip(), stop(), unmute(), playing, el, dispose() }` · texture: `{ texture, video, play(), pause(), unmute(), playing, mutedFallback, dispose() }` |
 
 **Notes for reuse:**
 - `bloom.js`: when rendering through the composer, leave `renderer.outputColorSpace`
