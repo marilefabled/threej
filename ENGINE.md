@@ -451,6 +451,32 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   `enter()` runs after the early-registered global camera/shake callback and would
   silently overwrite its offset every frame. `fpsDemo.ts` sidesteps this by using a
   screen-flash overlay for hit-feedback instead of `shake`.
+- `video.ts`: real video playback, two independent pieces. `createVideoPlayer(opts)`
+  is a full-screen `<video>` overlay (self-contained CSS, injected once) for FMV
+  cutscenes — `play(source, { muted, loop })` accepts either a URL string (a real
+  `.mp4`/`.webm` file) or a `MediaStream`, and resolves `'ended' | 'skipped' |
+  'error'` (never rejects, so it's always safe to `await`). Skippable by default
+  (Esc/Space/click) after `skipDelay` seconds, so a hard cut can't be insta-
+  skipped by a stray keypress. **Autoplay-with-sound gotcha:** browsers block
+  unmuted `video.play()` outside a fresh user gesture; `play()` catches the
+  rejection, retries muted, and shows a "🔇 Click for sound" affordance —
+  `unmute()` is also exposed for a manual GUI/HUD button. `createVideoTexture
+  (source, opts)` wraps a `<video>` in a `THREE.VideoTexture` for in-world
+  screens/monitors — three.js re-samples the current frame every render
+  automatically, so there's no per-frame `update()` call to wire up; just set
+  `material.map = handle.texture`. Both accept a `MediaStream`, not just a URL
+  — `canvas.captureStream()` (or a webcam via `getUserMedia`) works directly,
+  which is how the demo shows real playback with zero video *asset* files:
+  an animated `<canvas>` redrawn every frame feeds the in-world monitor live,
+  and a short `MediaRecorder` clip of the same canvas becomes the FMV overlay's
+  Blob-URL source — exercising the exact "string URL" code path a real hosted
+  video file would take. **Composes with `cutscene.ts` for free**: `createDirector`
+  spreads its `extras` object directly onto `cx` (`cx = { ...extras, ... }`), so
+  `createDirector({ camera, dialogue, video: videoPlayer })` makes `await
+  cx.video.play(url)` work inside a cutscene script with zero changes to
+  `cutscene.ts` — no video-specific hardcoding needed there, unlike `cx.say()`
+  which IS hardcoded to `extras.dialogue` (that one's baked in because every
+  cutscene needs dialogue; video is opt-in per project).
 - `postfx.ts`: one `ShaderPass` appended AFTER `OutputPass` so effects run in sRGB
   space. All four effects share one extra draw call. GLSL uniforms default to
   "no effect" (0): `uVigStr=0` → no vignette; `uChroma=0` → no aberration; `uGrain=0`
