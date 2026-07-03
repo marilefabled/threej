@@ -101,11 +101,15 @@ export function createVideoScene(ctx: DemoCtx) {
 
       ctx.zoom.setDemo(OFFSET_X, 1.85, 3.6, OFFSET_X, 1.6, 0)
 
-      _canvasStream = canvas.captureStream(30)
-      _screenVideo = createVideoTexture(_canvasStream, { muted: true, loop: true })
-      screenMat.map = _screenVideo.texture
-      screenMat.color.set(0xffffff)
-      screenMat.needsUpdate = true
+      // Created once, lazily, on first visit — re-entering the demo reuses the
+      // same <video>/texture instead of leaking a fresh one every time.
+      if (!_screenVideo) {
+        _canvasStream = canvas.captureStream(30)
+        _screenVideo = createVideoTexture(_canvasStream, { muted: true, loop: true })
+        screenMat.map = _screenVideo.texture
+        screenMat.color.set(0xffffff)
+        screenMat.needsUpdate = true
+      }
 
       folder = ctx.gui.addFolder('Video / FMV')
       folder.add({ play: () => playCutscene() }, 'play').name('▶ Play FMV cutscene')
