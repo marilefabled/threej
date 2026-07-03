@@ -464,7 +464,11 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   (source, opts)` wraps a `<video>` in a `THREE.VideoTexture` for in-world
   screens/monitors — three.js re-samples the current frame every render
   automatically, so there's no per-frame `update()` call to wire up; just set
-  `material.map = handle.texture`. Both accept a `MediaStream`, not just a URL
+  `material.map = handle.texture`. It has the same unmuted-autoplay-blocked
+  fallback as the player (retries muted, sets `mutedFallback = true`) — but
+  since an in-world screen has no overlay to put a "click for sound" hint on,
+  the caller decides how to surface `unmute()` (a GUI button, a HUD prompt,
+  whatever fits the scene). Both accept a `MediaStream`, not just a URL
   — `canvas.captureStream()` (or a webcam via `getUserMedia`) works directly,
   which is how the demo shows real playback with zero video *asset* files: an
   animated `<canvas>` redrawn every frame feeds BOTH the in-world monitor and
