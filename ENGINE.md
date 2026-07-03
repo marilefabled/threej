@@ -122,6 +122,7 @@ src/
     portraitStore.ts    speaker-id → image URL map; canvas avatar generator for prototyping
     debugPanel.ts       lil-gui panel + composable bloom/light control helpers
     easing.ts           easing helpers
+    video.ts            FMV overlay (skippable, full-screen) + in-world VideoTexture wrapper
   robot/              the figure (content)
     robot.ts            fixed skeleton + swappable part variants → rig + parts API
     animations.ts       9 pose fns (rig, t) + ANIM_COLORS + ZOOM_TARGETS
