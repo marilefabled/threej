@@ -21,6 +21,13 @@
       "runtimeArgs": ["--prefix", "/Users/omarilocal/3DTESTER", "run", "dev"],
       "port": 5174,
       "autoPort": true
+    },
+    {
+      "name": "spoogame",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/omarilocal/SPooGame", "run", "dev"],
+      "port": 5175,
+      "autoPort": true
     }
   ]
 }
