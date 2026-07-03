@@ -1179,6 +1179,14 @@ Loosely ordered; pick by what unblocks the most.
   to the floor when grounded. (Fixed in `physics.addCharacter`.)
 - **OrbitControls + zoom animation fight for the camera.** `controls.update()` runs every frame in `cameraZoom.update()`. If a zoom animation is still in progress (`t < 1`) when a demo scene's `enter()` positions the camera, the animation will continue running on subsequent frames, lerping the camera back toward `base` and eventually calling `camera.position.copy(base)` when `t` reaches 1 — overwriting the demo position. Fix: use `zoom.setDemo(px,py,pz, tx,ty,tz)` in demo `enter()` instead of manually setting `camera.position`. `setDemo()` sets `t = 1` first to kill any in-progress animation, re-enables `controls`, sets `controls.target` and `maxDistance=60`, and calls `controls.update()` so orbit works immediately. Call `zoom.unfreeze()` in `exit()` to restore orbit around `BASE_CAM`.
 - **Camera `far=100` clips demo content at large offsets.** Default `createScene()` sets `far=100`. Demo scenes at X=300–2100 were invisible. Raised to `far=500`. The fog (`[22,55]`) is distance-from-camera, so distant *origin* content is still fogged even with a large far plane.
+- **Video autoplay-with-sound is blocked outside a fresh user gesture.** Chrome/Firefox
+  reject `video.play()` if it's unmuted and not called (synchronously-ish) from a click/key
+  handler — a `play()` several `await`s deep inside a cutscene script may not count
+  anymore by the time it runs. `video.ts`'s `createVideoPlayer.play()` handles this:
+  on rejection it retries muted (always allowed) and shows a small tap-to-unmute
+  affordance rather than the clip silently failing to start. If you trigger FMV
+  playback from something other than a direct click (e.g. a scripted cutscene beat),
+  expect the muted fallback to kick in and don't rely on audio starting instantly.
 - **`renderer.setViewport/setScissor` expect CSS (logical) pixels, not device pixels.** Three.js multiplies by `pixelRatio` internally. If you pass physical-pixel values (e.g. `el.width`, `el.height`, or `size * dpr`), the resulting GL viewport will be `dpr×` too large. Always pass logical pixels: `el.clientWidth`, `el.clientHeight`, or divide physical values by `renderer.getPixelRatio()` before passing. This bit us in `minimap.ts` where the post-render viewport restore set the GL viewport to 5120×2880 on a 2560×1440 canvas, corrupting all scene rendering that followed it each frame.
 
 ---
