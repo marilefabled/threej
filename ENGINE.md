@@ -466,11 +466,11 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
   automatically, so there's no per-frame `update()` call to wire up; just set
   `material.map = handle.texture`. Both accept a `MediaStream`, not just a URL
   — `canvas.captureStream()` (or a webcam via `getUserMedia`) works directly,
-  which is how the demo shows real playback with zero video *asset* files:
-  an animated `<canvas>` redrawn every frame feeds the in-world monitor live,
-  and a short `MediaRecorder` clip of the same canvas becomes the FMV overlay's
-  Blob-URL source — exercising the exact "string URL" code path a real hosted
-  video file would take. **Composes with `cutscene.ts` for free**: `createDirector`
+  which is how the demo shows real playback with zero video *asset* files: an
+  animated `<canvas>` redrawn every frame feeds BOTH the in-world monitor and
+  the FMV overlay live via one shared `MediaStream` (see the Gotchas note below
+  on why the demo doesn't bake it into a file via `MediaRecorder` first).
+  **Composes with `cutscene.ts` for free**: `createDirector`
   spreads its `extras` object directly onto `cx` (`cx = { ...extras, ... }`), so
   `createDirector({ camera, dialogue, video: videoPlayer })` makes `await
   cx.video.play(url)` work inside a cutscene script with zero changes to
