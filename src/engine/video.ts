@@ -197,7 +197,14 @@ export interface VideoTextureHandle {
   video:   HTMLVideoElement
   play(): Promise<void> | void
   pause(): void
+  /** If a muted-autoplay fallback kicked in, restore audio (call from a click/tap). */
+  unmute(): void
   readonly playing: boolean
+  /** True if this was asked to play unmuted but the browser blocked it and it
+   *  auto-retried muted — same fallback createVideoPlayer does, but since an
+   *  in-world screen has no built-in "click to unmute" overlay, the caller
+   *  decides how to surface it (a GUI button, a HUD prompt, whatever fits). */
+  readonly mutedFallback: boolean
   dispose(): void
 }
 
@@ -219,13 +226,27 @@ export function createVideoTexture(source: string | MediaStream, opts: VideoText
   texture.magFilter = THREE.LinearFilter
   texture.generateMipmaps = false
 
-  if (opts.autoplay ?? true) video.play()?.catch(() => {})   // muted autoplay is always allowed
+  let _mutedFallback = false
+  function attemptPlay() {
+    return video.play()?.catch(() => {
+      // Unmuted autoplay blocked outside a user gesture — retry muted (always
+      // allowed) rather than silently failing to play at all.
+      if (video.muted) return
+      video.muted = true
+      _mutedFallback = true
+      video.play()?.catch(() => {})
+    })
+  }
+
+  if (opts.autoplay ?? true) attemptPlay()
 
   return {
     texture, video,
-    play()  { return video.play() },
+    play()  { return attemptPlay() },
     pause() { video.pause() },
+    unmute() { video.muted = false; _mutedFallback = false },
     get playing() { return !video.paused },
+    get mutedFallback() { return _mutedFallback },
     dispose() {
       video.pause()
       video.removeAttribute('src')
