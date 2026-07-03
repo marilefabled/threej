@@ -89,6 +89,7 @@ import { createInventoryScene } from './scenes/inventoryDemo.js';
 import { createPlatformerScene } from './scenes/platformerDemo.js';
 import { createWorldScene } from './scenes/world.js';
 import { createFpsScene } from './scenes/fpsDemo.js';
+import { createVideoScene } from './scenes/videoDemo.js';
 
 // ── Stage ──
 const { renderer, scene, camera, controls, BASE_CAM } = createScene();
