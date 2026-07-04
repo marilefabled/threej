@@ -11,6 +11,10 @@ import * as THREE from 'three';
 //
 // rotateWithTarget=true swings the camera behind the target as it turns (classic
 // third-person); false trails from a fixed world direction (calmer, no spin).
+// Pass `getYaw` (e.g. a mouse-orbit angle) to rotate the offset around a yaw
+// that's independent of the target's own facing — lets the camera orbit while
+// the target keeps facing wherever it's actually moving. Omit it to use
+// target.rotation.y as before (unchanged default behavior).
 // Pass `obstacles` (meshes) to keep the camera from clipping through walls — it
 // raycasts from the target out to the camera and pulls in on a hit.
 const UP = new THREE.Vector3(0, 1, 0);
@@ -21,6 +25,7 @@ export function createFollowCamera(camera: any, {
   lookHeight = 1.1,
   stiffness = 5,
   rotateWithTarget = true,
+  getYaw = null as (() => number) | null,
   obstacles = null as any,
   minDistance = 1.2,
 }: any = {}) {
@@ -34,7 +39,7 @@ export function createFollowCamera(camera: any, {
 
   function place() {
     target.getWorldPosition(tp);
-    if (rotateWithTarget) desired.copy(offset).applyAxisAngle(UP, target.rotation.y).add(tp);
+    if (rotateWithTarget) desired.copy(offset).applyAxisAngle(UP, getYaw ? getYaw() : target.rotation.y).add(tp);
     else desired.copy(tp).add(offset);
     if (obstacles && obstacles.length) {                 // pull the camera in if a wall is in the way
       from.copy(tp); from.y += lookHeight;
