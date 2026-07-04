@@ -5,7 +5,7 @@
 > how this project is built and where it's going. See the *Update protocol* at the
 > bottom — keeping this current is part of every change, not an afterthought.
 
-**Last updated:** 2026-07-02 (FMV / video branch — `engine/video.ts`: `createVideoPlayer` full-screen skippable video overlay + `createVideoTexture` in-world `VideoTexture` wrapper + `src/scenes/videoDemo.ts`, a 10th demo)
+**Last updated:** 2026-07-04 (`followCamera.ts`: optional `getYaw` decouples orbit angle from `target.rotation.y` — backflowed from LastSac3D's mouse-look rig)
 
 ---
 
@@ -160,7 +160,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `lighting.ts` | `addLighting(scene)` | `{ ambient, sun, fill, rimL, rimR, bounce }` |
 | `environment.ts` | `addEnvironment(scene)` | `{ floor, gridFine, gridCoarse, glowDisc, groundRing }` |
 | `cameraZoom.ts` | `createCameraZoom(camera, controls, { base, lookAt, zoomIn, hold, zoomOut })` | `{ trigger(targetVec3), update(dt, applyLookAt), freeze(), unfreeze(), setDemo(px,py,pz,tx,ty,tz) }` |
-| `followCamera.ts` | `createFollowCamera(camera, { target, offset, lookHeight, stiffness, rotateWithTarget, obstacles })` | `{ update(dt), snap(), enabled, setTarget(t), target, stiffness, offset }` |
+| `followCamera.ts` | `createFollowCamera(camera, { target, offset, lookHeight, stiffness, rotateWithTarget, getYaw, obstacles })` | `{ update(dt), snap(), enabled, setTarget(t), target, stiffness, offset }` |
 | `particles.ts` | `createParticles(scene, { max, gravity, drag, blending, sizeScale })` | `{ burst(origin, n, opts), stream(origin, dt, rate, opts), update(dt), dispose(), points, count }` |
 | `level.ts` | `createLevelLoader(scene, { factories, onTrigger })` | `{ load(data), unload(), update(point), registry, current, spawn }` |
 | `hud.ts` | `createHUD(camera, { root, className })` | `{ text(opts), bar(opts), marker(worldPos, opts), update(), layer, dispose() }` |
@@ -296,7 +296,11 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 - `followCamera.ts`: a third-person camera that trails a `target` with frame-rate-
   independent damping (`1 - exp(-stiffness·dt)`) and aims `lookHeight` above it.
   `rotateWithTarget` swings it behind as the target turns; `snap()` teleports on
-  enable (no swoop); pass `obstacles` for raycast wall pull-in. **Camera ownership
+  enable (no swoop); pass `obstacles` for raycast wall pull-in. Pass `getYaw` to
+  decouple the orbit angle from `target.rotation.y` — e.g. a mouse-drag yaw, so
+  the camera orbits independently while the target still turns to face movement
+  (LastSac3D's mouse-look rig: right-drag orbits, wheel zooms via `offset.z`).
+  **Camera ownership
   is a strict hierarchy** (one driver at a time): cutscene **director** > **follow
   cam** > one-shot **zoom**/OrbitControls. The render loop picks the active owner
   (`if director.active → return; else if followCam.enabled → follow.update; else
