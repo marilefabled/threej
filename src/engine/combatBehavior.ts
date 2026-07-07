@@ -5,8 +5,18 @@
 // TAKES TURNS with its pack (a shared token arbiter) instead of all-swinging at
 // once, reacts to hits, and can break and run when routed.
 //
+// MOVEMENT MODES (opts.movement):
+//   • 'steer' (default): THIS module owns MOVEMENT — it steers `position` toward
+//     the standoff ring, strafes, retreats. The classic autonomous fighter.
+//   • 'external': the CALLER owns movement (e.g. a player driving WASD). The
+//     module moves NOTHING, but still runs the attack RHYTHM — targetInRange →
+//     arbiter token → windup→commit(onCommit)→recover, notifyHit→stagger — so a
+//     player-positioned unit still reads the same telegraph/turn-taking and can
+//     share an arbiter with its allies. approach/strafe/retreat are still
+//     REPORTED (onEnter can pick a clip) but steer nothing.
+//
 // The split that keeps this generic (no game imports beyond three + steering):
-//   • THIS module owns MOVEMENT (steering) and TIMING (state durations).
+//   • THIS module owns MOVEMENT (steering, in 'steer' mode) and TIMING.
 //   • The GAME owns DAMAGE and CLIPS, via two callbacks:
 //       - onEnter(state)  → play the matching animation clip (windup→attack,
 //         stagger→hit, approach/retreat→walk/run, strafe/idle→a menace stance).
@@ -41,6 +51,10 @@ export interface CombatBehaviorOpts {
   /** The unit's world position — usually `object.position`. The module moves it. */
   position: THREE.Vector3
   attackRange: number
+  /** How the module drives position (see MOVEMENT MODES above). Default 'steer':
+   *  the module steers `position`. 'external': the CALLER positions the unit; the
+   *  module runs only the attack rhythm (no approach/strafe/retreat steering). */
+  movement?: 'steer' | 'external'
   /** Stand just inside attackRange (default 0.85 * attackRange). */
   preferredRange?: number
   /** Telegraph seconds before the strike (default 0.4). */
@@ -113,6 +127,9 @@ const _tangent = new THREE.Vector3()
 
 export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
   const { steering, position, onEnter, onCommit, arbiter } = opts
+  // 'external' units are positioned by the caller (player WASD) — we run the
+  // attack rhythm but never write `position`. 'steer' (default) owns movement.
+  const steers = (opts.movement ?? 'steer') === 'steer'
   const attackRange = opts.attackRange
   const preferredRange = opts.preferredRange ?? attackRange * 0.85
   const windupTime = opts.windup ?? 0.4
@@ -158,6 +175,7 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
   // the unit's CURRENT bearing — so a pack naturally fans out around it. Adds
   // separation so units don't stack on one point.
   function moveTowardStandoff(target: THREE.Vector3, neighbours: CombatContext['neighbours'], dt: number, slowRadius: number) {
+    if (!steers) return   // external mode: the caller positions the unit
     _dir.copy(position).sub(target); _dir.y = 0
     if (_dir.lengthSq() < 1e-6) _dir.set(1, 0, 0)
     _dir.normalize()
@@ -194,9 +212,11 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
 
     switch (state) {
       case 'retreat': {
-        steering.flee(target.position)
-        steering.separate(neighbours as ReadonlyArray<{ position: THREE.Vector3Like }>)
-        if (steering.update(dt)) position.copy(steering.position)
+        if (steers) {
+          steering.flee(target.position)
+          steering.separate(neighbours as ReadonlyArray<{ position: THREE.Vector3Like }>)
+          if (steering.update(dt)) position.copy(steering.position)
+        }
         break
       }
 
@@ -222,6 +242,7 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
       case 'strafe': {
         if (!targetInRange) { enter('approach'); break }
         if (tryAcquireToken()) { enter('windup'); break }
+        if (!steers) break   // external: hold position (the caller moves us), just wait our turn
         // Hold the ring and drift tangentially — a circling "my turn's coming".
         _dir.copy(position).sub(target.position); _dir.y = 0
         if (_dir.lengthSq() < 1e-6) _dir.set(1, 0, 0)
