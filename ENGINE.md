@@ -208,6 +208,7 @@ Each is framework-free Three.js and has no dependency on robot/jail content.
 | `noise.ts` | `createNoise(seed?)` | `{ noise2(x,y), noise3(x,y,z), fbm(x,y,opts?), fbm3(x,y,z,opts?), heightmap(cols,rows,opts?), seed(n) }` |
 | `statusEffect.ts` | `createStatusEffectSet()` | `{ apply(def, stats, stacks?), remove(id, stats), has, get, all, clear(stats), update(dt), on(event, fn) }` |
 | `steering.ts` | `createSteeringAgent(opts?)` | `{ seek, flee, arrive, wander, pursue, evade, separate, update(dt)→bool, reset, position, velocity, maxSpeed, maxForce }` |
+| `combatBehavior.ts` | `createCombatBehavior(opts)` · `createAttackArbiter(slots?)` | behavior: `{ update(dt, ctx), notifyHit(), release(), state, canBeHitReacting }` (states: approach/strafe/windup/commit/recover/stagger/retreat/idle; composes a `SteeringAgent`; game owns damage+clips via `onCommit`/`onEnter`) · arbiter: `{ acquire(id)→bool, release(id) }` (per-target token cap so a swarm takes turns) |
 | `mapMarkers.ts` | `createMapMarkerLayer(minimap)` | `{ add(cat, obj, label?, style?)→handle, addAt(cat, x, z, label?)→handle, integrate(questLog), update(t), removeAll }` |
 | `tweens.ts` | named functions | `fadeIn/Out(obj)`, `popIn/Out(obj)`, `flyIn/Out(obj)`, `shake(obj)`, `tweenTo(target,vars)`, `stagger(targets,opts)`, `runSequence(...fns)`, `runParallel(...fns)`, `createTimeline(opts?)` |
 | `portraitStore.ts` | `createPortraitStore()` | `{ register(id, src), get(id), autoCanvas(id, color, initials?, size?), preload(ids?) }` |
