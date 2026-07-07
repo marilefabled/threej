@@ -72,6 +72,17 @@ export interface CombatBehaviorOpts {
   onEnter?(state: CombatState): void
   /** Game hook: APPLY DAMAGE here — fires exactly once, at the strike. */
   onCommit?(): void
+  /**
+   * Optional collision resolve, mirroring keeper controller's hook. In 'steer'
+   * mode the module owns movement; before it writes each steered next position
+   * it runs `to = resolve(from, to)` so the unit SLIDES along/out of solid world
+   * geometry instead of phasing through it. Injected per-context (village
+   * colliders / dungeon grid walls — see engine/collision.ts). Omit for a
+   * context with no colliders (movement is unresolved — the previous behaviour).
+   * 'external' mode (a player-driven unit) is unaffected: the module writes no
+   * position, so it never calls this — the caller resolves its own movement.
+   */
+  resolve?(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3
 }
 
 export interface CombatContext {
@@ -125,8 +136,10 @@ const _dir = new THREE.Vector3()
 const _standoff = new THREE.Vector3()
 const _tangent = new THREE.Vector3()
 
+const _resolveFrom = new THREE.Vector3()
+
 export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
-  const { steering, position, onEnter, onCommit, arbiter } = opts
+  const { steering, position, onEnter, onCommit, arbiter, resolve } = opts
   // 'external' units are positioned by the caller (player WASD) — we run the
   // attack rhythm but never write `position`. 'steer' (default) owns movement.
   const steers = (opts.movement ?? 'steer') === 'steer'
@@ -171,6 +184,23 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
     onEnter?.(next)
   }
 
+  // The ONE point steered movement is committed to `position`: advance the
+  // steering agent, then — if a collision resolve was injected — SLIDE the
+  // desired next spot out of solid world geometry before writing it (so a
+  // steered unit stops/slides at walls instead of phasing). Keeps the agent in
+  // sync with the resolved spot so it doesn't keep shoving from the un-slid
+  // position. No hook = the previous behaviour (write the steered spot as-is).
+  function commitSteer(dt: number) {
+    if (!steering.update(dt)) return
+    if (resolve) {
+      _resolveFrom.copy(position)
+      position.copy(resolve(_resolveFrom, steering.position))
+      steering.position.copy(position)
+    } else {
+      position.copy(steering.position)
+    }
+  }
+
   // Steer toward a point on the `preferredRange` ring around the target, from
   // the unit's CURRENT bearing — so a pack naturally fans out around it. Adds
   // separation so units don't stack on one point.
@@ -182,7 +212,7 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
     _standoff.copy(target).addScaledVector(_dir, preferredRange)
     steering.arrive(_standoff, slowRadius)
     steering.separate(neighbours as ReadonlyArray<{ position: THREE.Vector3Like }>)
-    if (steering.update(dt)) position.copy(steering.position)
+    commitSteer(dt)
   }
 
   function update(dt: number, ctx: CombatContext) {
@@ -215,7 +245,7 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
         if (steers) {
           steering.flee(target.position)
           steering.separate(neighbours as ReadonlyArray<{ position: THREE.Vector3Like }>)
-          if (steering.update(dt)) position.copy(steering.position)
+          commitSteer(dt)
         }
         break
       }
@@ -252,7 +282,7 @@ export function createCombatBehavior(opts: CombatBehaviorOpts): CombatBehavior {
         _tangent.set(-_dir.z, 0, _dir.x).multiplyScalar(strafeSign)
         steering.seek(_standoff.copy(position).add(_tangent))
         steering.separate(neighbours as ReadonlyArray<{ position: THREE.Vector3Like }>)
-        if (steering.update(dt)) position.copy(steering.position)
+        commitSteer(dt)
         break
       }
 
