@@ -50,6 +50,13 @@ export interface MenuDef {
   className?: string
   /** If false, Escape cannot close this menu (use for root / title-screen menu). Default true. */
   closeable?: boolean
+  /** Plain SCREEN pixel coordinates (NOT a world position — project any 3D
+   *  point through your own camera before passing it in; this module knows
+   *  nothing about cameras/3D). When set, the card renders anchored near this
+   *  point instead of centered, clamped so it never renders partially
+   *  off-screen at any viewport size. Omit (every menu that doesn't pass it)
+   *  for today's exact centered behavior — this is purely additive. */
+  anchor?:    { x: number; y: number }
   onEnter?:   () => void
   onExit?:    () => void
 }
@@ -493,6 +500,33 @@ export function createMenuSystem(opts: MenuSystemOpts = {}) {
     if (bd === 'blur') layer.classList.add('ms-layer--blur')
   }
 
+  // ── Anchored positioning ──────────────────────────────────────────────────
+  // No `anchor` (every menu today): leave the card's inline position styles
+  // untouched, so `.ms-layer`'s flex centering applies exactly as before —
+  // byte-identical to pre-anchor behavior. With `anchor`: measure the card
+  // (already laid out via the flex-centered parent, so its natural size is
+  // known) then switch it to `position:fixed` at a clamped screen point so it
+  // never renders partially off-screen, however small the viewport. Computed
+  // ONCE per push/restore — the caller re-projects a moving world point itself
+  // if it ever needs to track something live; this module stays camera-free.
+  const ANCHOR_MARGIN = 12
+
+  function _positionCard(entry: StackEntry) {
+    const anchor = entry.def.anchor
+    const card = entry.el
+    if (!anchor) return   // centered — nothing to do, flex layout already handles it
+    const rect = card.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const maxLeft = Math.max(ANCHOR_MARGIN, vw - rect.width - ANCHOR_MARGIN)
+    const maxTop  = Math.max(ANCHOR_MARGIN, vh - rect.height - ANCHOR_MARGIN)
+    const left = Math.min(Math.max(anchor.x - rect.width / 2, ANCHOR_MARGIN), maxLeft)
+    const top  = Math.min(Math.max(anchor.y - rect.height / 2, ANCHOR_MARGIN), maxTop)
+    card.style.position = 'fixed'
+    card.style.left = `${left}px`
+    card.style.top  = `${top}px`
+  }
+
   // ── Stack operations ──────────────────────────────────────────────────────
 
   function push(def: MenuDef) {
@@ -508,6 +542,12 @@ export function createMenuSystem(opts: MenuSystemOpts = {}) {
       document.addEventListener('keydown', _onKey)
       onOpen?.()
     }
+
+    // MUST run after `layer.hidden = false` above: measuring a card's box
+    // while its ancestor is still `display:none` (the very first menu opened
+    // in a session) collapses getBoundingClientRect() to zero, corrupting the
+    // clamp math below with a bogus zero-size card.
+    _positionCard(entry)
 
     def.onEnter?.()
     _syncFocus(entry)
@@ -527,6 +567,7 @@ export function createMenuSystem(opts: MenuSystemOpts = {}) {
       layer.innerHTML = ''
       layer.appendChild(prev.el)
       _applyBackdrop(prev.def)
+      _positionCard(prev)
       _syncFocus(prev)
       requestAnimationFrame(() => prev.el.classList.add('is-visible'))
     }
